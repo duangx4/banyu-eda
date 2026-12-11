@@ -1,0 +1,89 @@
+{
+  "v1": {
+    "board_file": "Breath555.kicad_pcb",
+    "board_sha256": "a86f175bb73b0ef8303c7ddaedd8a326ed318f5213e16e4534d20b9c17b631ce",
+    "drc": {
+      "violations": 0,
+      "unconnected_items": 0,
+      "schematic_parity": 0
+    },
+    "dimensions_mm": [
+      40.0,
+      28.0
+    ],
+    "copper_layers": 2,
+    "footprints": 21,
+    "trace_segments": 135,
+    "trace_length_mm": 289.928,
+    "track_widths_mm": [
+      0.27
+    ],
+    "vias": 15,
+    "via_diameters_and_drills_mm": [
+      [
+        0.7,
+        0.35
+      ]
+    ],
+    "gerber_files": [
+      "Breathe-B_Cu.gbl",
+      "Breathe-B_Mask.gbs",
+      "Breathe-B_Paste.gbp",
+      "Breathe-B_Silkscreen.gbo",
+      "Breathe-Edge_Cuts.gm1",
+      "Breathe-F_Cu.gtl",
+      "Breathe-F_Mask.gts",
+      "Breathe-F_Paste.gtp",
+      "Breathe-F_Silkscreen.gto",
+      "Breathe-job.gbrjob",
+      "Breathe-NPTH.drl",
+      "Breathe-PTH.drl"
+    ]
+  },
+  "v2": {
+    "board_file": "Breath555.kicad_pcb",
+    "board_sha256": "17cc1e36e41f4593db80a95d868826d29cc3446ea531dd4fadca7688b31994f6",
+    "drc": {
+      "violations": 0,
+      "unconnected_items": 0,
+      "schematic_parity": 0
+    },
+    "dimensions_mm": [
+      40.0,
+      28.0
+    ],
+    "copper_layers": 2,
+    "footprints": 21,
+    "trace_segments": 135,
+    "trace_length_mm": 289.928,
+    "track_widths_mm": [
+      0.27
+    ],
+    "vias": 15,
+    "via_diameters_and_drills_mm": [
+      [
+        0.7,
+        0.35
+      ]
+    ],
+    "gerber_files": [
+      "Breathe-B_Cu.gbl",
+      "Breathe-B_Mask.gbs",
+      "Breathe-B_Paste.gbp",
+      "Breathe-B_Silkscreen.gbo",
+      "Breathe-Edge_Cuts.gm1",
+      "Breathe-F_Cu.gtl",
+      "Breathe-F_Mask.gts",
+      "Breathe-F_Paste.gtp",
+      "Breathe-F_Silkscreen.gto",
+      "Breathe-job.gbrjob",
+      "Breathe-NPTH.drl",
+      "Breathe-PTH.drl"
+    ]
+  },
+  "only_changes": [
+    "R4.Value",
+    "R4.MPN"
+  ],
+  "kicad_version": "10.0.8"
+}

@@ -1,0 +1,32 @@
+TLC555 LED breathing test, single protected cell, SW1 in RUN
+* Values mirror the board designators. Test supply is ramped from zero.
+.include tlc555-ng.lib
+Vbat vled 0 PWL(0 0 1m $VBAT)
+XU2 tim ctrl tim vled clk discharge vled 0 TLC555_6
+R4 clk tim $R4
+C3 tim 0 $C3
+C4 ctrl 0 $C4
+C5 vled 0 $C5
+R5 clk env $R5
+R6 env 0 $R6
+C6 env 0 $C6
+* U3 behavioral model: 100 dB DC gain, 1 MHz unity-gain frequency.
+Gerror 0 dominant env sense 1
+Rdominant dominant 0 100k
+Cdominant dominant 0 159.15n
+Bservo drive 0 V = min(max(V(dominant),0),V(vled))
+Rout drive led_a 75
+C7 vled 0 $C7
+D1 led_a sense RED0805
+.model RED0805 D(IS=2.58e-18 N=2 RS=6 TNOM=25)
+R7 sense 0 $R7
+.options method=gear reltol=0.001
+.temp 25
+.tran 2m 18 0 2m
+.control
+set wr_singlescale
+set wr_vecnames
+run
+wrdata trace.tsv v(tim) v(clk) v(env) v(sense) v(led_a)
+.endc
+.end

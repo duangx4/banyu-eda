@@ -1,0 +1,4 @@
+interface:
+  display_name: "嘉立创EDA 手动布局布线"
+  short_description: "按原理图手动布局布线，替换双面地铜并复查焊盘连通性与设计规则"
+  default_prompt: "使用 $easyeda-pcb-layout，根据当前原理图和板框手动布局布线，保存后复查网表与 DRC。"

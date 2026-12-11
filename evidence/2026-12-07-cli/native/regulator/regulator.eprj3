@@ -1,0 +1,97 @@
+{
+  "name": "regulator",
+  "owner_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "creator_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "created_at": "2026-12-07 15:18:50",
+  "updated_at": "2026-12-07 15:18:50",
+  "modifier_uuid": "0819f05c4eef4c71ace90d822a990e87",
+  "content": "",
+  "archive": false,
+  "cbb_project": 0,
+  "thumb": "",
+  "ticket": 1,
+  "g_ticket": 1,
+  "boards": [],
+  "block_symbol_attrs_groups": {},
+  "default_sheet": "acfea3c3056d8b10",
+  "branch_uuid": "",
+  "pcb_count": 0,
+  "format": "folder",
+  "config": {
+    "defaultSheet": "acfea3c3056d8b10",
+    "settings": {
+      "UNIVERSAL": {
+        "dataType": "UNIVERSAL",
+        "data": {
+          "allowLibRename": true,
+          "defaultNetName": true,
+          "wireMultipleNet": true,
+          "netFlagCrossLayerConnection": true,
+          "netLabelCrossPageConnection": true,
+          "busGenerateNetClass": true,
+          "relevanceDisplayRow": "SINGLE",
+          "relevanceBelongSchPage": "NAME",
+          "relevanceLocation": "ZONE",
+          "multipartCrossLayer": true,
+          "nonElectronicAddIntoBom": false,
+          "nonElectronicUpdatePcb": false
+        }
+      }
+    }
+  },
+  "profile": {
+    "boards": {
+      "b2ec27c4d7d01adc": {
+        "uuid": "b2ec27c4d7d01adc",
+        "title": "Board1",
+        "zIndex": 1
+      }
+    },
+    "schematics": {
+      "4676d403125bca9f": {
+        "uuid": "4676d403125bca9f",
+        "name": "Schematic1",
+        "board": "b2ec27c4d7d01adc",
+        "source": "",
+        "version": "1795313024263",
+        "updateTime": 1795313024263
+      }
+    },
+    "sheets": {
+      "52f8eba7a1f58fac": {
+        "uuid": "52f8eba7a1f58fac",
+        "title": "P1",
+        "schematic_uuid": "4676d403125bca9f",
+        "zIndex": 1,
+        "source": "",
+        "version": "1795316767719",
+        "updateTime": 1795316767719
+      }
+    },
+    "pcbs": {
+      "bc369f27ccceccc0": {
+        "uuid": "bc369f27ccceccc0",
+        "title": "PCB1",
+        "board": "b2ec27c4d7d01adc",
+        "zIndex": null,
+        "parent_uuid": "",
+        "source": "",
+        "version": "1795317087419",
+        "updateTime": 1795317087419
+      }
+    },
+    "panels": {
+      "86d23dd674167816": {
+        "uuid": "86d23dd674167816",
+        "title": "Panel1",
+        "zIndex": null
+      }
+    },
+    "blockSymbols": {},
+    "owner": {
+      "uuid": "D:/competition-workbench/events/2026-嘉立创EDA-AI驱动硬件开发工具生态热身赛/evidence/2026-12-07-cli/native/",
+      "username": "",
+      "nickname": ""
+    }
+  }
+}

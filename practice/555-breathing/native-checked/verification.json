@@ -1,0 +1,251 @@
+{
+  "passed": true,
+  "versions": {
+    "v1": {
+      "bom": {
+        "rows": 18,
+        "parts": 21,
+        "differences": {}
+      },
+      "schematicPins": {
+        "checked": 60,
+        "connected": 58,
+        "noConnect": [
+          "U1.1",
+          "U2.7"
+        ],
+        "differences": {}
+      },
+      "pcbPins": {
+        "checked": 60,
+        "connected": 58,
+        "noConnect": [
+          "U1.1",
+          "U2.7"
+        ],
+        "differences": {}
+      },
+      "erc": [],
+      "drc": {
+        "state": "passed",
+        "totalCount": 0,
+        "failedItems": 0,
+        "violations": [],
+        "checkedAt": 1796630871759,
+        "groups": [
+          {
+            "name": "Clearance Error",
+            "count": 0
+          },
+          {
+            "name": "Clearance Error in the same footprint",
+            "count": 0
+          },
+          {
+            "name": "Physical Error",
+            "count": 0
+          },
+          {
+            "name": "Differential Pair Error",
+            "count": 0
+          },
+          {
+            "name": "Connection Error",
+            "count": 0
+          },
+          {
+            "name": "Netlist Error",
+            "count": 0
+          },
+          {
+            "name": "Panel Interference",
+            "count": 0
+          },
+          {
+            "name": "Creepage Error",
+            "count": 0
+          }
+        ]
+      },
+      "editorFootprintDifferences": {},
+      "geometry": {
+        "components": 21,
+        "primitiveCounts": {
+          "BOARD_OUTLINE": 1,
+          "LINE": 134,
+          "VIA": 15
+        },
+        "sha256": "d8ee110cb316a9f363069d216a78223233c8460c8851b08236d30b447b8779d5"
+      },
+      "gerber": {
+        "zipCrcPassed": true,
+        "members": {
+          "Gerber_TopLayer.GTL": 9801,
+          "Gerber_BottomLayer.GBL": 2652,
+          "Gerber_TopSilkscreenLayer.GTO": 28351,
+          "Gerber_BottomSilkscreenLayer.GBO": 665,
+          "Gerber_TopSolderMaskLayer.GTS": 3496,
+          "Gerber_BottomSolderMaskLayer.GBS": 1237,
+          "Gerber_TopPasteMaskLayer.GTP": 3181,
+          "Gerber_TopAssemblyLayer.GTA": 101978,
+          "Gerber_BoardOutlineLayer.GKO": 924,
+          "Gerber_DrillDrawingLayer.GDD": 97424,
+          "Gerber_CustomLayer1.GCL": 3815,
+          "Gerber_CustomLayer6.GCL": 6047,
+          "Drill_PTH_Through.DRL": 717,
+          "Drill_NPTH_Through.DRL": 230,
+          "Drill_PTH_Through_Via.DRL": 475,
+          "FlyingProbeTesting.json": 8505,
+          "PCB下单必读.txt": 94
+        },
+        "requiredArtwork": [
+          "Gerber_TopLayer.GTL",
+          "Gerber_BottomLayer.GBL",
+          "Gerber_BoardOutlineLayer.GKO",
+          "Gerber_TopSilkscreenLayer.GTO",
+          "Gerber_TopSolderMaskLayer.GTS",
+          "Gerber_BottomSolderMaskLayer.GBS",
+          "Gerber_TopPasteMaskLayer.GTP"
+        ],
+        "requiredDrillFiles": [
+          "Drill_PTH_Through.DRL",
+          "Drill_NPTH_Through.DRL",
+          "Drill_PTH_Through_Via.DRL"
+        ]
+      }
+    },
+    "v2": {
+      "bom": {
+        "rows": 18,
+        "parts": 21,
+        "differences": {}
+      },
+      "schematicPins": {
+        "checked": 60,
+        "connected": 58,
+        "noConnect": [
+          "U1.1",
+          "U2.7"
+        ],
+        "differences": {}
+      },
+      "pcbPins": {
+        "checked": 60,
+        "connected": 58,
+        "noConnect": [
+          "U1.1",
+          "U2.7"
+        ],
+        "differences": {}
+      },
+      "erc": [],
+      "drc": {
+        "state": "passed",
+        "totalCount": 0,
+        "failedItems": 0,
+        "violations": [],
+        "checkedAt": 1796630893749,
+        "groups": [
+          {
+            "name": "Clearance Error",
+            "count": 0
+          },
+          {
+            "name": "Clearance Error in the same footprint",
+            "count": 0
+          },
+          {
+            "name": "Physical Error",
+            "count": 0
+          },
+          {
+            "name": "Differential Pair Error",
+            "count": 0
+          },
+          {
+            "name": "Connection Error",
+            "count": 0
+          },
+          {
+            "name": "Netlist Error",
+            "count": 0
+          },
+          {
+            "name": "Panel Interference",
+            "count": 0
+          },
+          {
+            "name": "Creepage Error",
+            "count": 0
+          }
+        ]
+      },
+      "editorFootprintDifferences": {},
+      "geometry": {
+        "components": 21,
+        "primitiveCounts": {
+          "BOARD_OUTLINE": 1,
+          "LINE": 134,
+          "VIA": 15
+        },
+        "sha256": "d8ee110cb316a9f363069d216a78223233c8460c8851b08236d30b447b8779d5"
+      },
+      "gerber": {
+        "zipCrcPassed": true,
+        "members": {
+          "Gerber_TopLayer.GTL": 9801,
+          "Gerber_BottomLayer.GBL": 2652,
+          "Gerber_TopSilkscreenLayer.GTO": 28351,
+          "Gerber_BottomSilkscreenLayer.GBO": 665,
+          "Gerber_TopSolderMaskLayer.GTS": 3496,
+          "Gerber_BottomSolderMaskLayer.GBS": 1237,
+          "Gerber_TopPasteMaskLayer.GTP": 3181,
+          "Gerber_TopAssemblyLayer.GTA": 101978,
+          "Gerber_BoardOutlineLayer.GKO": 924,
+          "Gerber_DrillDrawingLayer.GDD": 97424,
+          "Gerber_CustomLayer1.GCL": 3815,
+          "Gerber_CustomLayer6.GCL": 6047,
+          "Drill_PTH_Through.DRL": 717,
+          "Drill_NPTH_Through.DRL": 230,
+          "Drill_PTH_Through_Via.DRL": 475,
+          "FlyingProbeTesting.json": 8505,
+          "PCB下单必读.txt": 94
+        },
+        "requiredArtwork": [
+          "Gerber_TopLayer.GTL",
+          "Gerber_BottomLayer.GBL",
+          "Gerber_BoardOutlineLayer.GKO",
+          "Gerber_TopSilkscreenLayer.GTO",
+          "Gerber_TopSolderMaskLayer.GTS",
+          "Gerber_BottomSolderMaskLayer.GBS",
+          "Gerber_TopPasteMaskLayer.GTP"
+        ],
+        "requiredDrillFiles": [
+          "Drill_PTH_Through.DRL",
+          "Drill_NPTH_Through.DRL",
+          "Drill_PTH_Through_Via.DRL"
+        ]
+      }
+    }
+  },
+  "errors": [],
+  "bomChanges": {
+    "R4": {
+      "expected": {
+        "value": "1.5M",
+        "mpn": "RC0603FR-071M5L",
+        "footprint": "Resistor_SMD:R_0603_1608Metric"
+      },
+      "actual": {
+        "value": "3M",
+        "mpn": "RC0603FR-073ML",
+        "footprint": "Resistor_SMD:R_0603_1608Metric"
+      }
+    }
+  },
+  "placementDifferences": {},
+  "geometryDifferences": {
+    "added": [],
+    "removed": []
+  }
+}

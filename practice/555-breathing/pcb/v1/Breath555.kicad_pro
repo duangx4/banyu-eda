@@ -1,0 +1,43 @@
+{
+  "meta": {
+    "filename": "Breath555.kicad_pro",
+    "version": 3
+  },
+  "sheets": [
+    [
+      "7e5e11d7-7f07-592d-94df-a9d622c0837d",
+      "Root"
+    ]
+  ],
+  "board": {
+    "design_settings": {
+      "meta": {
+        "version": 2
+      },
+      "rules": {
+        "min_clearance": 0.2,
+        "min_track_width": 0.2,
+        "min_via_diameter": 0.6,
+        "min_through_hole_diameter": 0.3,
+        "min_via_annular_width": 0.15,
+        "min_copper_edge_clearance": 0.4
+      }
+    }
+  },
+  "net_settings": {
+    "meta": {
+      "version": 5
+    },
+    "classes": [
+      {
+        "name": "Default",
+        "clearance": 0.22,
+        "track_width": 0.27,
+        "via_diameter": 0.7,
+        "via_drill": 0.35,
+        "wire_width": 6,
+        "bus_width": 12
+      }
+    ]
+  }
+}

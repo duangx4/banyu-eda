@@ -1,0 +1,65 @@
+{
+  "ok": true,
+  "skill": "easyeda-cli",
+  "detectedAt": "2026-12-07T07:09:30Z",
+  "os": "windows",
+  "arch": null,
+  "wsl": false,
+  "ambiguous": false,
+  "distribution": "lceda-pro",
+  "edition": "mainland",
+  "product": "JLCEDA Pro",
+  "command": "lceda-pro",
+  "installDir": "C:/Program Files/lceda-pro",
+  "executable": "C:/Program Files/lceda-pro/lceda-pro.exe",
+  "version": "4.1.60.198f38ab",
+  "buildId": "v41.2.1-jlc-sa-win-x64.3",
+  "onPath": true,
+  "selected": {
+    "distribution": "lceda-pro",
+    "edition": "mainland",
+    "product": "JLCEDA Pro",
+    "command": "lceda-pro",
+    "installDir": "C:/Program Files/lceda-pro",
+    "executable": "C:/Program Files/lceda-pro/lceda-pro.exe",
+    "onPath": true,
+    "cliCapable": true,
+    "probed": true,
+    "version": "4.1.60.198f38ab",
+    "buildId": "v41.2.1-jlc-sa-win-x64.3",
+    "versionSource": "help",
+    "versionHeader": "JLCEDA Pro 4.1.60.198f38ab",
+    "probeError": "",
+    "source": "path"
+  },
+  "selectedReason": "on PATH",
+  "installations": [
+    {
+      "distribution": "lceda-pro",
+      "edition": "mainland",
+      "product": "JLCEDA Pro",
+      "command": "lceda-pro",
+      "installDir": "C:/Program Files/lceda-pro",
+      "executable": "C:/Program Files/lceda-pro/lceda-pro.exe",
+      "onPath": true,
+      "cliCapable": true,
+      "probed": true,
+      "version": "4.1.60.198f38ab",
+      "buildId": "v41.2.1-jlc-sa-win-x64.3",
+      "versionSource": "help",
+      "versionHeader": "JLCEDA Pro 4.1.60.198f38ab",
+      "probeError": "",
+      "source": "path"
+    }
+  ],
+  "warnings": [
+    "At least one detected client is older than 4.1.70. The CLI requires v4.1.70+; ask the user to update before relying on it."
+  ],
+  "doctor": {
+    "ok": true,
+    "connected": false,
+    "endpoint": "JLCEDAProa7e51edf",
+    "bridgeVersion": "",
+    "raw": "{\"ok\":true,\"value\":{\"endpoint\":\"JLCEDAProa7e51edf\",\"connected\":false,\"bridgeVersion\":null,\"versionMatch\":null,\"resultChannel\":null},\"logs\":[],\"durationMs\":56}"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "sessions": [
+    {
+      "sessionId": "b533603e-ef03-458c-8d37-0e9e04af3988",
+      "closed": true
+    },
+    {
+      "sessionId": "975c07a6-c69d-4c1d-aa18-c62604e7e3f3",
+      "closed": true
+    },
+    {
+      "sessionId": "3547f0e4-b0ba-4420-a850-1f8e4913934c",
+      "closed": true
+    },
+    {
+      "sessionId": "07f4911d-d47c-420e-863b-e74e2222a7da",
+      "closed": true
+    },
+    {
+      "sessionId": "16c540e6-67d3-445d-8385-33dea29405b6",
+      "closed": true
+    }
+  ],
+  "converter": "4.1.86.fc46583f",
+  "import": {
+    "name": "Breathe",
+    "uuid": "a3c19bcd93e9713cdcfd2f4845de793e21a462cc77b603b99d7830b6763ef2f2"
+  },
+  "boardImport": {
+    "viaRule": 1,
+    "openPins": [
+      "U1.1",
+      "U2.7"
+    ]
+  },
+  "synchronized": {
+    "imported": true
+  },
+  "change": {
+    "ref": "R4",
+    "value": "3M",
+    "persisted": {
+      "waitedMs": 254,
+      "pendingDocs": []
+    }
+  },
+  "doctor": {
+    "endpoint": "JLCEDAProa7e51edf",
+    "connected": true,
+    "bridgeVersion": "4.1.126.e878aa07",
+    "versionMatch": true,
+    "resultChannel": null
+  },
+  "mode": {
+    "mode": "HALF_OFFLINE"
+  }
+}

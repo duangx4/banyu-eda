@@ -1,0 +1,63 @@
+{
+  "ok": true,
+  "skill": "easyeda-cli",
+  "detectedAt": "2026-12-07T07:16:10Z",
+  "os": "windows",
+  "arch": null,
+  "wsl": false,
+  "ambiguous": false,
+  "distribution": "lceda-pro",
+  "edition": "mainland",
+  "product": "JLCEDA Pro",
+  "command": "lceda-pro",
+  "installDir": "C:/Program Files/lceda-pro",
+  "executable": "C:/Program Files/lceda-pro/lceda-pro.exe",
+  "version": "4.1.126.e878aa07",
+  "buildId": "v41.2.1-jlc-sa-win-x64.6",
+  "onPath": true,
+  "selected": {
+    "distribution": "lceda-pro",
+    "edition": "mainland",
+    "product": "JLCEDA Pro",
+    "command": "lceda-pro",
+    "installDir": "C:/Program Files/lceda-pro",
+    "executable": "C:/Program Files/lceda-pro/lceda-pro.exe",
+    "onPath": true,
+    "cliCapable": true,
+    "probed": true,
+    "version": "4.1.126.e878aa07",
+    "buildId": "v41.2.1-jlc-sa-win-x64.6",
+    "versionSource": "help",
+    "versionHeader": "JLCEDA Pro 4.1.126.e878aa07",
+    "probeError": "",
+    "source": "path"
+  },
+  "selectedReason": "on PATH",
+  "installations": [
+    {
+      "distribution": "lceda-pro",
+      "edition": "mainland",
+      "product": "JLCEDA Pro",
+      "command": "lceda-pro",
+      "installDir": "C:/Program Files/lceda-pro",
+      "executable": "C:/Program Files/lceda-pro/lceda-pro.exe",
+      "onPath": true,
+      "cliCapable": true,
+      "probed": true,
+      "version": "4.1.126.e878aa07",
+      "buildId": "v41.2.1-jlc-sa-win-x64.6",
+      "versionSource": "help",
+      "versionHeader": "JLCEDA Pro 4.1.126.e878aa07",
+      "probeError": "",
+      "source": "path"
+    }
+  ],
+  "warnings": [],
+  "doctor": {
+    "ok": true,
+    "connected": true,
+    "endpoint": "JLCEDAProa7e51edf",
+    "bridgeVersion": "4.1.126.e878aa07",
+    "raw": "{\"ok\":true,\"value\":{\"endpoint\":\"JLCEDAProa7e51edf\",\"connected\":true,\"bridgeVersion\":\"4.1.126.e878aa07\",\"versionMatch\":true,\"resultChannel\":true},\"logs\":[],\"durationMs\":3}"
+  }
+}

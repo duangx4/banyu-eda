@@ -1,0 +1,259 @@
+{
+  "sheet_uuid": "7e5e11d7-7f07-592d-94df-a9d622c0837d",
+  "parts": {
+    "J1": {
+      "value": "USB4125-GF-A",
+      "symbol": "Connector:USB_C_Receptacle_PowerOnly_6P",
+      "footprint": "Connector_USB:USB_C_Receptacle_GCT_USB4125-xx-x_6P_TopMnt_Horizontal",
+      "pins": {
+        "A5": "CC1",
+        "B5": "CC2",
+        "A9": "VBUS",
+        "B9": "VBUS",
+        "A12": "GND",
+        "B12": "GND",
+        "SH": "GND"
+      },
+      "mpn": "USB4125-GF-A",
+      "uuid": "a970488c-f318-50a8-9e25-c89b2d2c9071"
+    },
+    "J2": {
+      "value": "B2B-PH-K",
+      "symbol": "Connector_Generic:Conn_01x02",
+      "footprint": "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical",
+      "pins": {
+        "1": "BAT",
+        "2": "GND"
+      },
+      "mpn": "B2B-PH-K-S(LF)(SN)",
+      "uuid": "49c222f1-985d-5ec5-88c1-5909a7e4dd38"
+    },
+    "SW1": {
+      "value": "JS102011SAQN",
+      "symbol": "Switch:SW_SPDT",
+      "footprint": "Button_Switch_SMD:SW_SPDT_CK_JS102011SAQN",
+      "pins": {
+        "1": "CHG_BAT",
+        "2": "BAT",
+        "3": "VLED"
+      },
+      "mpn": "JS102011SAQN",
+      "uuid": "6fc0113c-0494-5760-934a-377f54724040"
+    },
+    "U1": {
+      "value": "MCP73831T-2ACI/OT",
+      "symbol": "Battery_Management:MCP73831-2-OT",
+      "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+      "pins": {
+        "1": null,
+        "2": "GND",
+        "3": "CHG_BAT",
+        "4": "VBUS",
+        "5": "PROG"
+      },
+      "mpn": "MCP73831T-2ACI/OT",
+      "uuid": "a023456b-fd9d-553f-83d5-9811165f8c1d"
+    },
+    "U2": {
+      "value": "TLC555IDR",
+      "symbol": "Timer:TLC555xD",
+      "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "pins": {
+        "1": "GND",
+        "2": "TIM",
+        "3": "CLK",
+        "4": "VLED",
+        "5": "CTRL",
+        "6": "TIM",
+        "7": null,
+        "8": "VLED"
+      },
+      "mpn": "TLC555IDR",
+      "uuid": "549ca684-f07f-5ca7-a6ec-c0b681484551"
+    },
+    "U3": {
+      "value": "MCP6001T-I/OT",
+      "symbol": "Amplifier_Operational:MCP6001-OT",
+      "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+      "pins": {
+        "1": "LED_A",
+        "2": "GND",
+        "3": "ENV",
+        "4": "SENSE",
+        "5": "VLED"
+      },
+      "mpn": "MCP6001T-I/OT",
+      "uuid": "1ec4e002-cc03-59be-83fc-9c5485d61d05"
+    },
+    "R1": {
+      "value": "5.1k",
+      "symbol": "Device:R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "pins": {
+        "1": "CC1",
+        "2": "GND"
+      },
+      "mpn": "RC0603FR-075K1L",
+      "uuid": "8572a665-d349-540c-b7f6-af613a2b2c6c"
+    },
+    "R2": {
+      "value": "5.1k",
+      "symbol": "Device:R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "pins": {
+        "1": "CC2",
+        "2": "GND"
+      },
+      "mpn": "RC0603FR-075K1L",
+      "uuid": "32ce3744-9e54-5f26-9460-d4fd207ddb17"
+    },
+    "R3": {
+      "value": "20k",
+      "symbol": "Device:R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "pins": {
+        "1": "PROG",
+        "2": "GND"
+      },
+      "mpn": "RC0603FR-0720KL",
+      "uuid": "e5f41e67-9091-5c30-8a53-b51afe96d468"
+    },
+    "R4": {
+      "value": "1.5M",
+      "symbol": "Device:R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "pins": {
+        "1": "CLK",
+        "2": "TIM"
+      },
+      "mpn": "RC0603FR-071M5L",
+      "uuid": "e673e786-71fe-55eb-98b6-c1249772675c"
+    },
+    "R5": {
+      "value": "100k",
+      "symbol": "Device:R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "pins": {
+        "1": "CLK",
+        "2": "ENV"
+      },
+      "mpn": "RC0603FR-07100KL",
+      "uuid": "9becacaa-931f-5971-9207-5282334d0bca"
+    },
+    "R6": {
+      "value": "22k",
+      "symbol": "Device:R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "pins": {
+        "1": "ENV",
+        "2": "GND"
+      },
+      "mpn": "RC0603FR-0722KL",
+      "uuid": "72ec5719-0cfb-5c8f-a366-fbb61c5ee951"
+    },
+    "R7": {
+      "value": "150",
+      "symbol": "Device:R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "pins": {
+        "1": "SENSE",
+        "2": "GND"
+      },
+      "mpn": "RC0603FR-07150RL",
+      "uuid": "a04f8a61-6b1d-5d7e-b5c6-f9dcd9d56ed5"
+    },
+    "C1": {
+      "value": "4.7u",
+      "symbol": "Device:C",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "pins": {
+        "1": "VBUS",
+        "2": "GND"
+      },
+      "mpn": "GRM21BR71A475KA73L",
+      "uuid": "48d34e26-42f1-5787-bc44-1b482706481d"
+    },
+    "C2": {
+      "value": "4.7u",
+      "symbol": "Device:C",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "pins": {
+        "1": "CHG_BAT",
+        "2": "GND"
+      },
+      "mpn": "GRM21BR71A475KA73L",
+      "uuid": "4e8841c5-a28d-5fda-83f4-91f96b48763e"
+    },
+    "C3": {
+      "value": "1u",
+      "symbol": "Device:C",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "pins": {
+        "1": "TIM",
+        "2": "GND"
+      },
+      "mpn": "GRM21BR71H105KA12L",
+      "uuid": "579667d5-e38e-5e6f-8acf-865a4e9bd7b6"
+    },
+    "C4": {
+      "value": "10n",
+      "symbol": "Device:C",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "pins": {
+        "1": "CTRL",
+        "2": "GND"
+      },
+      "mpn": "GRM188R71H103KA01D",
+      "uuid": "f69bc6e7-c938-530d-9e3c-c6f41e700c26"
+    },
+    "C5": {
+      "value": "100n",
+      "symbol": "Device:C",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "pins": {
+        "1": "VLED",
+        "2": "GND"
+      },
+      "mpn": "GRM188R71H104KA93D",
+      "uuid": "22bd98f2-ca24-58ce-9b24-111834704842"
+    },
+    "C6": {
+      "value": "22u",
+      "symbol": "Device:C",
+      "footprint": "Capacitor_SMD:C_1206_3216Metric",
+      "pins": {
+        "1": "ENV",
+        "2": "GND"
+      },
+      "mpn": "GRM31CR61A226KE19L",
+      "uuid": "7d2059bf-e869-5a2d-95f7-c12dab6d0b29"
+    },
+    "C7": {
+      "value": "100n",
+      "symbol": "Device:C",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "pins": {
+        "1": "VLED",
+        "2": "GND"
+      },
+      "mpn": "GRM188R71H104KA93D",
+      "uuid": "4906fe3b-635a-5731-a23b-a9a668397e65"
+    },
+    "D1": {
+      "value": "Red LED",
+      "symbol": "Device:LED",
+      "footprint": "LED_SMD:LED_0805_2012Metric",
+      "pins": {
+        "1": "SENSE",
+        "2": "LED_A"
+      },
+      "mpn": "17-21SURC/S530-A3/TR8",
+      "uuid": "5cfe3768-44ae-550d-bcda-e9b2a318fce2"
+    }
+  },
+  "v2": {
+    "ref": "R4",
+    "value": "3M",
+    "mpn": "RC0603FR-073ML"
+  }
+}

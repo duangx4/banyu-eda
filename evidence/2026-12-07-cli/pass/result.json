@@ -1,0 +1,78 @@
+{
+  "time": "2026-12-07T15:25:47+08:00",
+  "marker": "CLI round-trip c60f32565d83",
+  "sessions": [
+    {
+      "sessionId": "e00fe58c-6754-4bec-bfe5-ec08118fa443",
+      "closed": true
+    },
+    {
+      "sessionId": "78c20f30-94ea-467e-801f-18fa7e0976fb",
+      "closed": true
+    }
+  ],
+  "passed": true,
+  "doctor": {
+    "endpoint": "JLCEDAProa7e51edf",
+    "connected": true,
+    "bridgeVersion": "4.1.126.e878aa07",
+    "versionMatch": true,
+    "resultChannel": true
+  },
+  "mode": "HALF_OFFLINE",
+  "write": {
+    "boardName": "Board1",
+    "schematic": "Schematic1",
+    "page": "P1",
+    "before": {
+      "total": 9,
+      "markerIds": []
+    },
+    "after": {
+      "total": 10,
+      "markerIds": [
+        "961748c3d8524125"
+      ]
+    },
+    "saved": true,
+    "persisted": {
+      "waitedMs": 264,
+      "pendingDocs": []
+    }
+  },
+  "pageSha256": {
+    "before": "94b4614aec9b2d4f24a2177299bf9ffc937d0859dd66b6a6f1b8b62c1be52810",
+    "after": "fa83223afdf126f46097fa9027227c8bc083176e68736419fd9b8054487018a6"
+  },
+  "reopened": {
+    "page": "P1",
+    "pcb": "PCB1",
+    "texts": {
+      "total": 10,
+      "markerIds": [
+        "961748c3d8524125"
+      ]
+    }
+  },
+  "bom": {
+    "referenceRows": 16,
+    "exportRows": 16,
+    "matchedParts": 39,
+    "matchedPcbDesignators": 39
+  },
+  "gerberFiles": {
+    "Gerber_TopLayer.GTL": 92855,
+    "Gerber_BottomLayer.GBL": 97917,
+    "Gerber_TopSilkscreenLayer.GTO": 118102,
+    "Gerber_BottomSilkscreenLayer.GBO": 631,
+    "Gerber_TopSolderMaskLayer.GTS": 3694,
+    "Gerber_BottomSolderMaskLayer.GBS": 3697,
+    "Gerber_BoardOutlineLayer.GKO": 736,
+    "Gerber_DocumentLayer.GDL": 9617,
+    "Gerber_DrillDrawingLayer.GDD": 236767,
+    "Drill_PTH_Through.DRL": 2010,
+    "Drill_NPTH_Through.DRL": 258,
+    "FlyingProbeTesting.json": 17432,
+    "PCB下单必读.txt": 94
+  }
+}

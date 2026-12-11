@@ -1,0 +1,534 @@
+{
+  "sch/Schematic1/P1.esch2": {
+    "before": {
+      "ok": false,
+      "summary": {
+        "error": 19,
+        "warning": 0,
+        "info": 1,
+        "byCode": {
+          "SCHEMA_REQUIRED": 19,
+          "REF_UNVERIFIABLE": 1
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"locked\"",
+          "field": "locked",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "POLY",
+          "id": "8afa0074fce59c5a"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"closed\"",
+          "field": "closed",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "POLY",
+          "id": "8afa0074fce59c5a"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"locked\"",
+          "field": "locked",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "POLY",
+          "id": "d69c1993618d687b"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"closed\"",
+          "field": "closed",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "POLY",
+          "id": "d69c1993618d687b"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"locked\"",
+          "field": "locked",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "POLY",
+          "id": "c2144d2513f2178a"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"closed\"",
+          "field": "closed",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "POLY",
+          "id": "c2144d2513f2178a"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"locked\"",
+          "field": "locked",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "POLY",
+          "id": "6e53c54d17089135"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"closed\"",
+          "field": "closed",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "POLY",
+          "id": "6e53c54d17089135"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"locked\"",
+          "field": "locked",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "POLY",
+          "id": "7b6f7ca9b084f0e5"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"closed\"",
+          "field": "closed",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "POLY",
+          "id": "7b6f7ca9b084f0e5"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"strikeout\"",
+          "field": "strikeout",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "TEXT",
+          "id": "9431790d5f199fe4"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"strikeout\"",
+          "field": "strikeout",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "TEXT",
+          "id": "3a7b5d7ca85dbc15"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"strikeout\"",
+          "field": "strikeout",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "TEXT",
+          "id": "146d2037029cc80c"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"strikeout\"",
+          "field": "strikeout",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "TEXT",
+          "id": "a9cf48da513b3482"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"strikeout\"",
+          "field": "strikeout",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "TEXT",
+          "id": "fe61a547bf5e84e5"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"strikeout\"",
+          "field": "strikeout",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "TEXT",
+          "id": "045e6621f68da4e4"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"strikeout\"",
+          "field": "strikeout",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "TEXT",
+          "id": "48d9bda708fe44df"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"strikeout\"",
+          "field": "strikeout",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "TEXT",
+          "id": "3756234029b04b4e"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"strikeout\"",
+          "field": "strikeout",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "TEXT",
+          "id": "6c0f024faa136e33"
+        },
+        {
+          "severity": "info",
+          "code": "REF_UNVERIFIABLE",
+          "message": "META.schematic=\"4676d403125bca9f\" 指向工程内另一份文档；本文件不含该文档，无法校验",
+          "field": "schematic",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "META",
+          "id": "META"
+        }
+      ]
+    },
+    "after": {
+      "ok": false,
+      "summary": {
+        "error": 19,
+        "warning": 0,
+        "info": 1,
+        "byCode": {
+          "SCHEMA_REQUIRED": 19,
+          "REF_UNVERIFIABLE": 1
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"locked\"",
+          "field": "locked",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "POLY",
+          "id": "8afa0074fce59c5a"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"closed\"",
+          "field": "closed",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "POLY",
+          "id": "8afa0074fce59c5a"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"locked\"",
+          "field": "locked",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "POLY",
+          "id": "d69c1993618d687b"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"closed\"",
+          "field": "closed",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "POLY",
+          "id": "d69c1993618d687b"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"locked\"",
+          "field": "locked",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "POLY",
+          "id": "c2144d2513f2178a"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"closed\"",
+          "field": "closed",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "POLY",
+          "id": "c2144d2513f2178a"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"locked\"",
+          "field": "locked",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "POLY",
+          "id": "6e53c54d17089135"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"closed\"",
+          "field": "closed",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "POLY",
+          "id": "6e53c54d17089135"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"locked\"",
+          "field": "locked",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "POLY",
+          "id": "7b6f7ca9b084f0e5"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"closed\"",
+          "field": "closed",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "POLY",
+          "id": "7b6f7ca9b084f0e5"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"strikeout\"",
+          "field": "strikeout",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "TEXT",
+          "id": "9431790d5f199fe4"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"strikeout\"",
+          "field": "strikeout",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "TEXT",
+          "id": "3a7b5d7ca85dbc15"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"strikeout\"",
+          "field": "strikeout",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "TEXT",
+          "id": "146d2037029cc80c"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"strikeout\"",
+          "field": "strikeout",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "TEXT",
+          "id": "a9cf48da513b3482"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"strikeout\"",
+          "field": "strikeout",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "TEXT",
+          "id": "fe61a547bf5e84e5"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"strikeout\"",
+          "field": "strikeout",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "TEXT",
+          "id": "045e6621f68da4e4"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"strikeout\"",
+          "field": "strikeout",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "TEXT",
+          "id": "48d9bda708fe44df"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"strikeout\"",
+          "field": "strikeout",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "TEXT",
+          "id": "3756234029b04b4e"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"strikeout\"",
+          "field": "strikeout",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "TEXT",
+          "id": "6c0f024faa136e33"
+        },
+        {
+          "severity": "info",
+          "code": "REF_UNVERIFIABLE",
+          "message": "META.schematic=\"4676d403125bca9f\" 指向工程内另一份文档；本文件不含该文档，无法校验",
+          "field": "schematic",
+          "docUuid": "52f8eba7a1f58fac",
+          "type": "META",
+          "id": "META"
+        }
+      ]
+    },
+    "newErrors": [],
+    "resolvedErrors": []
+  },
+  "pcb/PCB1.epcb2": {
+    "before": {
+      "ok": false,
+      "summary": {
+        "error": 5,
+        "warning": 0,
+        "info": 1,
+        "byCode": {
+          "SCHEMA_REQUIRED": 5,
+          "REF_UNVERIFIABLE": 1
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"preferenceConfig\"",
+          "field": "preferenceConfig",
+          "docUuid": "bc369f27ccceccc0",
+          "type": "PREFERENCE",
+          "id": "PREFERENCE"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"display\"",
+          "field": "display",
+          "docUuid": "bc369f27ccceccc0",
+          "type": "PRIMITIVE",
+          "id": "[\"PRIMITIVE\",\"DRC\",0]"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"display\"",
+          "field": "display",
+          "docUuid": "bc369f27ccceccc0",
+          "type": "PRIMITIVE",
+          "id": "[\"PRIMITIVE\",\"PROHIBITEDREGION\",0]"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"display\"",
+          "field": "display",
+          "docUuid": "bc369f27ccceccc0",
+          "type": "PRIMITIVE",
+          "id": "[\"PRIMITIVE\",\"BOARDSHAPE\",0]"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"display\"",
+          "field": "display",
+          "docUuid": "bc369f27ccceccc0",
+          "type": "PRIMITIVE",
+          "id": "[\"PRIMITIVE\",\"PARTITION\",0]"
+        },
+        {
+          "severity": "info",
+          "code": "REF_UNVERIFIABLE",
+          "message": "META.board=\"b2ec27c4d7d01adc\" 指向工程内另一份文档；本文件不含该文档，无法校验",
+          "field": "board",
+          "docUuid": "bc369f27ccceccc0",
+          "type": "META",
+          "id": "META"
+        }
+      ]
+    },
+    "after": {
+      "ok": false,
+      "summary": {
+        "error": 5,
+        "warning": 0,
+        "info": 1,
+        "byCode": {
+          "SCHEMA_REQUIRED": 5,
+          "REF_UNVERIFIABLE": 1
+        }
+      },
+      "issues": [
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"preferenceConfig\"",
+          "field": "preferenceConfig",
+          "docUuid": "bc369f27ccceccc0",
+          "type": "PREFERENCE",
+          "id": "PREFERENCE"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"display\"",
+          "field": "display",
+          "docUuid": "bc369f27ccceccc0",
+          "type": "PRIMITIVE",
+          "id": "[\"PRIMITIVE\",\"DRC\",0]"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"display\"",
+          "field": "display",
+          "docUuid": "bc369f27ccceccc0",
+          "type": "PRIMITIVE",
+          "id": "[\"PRIMITIVE\",\"PROHIBITEDREGION\",0]"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"display\"",
+          "field": "display",
+          "docUuid": "bc369f27ccceccc0",
+          "type": "PRIMITIVE",
+          "id": "[\"PRIMITIVE\",\"BOARDSHAPE\",0]"
+        },
+        {
+          "severity": "error",
+          "code": "SCHEMA_REQUIRED",
+          "message": "缺少必填字段 \"display\"",
+          "field": "display",
+          "docUuid": "bc369f27ccceccc0",
+          "type": "PRIMITIVE",
+          "id": "[\"PRIMITIVE\",\"PARTITION\",0]"
+        },
+        {
+          "severity": "info",
+          "code": "REF_UNVERIFIABLE",
+          "message": "META.board=\"b2ec27c4d7d01adc\" 指向工程内另一份文档；本文件不含该文档，无法校验",
+          "field": "board",
+          "docUuid": "bc369f27ccceccc0",
+          "type": "META",
+          "id": "META"
+        }
+      ]
+    },
+    "newErrors": [],
+    "resolvedErrors": []
+  }
+}

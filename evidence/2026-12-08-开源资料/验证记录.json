@@ -1,0 +1,119 @@
+{
+  "python": "3.12.7",
+  "runs": {
+    "placement_good": {
+      "args": [
+        "skills/pcb-layout-design/scripts/placement_check.py",
+        "tests/data/placement_good.json"
+      ],
+      "exit": 0,
+      "stdout": "INFO top occupancy 65% of usable area (dense; 44% of the whole board; usable = board - edge band - keep-outs)\nSUMMARY ERROR 0, WARN 0\n",
+      "stderr": ""
+    },
+    "placement_bad": {
+      "args": [
+        "skills/pcb-layout-design/scripts/placement_check.py",
+        "tests/data/placement_bad.json"
+      ],
+      "exit": 1,
+      "stdout": "ERROR OVERLAP U1-C1 0.25 mm\nERROR OVERLAP U1-C2 0.25 mm\nERROR OVERLAP C1-C2 0.20 mm\nERROR EDGE C3 1.95 < 2.5 mm\nERROR KEEPOUT U1 in 'antenna'\nERROR FAR C3->U2 7.61 > 2.0 mm (buck input cap hot loop)\nWARN  EDGE U1 side 2.25 mm from the edge, inside the 2.5 mm band: a side either reaches the edge or keeps the band (pad-derived courtyards: extend it to the body edge)\nWARN  GRID C1 (17.2, 15) not on 0.25 mm\nWARN  GRID C2 (17.2, 16.1) not on 0.25 mm\nWARN  GRID L1 (7, 9.3) not on 0.25 mm\nWARN  GRID R1 (10.13, 20) not on 0.25 mm\nWARN  ROT R1 45 deg (use 90 deg steps)\nINFO top occupancy 65% of usable area (dense; 45% of the whole board; usable = board - edge band - keep-outs)\nSUMMARY ERROR 6, WARN 6\n",
+      "stderr": ""
+    },
+    "pcba": {
+      "args": [
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests",
+        "-p",
+        "test_tools.py"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": ".........................\n----------------------------------------------------------------------\nRan 25 tests in 4.690s\n\nOK\n"
+    },
+    "emc": {
+      "args": [
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools/tests",
+        "-p",
+        "test_emc_reference_planes.py"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "......................\n----------------------------------------------------------------------\nRan 22 tests in 0.002s\n\nOK\n"
+    },
+    "pcb_555": {
+      "args": [
+        "skills/kicad/scripts/analyze_pcb.py",
+        "D:\\competition-workbench\\events\\2026-嘉立创EDA-AI驱动硬件开发工具生态热身赛\\practice\\555-breathing\\pcb\\v1\\Breath555.kicad_pcb",
+        "--full",
+        "--compact"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "statistics": {
+        "footprint_count": 21,
+        "front_side": 21,
+        "back_side": 0,
+        "smd_count": 20,
+        "tht_count": 1,
+        "copper_layers_used": 2,
+        "copper_layer_names": [
+          "B.Cu",
+          "F.Cu"
+        ],
+        "track_segments": 135,
+        "via_count": 15,
+        "zone_count": 0,
+        "total_track_length_mm": 289.93,
+        "board_width_mm": 40.0,
+        "board_height_mm": 28.0,
+        "board_area_mm2": 1120.0,
+        "net_count": 16,
+        "routing_complete": true,
+        "unrouted_net_count": 0
+      },
+      "input_sha256": "a86f175bb73b0ef8303c7ddaedd8a326ed318f5213e16e4534d20b9c17b631ce"
+    },
+    "pcbench_augmentation": {
+      "args": [
+        "augmentation.py",
+        "--num_samples",
+        "1",
+        "--net_ratio",
+        "0.5",
+        "--pcb_name",
+        "1Bitsy_1bitsy"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "\n  0%|          | 0/1 [00:00<?, ?it/s]\n  0%|          | 0/1 [00:00<?, ?it/s]\nTraceback (most recent call last):\n  File \"D:\\competition-workbench\\references\\pcb\\PCBench\\Scripts\\Data_augmentation\\augmentation.py\", line 58, in <module>\n    augmentation(args.num_samples, args.net_ratio, args.pcb_name)\n  File \"D:\\competition-workbench\\references\\pcb\\PCBench\\Scripts\\Data_augmentation\\augmentation.py\", line 16, in augmentation\n    random_nets = [data['nets'][index+1] for index in random_nets_indices]\n                   ~~~~~~~~~~~~^^^^^^^^^\nKeyError: 34\n"
+    }
+  },
+  "pcbench": {
+    "archive_sha256": "be3bf739597739fcef88729d4a6b329be4de039e5631f84a49800ed62b669d7b",
+    "counts": {
+      "raw.kicad_pcb": 1182,
+      "processed.kicad_pcb": 1182,
+      "final.json": 1182,
+      "metadata.json": 1182,
+      "visual.png": 164
+    },
+    "sample": "PCBs/1Bitsy_1bitsy/final.json",
+    "sample_sha256": "35f23f095cf8c0608b58aea6e80b87b0e4b6fc5fb3c25b65ac6111809dcfe44c",
+    "net_keys": 63,
+    "layers": [
+      "F.Cu",
+      "In1.Cu",
+      "In2.Cu",
+      "B.Cu"
+    ],
+    "wires": 777,
+    "vias": 65
+  }
+}

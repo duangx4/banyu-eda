@@ -1,0 +1,21 @@
+# 本机与生成文件
+.git/
+debug.log
+**/router.log
+**/__pycache__/
+**/*.pyc
+**/*.kicad_prl
+**/native-replay/
+**/evidence/cli-*/
+
+# 操作系统与编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 本地密钥与临时配置
+.env
+.env.*
+*.pem
+*.key

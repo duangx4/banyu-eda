@@ -1,0 +1,789 @@
+{
+  "board": "Breathe",
+  "page": "Breathe",
+  "schematic": [
+    {
+      "ref": "J1",
+      "id": "ie19",
+      "name": "Connector_USB_C_Receptacle_PowerOnly_6P",
+      "footprint": "Connector_USB:USB_C_Receptacle_GCT_USB4125-xx-x_6P_TopMnt_Horizontal",
+      "manufacturerPart": "USB4125-GF-A",
+      "properties": {
+        "PCB Layer": "Default",
+        "Value": "USB4125-GF-A",
+        "UserDocLink": "https://www.usb.org/sites/default/files/documents/usb_type-c.zip",
+        "Description": "",
+        "ki_keywords": "usb universal serial bus type-C power-only charging-only 6P 6C",
+        "ki_fp_filters": "USB*C*Receptacle*"
+      }
+    },
+    {
+      "ref": "J2",
+      "id": "ie28",
+      "name": "Connector_Generic_Conn_01x02",
+      "footprint": "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical",
+      "manufacturerPart": "B2B-PH-K-S(LF)(SN)",
+      "properties": {
+        "PCB Layer": "Default",
+        "Value": "B2B-PH-K",
+        "UserDocLink": "",
+        "Description": "",
+        "ki_keywords": "connector",
+        "ki_fp_filters": "Connector*:*_1x??_*",
+        "KiLib_Generator": "connector/JST"
+      }
+    },
+    {
+      "ref": "SW1",
+      "id": "ie37",
+      "name": "Switch_SW_SPDT",
+      "footprint": "Button_Switch_SMD:SW_SPDT_CK_JS102011SAQN",
+      "manufacturerPart": "JS102011SAQN",
+      "properties": {
+        "PCB Layer": "Default",
+        "Value": "JS102011SAQN",
+        "UserDocLink": "",
+        "Description": "",
+        "ki_keywords": "switch single-pole double-throw spdt ON-ON"
+      }
+    },
+    {
+      "ref": "U1",
+      "id": "ie46",
+      "name": "Battery_Management_MCP73831-2-OT",
+      "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+      "manufacturerPart": "MCP73831T-2ACI/OT",
+      "properties": {
+        "PCB Layer": "Default",
+        "Value": "MCP73831T-2ACI/OT",
+        "UserDocLink": "http://ww1.microchip.com/downloads/en/DeviceDoc/20001984g.pdf",
+        "Description": "",
+        "ki_keywords": "battery charger lithium",
+        "ki_fp_filters": "SOT?23*",
+        "KiLib_Generator": "package/gullwing"
+      }
+    },
+    {
+      "ref": "U2",
+      "id": "ie55",
+      "name": "Timer_TLC555xD",
+      "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "manufacturerPart": "TLC555IDR",
+      "properties": {
+        "PCB Layer": "Default",
+        "Value": "TLC555IDR",
+        "UserDocLink": "http://www.ti.com/lit/ds/symlink/tlc555.pdf",
+        "Description": "",
+        "ki_keywords": "single timer 555",
+        "ki_fp_filters": "SOIC*3.9x4.9mm*P1.27mm*",
+        "KiLib_Generator": "package/gullwing"
+      }
+    },
+    {
+      "ref": "U3",
+      "id": "ie64",
+      "name": "Amplifier_Operational_MCP6001-OT",
+      "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+      "manufacturerPart": "MCP6001T-I/OT",
+      "properties": {
+        "PCB Layer": "Default",
+        "Value": "MCP6001T-I/OT",
+        "UserDocLink": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP6001-1R-1U-2-4-1-MHz-Low-Power-Op-Amp-DS20001733L.pdf",
+        "Description": "",
+        "ki_keywords": "single opamp",
+        "ki_fp_filters": "SOT?23*",
+        "KiLib_Generator": "package/gullwing"
+      }
+    },
+    {
+      "ref": "R1",
+      "id": "ie73",
+      "name": "Device_R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturerPart": "RC0603FR-075K1L",
+      "properties": {
+        "PCB Layer": "Default",
+        "Value": "5.1k",
+        "UserDocLink": "",
+        "Description": "",
+        "ki_keywords": "R res resistor",
+        "ki_fp_filters": "R_*",
+        "KiLib_Generator": "SMD_2terminal_chip_molded"
+      }
+    },
+    {
+      "ref": "R2",
+      "id": "ie82",
+      "name": "Device_R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturerPart": "RC0603FR-075K1L",
+      "properties": {
+        "PCB Layer": "Default",
+        "Value": "5.1k",
+        "UserDocLink": "",
+        "Description": "",
+        "ki_keywords": "R res resistor",
+        "ki_fp_filters": "R_*",
+        "KiLib_Generator": "SMD_2terminal_chip_molded"
+      }
+    },
+    {
+      "ref": "R3",
+      "id": "ie91",
+      "name": "Device_R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturerPart": "RC0603FR-0720KL",
+      "properties": {
+        "PCB Layer": "Default",
+        "Value": "20k",
+        "UserDocLink": "",
+        "Description": "",
+        "ki_keywords": "R res resistor",
+        "ki_fp_filters": "R_*",
+        "KiLib_Generator": "SMD_2terminal_chip_molded"
+      }
+    },
+    {
+      "ref": "R4",
+      "id": "ie100",
+      "name": "Device_R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturerPart": "RC0603FR-073ML",
+      "properties": {
+        "PCB Layer": "Default",
+        "Value": "3M",
+        "UserDocLink": "",
+        "Description": "",
+        "ki_keywords": "R res resistor",
+        "ki_fp_filters": "R_*",
+        "KiLib_Generator": "SMD_2terminal_chip_molded"
+      }
+    },
+    {
+      "ref": "R5",
+      "id": "ie109",
+      "name": "Device_R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturerPart": "RC0603FR-07100KL",
+      "properties": {
+        "PCB Layer": "Default",
+        "Value": "100k",
+        "UserDocLink": "",
+        "Description": "",
+        "ki_keywords": "R res resistor",
+        "ki_fp_filters": "R_*",
+        "KiLib_Generator": "SMD_2terminal_chip_molded"
+      }
+    },
+    {
+      "ref": "R6",
+      "id": "ie118",
+      "name": "Device_R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturerPart": "RC0603FR-0722KL",
+      "properties": {
+        "PCB Layer": "Default",
+        "Value": "22k",
+        "UserDocLink": "",
+        "Description": "",
+        "ki_keywords": "R res resistor",
+        "ki_fp_filters": "R_*",
+        "KiLib_Generator": "SMD_2terminal_chip_molded"
+      }
+    },
+    {
+      "ref": "R7",
+      "id": "ie127",
+      "name": "Device_R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "manufacturerPart": "RC0603FR-07150RL",
+      "properties": {
+        "PCB Layer": "Default",
+        "Value": "150",
+        "UserDocLink": "",
+        "Description": "",
+        "ki_keywords": "R res resistor",
+        "ki_fp_filters": "R_*",
+        "KiLib_Generator": "SMD_2terminal_chip_molded"
+      }
+    },
+    {
+      "ref": "C1",
+      "id": "ie136",
+      "name": "Device_C",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "manufacturerPart": "GRM21BR71A475KA73L",
+      "properties": {
+        "PCB Layer": "Default",
+        "Value": "4.7u",
+        "UserDocLink": "",
+        "Description": "",
+        "ki_keywords": "cap capacitor",
+        "ki_fp_filters": "C_*",
+        "KiLib_Generator": "SMD_2terminal_chip_molded"
+      }
+    },
+    {
+      "ref": "C2",
+      "id": "ie145",
+      "name": "Device_C",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "manufacturerPart": "GRM21BR71A475KA73L",
+      "properties": {
+        "PCB Layer": "Default",
+        "Value": "4.7u",
+        "UserDocLink": "",
+        "Description": "",
+        "ki_keywords": "cap capacitor",
+        "ki_fp_filters": "C_*",
+        "KiLib_Generator": "SMD_2terminal_chip_molded"
+      }
+    },
+    {
+      "ref": "C3",
+      "id": "ie154",
+      "name": "Device_C",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "manufacturerPart": "GRM21BR71H105KA12L",
+      "properties": {
+        "PCB Layer": "Default",
+        "Value": "1u",
+        "UserDocLink": "",
+        "Description": "",
+        "ki_keywords": "cap capacitor",
+        "ki_fp_filters": "C_*",
+        "KiLib_Generator": "SMD_2terminal_chip_molded"
+      }
+    },
+    {
+      "ref": "C4",
+      "id": "ie163",
+      "name": "Device_C",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturerPart": "GRM188R71H103KA01D",
+      "properties": {
+        "PCB Layer": "Default",
+        "Value": "10n",
+        "UserDocLink": "",
+        "Description": "",
+        "ki_keywords": "cap capacitor",
+        "ki_fp_filters": "C_*",
+        "KiLib_Generator": "SMD_2terminal_chip_molded"
+      }
+    },
+    {
+      "ref": "C5",
+      "id": "ie172",
+      "name": "Device_C",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturerPart": "GRM188R71H104KA93D",
+      "properties": {
+        "PCB Layer": "Default",
+        "Value": "100n",
+        "UserDocLink": "",
+        "Description": "",
+        "ki_keywords": "cap capacitor",
+        "ki_fp_filters": "C_*",
+        "KiLib_Generator": "SMD_2terminal_chip_molded"
+      }
+    },
+    {
+      "ref": "C6",
+      "id": "ie181",
+      "name": "Device_C",
+      "footprint": "Capacitor_SMD:C_1206_3216Metric",
+      "manufacturerPart": "GRM31CR61A226KE19L",
+      "properties": {
+        "PCB Layer": "Default",
+        "Value": "22u",
+        "UserDocLink": "",
+        "Description": "",
+        "ki_keywords": "cap capacitor",
+        "ki_fp_filters": "C_*",
+        "KiLib_Generator": "SMD_2terminal_chip_molded"
+      }
+    },
+    {
+      "ref": "C7",
+      "id": "ie190",
+      "name": "Device_C",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "manufacturerPart": "GRM188R71H104KA93D",
+      "properties": {
+        "PCB Layer": "Default",
+        "Value": "100n",
+        "UserDocLink": "",
+        "Description": "",
+        "ki_keywords": "cap capacitor",
+        "ki_fp_filters": "C_*",
+        "KiLib_Generator": "SMD_2terminal_chip_molded"
+      }
+    },
+    {
+      "ref": "D1",
+      "id": "ie199",
+      "name": "Device_LED",
+      "footprint": "LED_SMD:LED_0805_2012Metric",
+      "manufacturerPart": "17-21SURC/S530-A3/TR8",
+      "properties": {
+        "PCB Layer": "Default",
+        "Value": "Red LED",
+        "UserDocLink": "",
+        "Description": "",
+        "Sim.Pins": "1=K 2=A",
+        "ki_keywords": "LED diode",
+        "ki_fp_filters": "LED* LED_SMD:* LED_THT:*",
+        "KiLib_Generator": "SMD_2terminal_chip_molded"
+      }
+    },
+    {
+      "ref": "?",
+      "id": "ie208",
+      "name": "VBUS",
+      "properties": {
+        "Relevance": "[]",
+        "Description": ""
+      }
+    },
+    {
+      "ref": "?",
+      "id": "ie212",
+      "name": "CC1",
+      "properties": {
+        "Relevance": "[]",
+        "Description": ""
+      }
+    },
+    {
+      "ref": "?",
+      "id": "ie216",
+      "name": "CC2",
+      "properties": {
+        "Relevance": "[]",
+        "Description": ""
+      }
+    },
+    {
+      "ref": "?",
+      "id": "ie220",
+      "name": "PROG",
+      "properties": {
+        "Relevance": "[]",
+        "Description": ""
+      }
+    },
+    {
+      "ref": "?",
+      "id": "ie224",
+      "name": "GND",
+      "properties": {
+        "Relevance": "[]",
+        "Description": ""
+      }
+    },
+    {
+      "ref": "?",
+      "id": "ie228",
+      "name": "CHG_BAT",
+      "properties": {
+        "Relevance": "[]",
+        "Description": ""
+      }
+    },
+    {
+      "ref": "?",
+      "id": "ie232",
+      "name": "BAT",
+      "properties": {
+        "Relevance": "[]",
+        "Description": ""
+      }
+    },
+    {
+      "ref": "?",
+      "id": "ie236",
+      "name": "GND",
+      "properties": {
+        "Relevance": "[]",
+        "Description": ""
+      }
+    },
+    {
+      "ref": "?",
+      "id": "ie240",
+      "name": "CHG_BAT",
+      "properties": {
+        "Relevance": "[]",
+        "Description": ""
+      }
+    },
+    {
+      "ref": "?",
+      "id": "ie244",
+      "name": "VLED",
+      "properties": {
+        "Relevance": "[]",
+        "Description": ""
+      }
+    },
+    {
+      "ref": "?",
+      "id": "ie248",
+      "name": "VLED",
+      "properties": {
+        "Relevance": "[]",
+        "Description": ""
+      }
+    },
+    {
+      "ref": "?",
+      "id": "ie252",
+      "name": "VLED",
+      "properties": {
+        "Relevance": "[]",
+        "Description": ""
+      }
+    },
+    {
+      "ref": "?",
+      "id": "ie256",
+      "name": "GND",
+      "properties": {
+        "Relevance": "[]",
+        "Description": ""
+      }
+    },
+    {
+      "ref": "?",
+      "id": "ie260",
+      "name": "GND",
+      "properties": {
+        "Relevance": "[]",
+        "Description": ""
+      }
+    },
+    {
+      "ref": "?",
+      "id": "ie264",
+      "name": "GND",
+      "properties": {
+        "Relevance": "[]",
+        "Description": ""
+      }
+    },
+    {
+      "ref": "?",
+      "id": "ie268",
+      "name": "TIM",
+      "properties": {
+        "Relevance": "[]",
+        "Description": ""
+      }
+    },
+    {
+      "ref": "?",
+      "id": "ie272",
+      "name": "CTRL",
+      "properties": {
+        "Relevance": "[]",
+        "Description": ""
+      }
+    },
+    {
+      "ref": "?",
+      "id": "ie276",
+      "name": "CLK",
+      "properties": {
+        "Relevance": "[]",
+        "Description": ""
+      }
+    },
+    {
+      "ref": "?",
+      "id": "ie280",
+      "name": "ENV",
+      "properties": {
+        "Relevance": "[]",
+        "Description": ""
+      }
+    },
+    {
+      "ref": "?",
+      "id": "ie284",
+      "name": "VLED",
+      "properties": {
+        "Relevance": "[]",
+        "Description": ""
+      }
+    },
+    {
+      "ref": "?",
+      "id": "ie288",
+      "name": "GND",
+      "properties": {
+        "Relevance": "[]",
+        "Description": ""
+      }
+    },
+    {
+      "ref": "?",
+      "id": "ie292",
+      "name": "LED_A",
+      "properties": {
+        "Relevance": "[]",
+        "Description": ""
+      }
+    },
+    {
+      "ref": "?",
+      "id": "ie296",
+      "name": "SENSE",
+      "properties": {
+        "Relevance": "[]",
+        "Description": ""
+      }
+    },
+    {
+      "ref": "?",
+      "id": "ie300",
+      "name": "GND",
+      "properties": {
+        "Relevance": "[]",
+        "Description": ""
+      }
+    }
+  ],
+  "footprints": [
+    {
+      "ref": "D1",
+      "name": "Device_LED",
+      "footprint": "LED_SMD:LED_0805_2012Metric",
+      "x": 5314.9606,
+      "y": -3307.0866,
+      "rotation": 0,
+      "layer": 1
+    },
+    {
+      "ref": "U3",
+      "name": "Amplifier_Operational_MCP6001-OT",
+      "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+      "x": 5275.5906,
+      "y": -3720.4723999999997,
+      "rotation": 0,
+      "layer": 1
+    },
+    {
+      "ref": "R3",
+      "name": "Device_R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "x": 4425.1969,
+      "y": -3657.4803,
+      "rotation": 0,
+      "layer": 1
+    },
+    {
+      "ref": "R5",
+      "name": "Device_R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "x": 4881.8898,
+      "y": -3818.8976,
+      "rotation": 0,
+      "layer": 1
+    },
+    {
+      "ref": "R6",
+      "name": "Device_R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "x": 5078.7402,
+      "y": -3885.8268,
+      "rotation": 0,
+      "layer": 1
+    },
+    {
+      "ref": "C6",
+      "name": "Device_C",
+      "footprint": "Capacitor_SMD:C_1206_3216Metric",
+      "x": 5098.4252,
+      "y": -3755.9055,
+      "rotation": 90,
+      "layer": 1
+    },
+    {
+      "ref": "U1",
+      "name": "Battery_Management_MCP73831-2-OT",
+      "footprint": "Package_TO_SOT_SMD:SOT-23-5",
+      "x": 4279.5276,
+      "y": -3720.4723999999997,
+      "rotation": 0,
+      "layer": 1
+    },
+    {
+      "ref": "R2",
+      "name": "Device_R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "x": 4303.1496,
+      "y": -3850.3937,
+      "rotation": 180,
+      "layer": 1
+    },
+    {
+      "ref": "U2",
+      "name": "Timer_TLC555xD",
+      "footprint": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+      "x": 4783.4646,
+      "y": -3559.0551,
+      "rotation": 0,
+      "layer": 1
+    },
+    {
+      "ref": "C5",
+      "name": "Device_C",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "x": 4877.9528,
+      "y": -3389.7638,
+      "rotation": 0,
+      "layer": 1
+    },
+    {
+      "ref": "R4",
+      "name": "Device_R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "x": 4582.6772,
+      "y": -3590.5512,
+      "rotation": 90,
+      "layer": 1
+    },
+    {
+      "ref": "C7",
+      "name": "Device_C",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "x": 5409.4488,
+      "y": -3803.1496000000006,
+      "rotation": 90,
+      "layer": 1
+    },
+    {
+      "ref": "C4",
+      "name": "Device_C",
+      "footprint": "Capacitor_SMD:C_0603_1608Metric",
+      "x": 5003.937,
+      "y": -3625.9843,
+      "rotation": 0,
+      "layer": 1
+    },
+    {
+      "ref": "J2",
+      "name": "Connector_Generic_Conn_01x02",
+      "footprint": "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical",
+      "x": 4133.8583,
+      "y": -3330.7087,
+      "rotation": 0,
+      "layer": 1
+    },
+    {
+      "ref": "R1",
+      "name": "Device_R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "x": 4133.8583,
+      "y": -3850.3937,
+      "rotation": 0,
+      "layer": 1
+    },
+    {
+      "ref": "J1",
+      "name": "Connector_USB_C_Receptacle_PowerOnly_6P",
+      "footprint": "Connector_USB:USB_C_Receptacle_GCT_USB4125-xx-x_6P_TopMnt_Horizontal",
+      "x": 4212.5984,
+      "y": -4118.1102,
+      "rotation": 0,
+      "layer": 1
+    },
+    {
+      "ref": "C1",
+      "name": "Device_C",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "x": 4429.1339,
+      "y": -3748.0315,
+      "rotation": 0,
+      "layer": 1
+    },
+    {
+      "ref": "C2",
+      "name": "Device_C",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "x": 4110.2362,
+      "y": -3728.3465,
+      "rotation": 180,
+      "layer": 1
+    },
+    {
+      "ref": "C3",
+      "name": "Device_C",
+      "footprint": "Capacitor_SMD:C_0805_2012Metric",
+      "x": 4551.1811,
+      "y": -3440.9449,
+      "rotation": 0,
+      "layer": 1
+    },
+    {
+      "ref": "R7",
+      "name": "Device_R",
+      "footprint": "Resistor_SMD:R_0603_1608Metric",
+      "x": 5350.3937,
+      "y": -3503.937,
+      "rotation": 0,
+      "layer": 1
+    },
+    {
+      "ref": "SW1",
+      "name": "Switch_SW_SPDT",
+      "footprint": "Button_Switch_SMD:SW_SPDT_CK_JS102011SAQN",
+      "x": 4751.9685,
+      "y": -4149.6063,
+      "rotation": 0,
+      "layer": 1
+    }
+  ],
+  "erc": [],
+  "drc": {
+    "state": "passed",
+    "totalCount": 0,
+    "failedItems": 0,
+    "violations": [],
+    "checkedAt": 1796630893749,
+    "groups": [
+      {
+        "name": "Clearance Error",
+        "count": 0
+      },
+      {
+        "name": "Clearance Error in the same footprint",
+        "count": 0
+      },
+      {
+        "name": "Physical Error",
+        "count": 0
+      },
+      {
+        "name": "Differential Pair Error",
+        "count": 0
+      },
+      {
+        "name": "Connection Error",
+        "count": 0
+      },
+      {
+        "name": "Netlist Error",
+        "count": 0
+      },
+      {
+        "name": "Panel Interference",
+        "count": 0
+      },
+      {
+        "name": "Creepage Error",
+        "count": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,1373 @@
+{
+    "version": "2.0.0",
+    "projectId": "a3c19bcd93e9713cdcfd2f4845de793e21a462cc77b603b99d7830b6763ef2f2",
+    "components": {
+        "51bfc0e5166a1c40": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "d4068934ce82aa7a",
+                "Footprint": "3c1de87666fa1f98",
+                "PCB Layer": "Default",
+                "Name": "Connector_USB_C_Receptacle_PowerOnly_6P",
+                "Designator": "J1",
+                "Value": "USB4125-GF-A",
+                "UserDocLink": "https://www.usb.org/sites/default/files/documents/usb_type-c.zip",
+                "Description": "",
+                "ki_keywords": "usb universal serial bus type-C power-only charging-only 6P 6C",
+                "ki_fp_filters": "USB*C*Receptacle*",
+                "Symbol": "114061c68774bc6f",
+                "Manufacturer Part": "USB4125-GF-A",
+                "Unique ID": "51bfc0e5166a1c40",
+                "Group ID": "",
+                "Channel ID": "$1ie2",
+                "Reuse Block": "",
+                "DeviceName": "Connector_USB_C_Receptacle_PowerOnly_6P",
+                "FootprintName": "Connector_USB:USB_C_Receptacle_GCT_USB4125-xx-x_6P_TopMnt_Horizontal"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "A5": {
+                    "name": "CC1",
+                    "number": "A5",
+                    "net": "CC1",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A5"
+                    }
+                },
+                "A9": {
+                    "name": "VBUS",
+                    "number": "A9",
+                    "net": "VBUS",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A9"
+                    }
+                },
+                "A12": {
+                    "name": "GND",
+                    "number": "A12",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "A12"
+                    }
+                },
+                "B5": {
+                    "name": "CC2",
+                    "number": "B5",
+                    "net": "CC2",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B5"
+                    }
+                },
+                "B9": {
+                    "name": "VBUS",
+                    "number": "B9",
+                    "net": "VBUS",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B9"
+                    }
+                },
+                "B12": {
+                    "name": "GND",
+                    "number": "B12",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "B12"
+                    }
+                },
+                "SH": {
+                    "name": "SHIELD",
+                    "number": "SH",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "SH"
+                    }
+                }
+            }
+        },
+        "1fb9863844ab5169": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "cfca02923da89e6b",
+                "Footprint": "fbf593d40eae07ec",
+                "PCB Layer": "Default",
+                "Name": "Connector_Generic_Conn_01x02",
+                "Designator": "J2",
+                "Value": "B2B-PH-K",
+                "UserDocLink": "",
+                "Description": "",
+                "ki_keywords": "connector",
+                "ki_fp_filters": "Connector*:*_1x??_*",
+                "Symbol": "9adb4615bab3e7e5",
+                "Manufacturer Part": "B2B-PH-K-S(LF)(SN)",
+                "Unique ID": "1fb9863844ab5169",
+                "KiLib_Generator": "connector/JST",
+                "Group ID": "",
+                "Channel ID": "$1ie3",
+                "Reuse Block": "",
+                "DeviceName": "Connector_Generic_Conn_01x02",
+                "FootprintName": "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "Pin_1",
+                    "number": "1",
+                    "net": "BAT",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "Pin_2",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "c39dab7994ba8bcb": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "c4c415fc41eb5714",
+                "Footprint": "c4db38d9333cd4a8",
+                "PCB Layer": "Default",
+                "Name": "Switch_SW_SPDT",
+                "Designator": "SW1",
+                "Value": "JS102011SAQN",
+                "UserDocLink": "",
+                "Description": "",
+                "ki_keywords": "switch single-pole double-throw spdt ON-ON",
+                "Symbol": "f7696ab492b5ba28",
+                "Manufacturer Part": "JS102011SAQN",
+                "Unique ID": "c39dab7994ba8bcb",
+                "Group ID": "",
+                "Channel ID": "$1ie4",
+                "Reuse Block": "",
+                "DeviceName": "Switch_SW_SPDT",
+                "FootprintName": "Button_Switch_SMD:SW_SPDT_CK_JS102011SAQN"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "A",
+                    "number": "1",
+                    "net": "CHG_BAT",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "B",
+                    "number": "2",
+                    "net": "BAT",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "C",
+                    "number": "3",
+                    "net": "VLED",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                }
+            }
+        },
+        "1bdc0ab44f99f92d": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "02e8162a3cae5043",
+                "Footprint": "97ec37459fa64236",
+                "PCB Layer": "Default",
+                "Name": "Battery_Management_MCP73831-2-OT",
+                "Designator": "U1",
+                "Value": "MCP73831T-2ACI/OT",
+                "UserDocLink": "http://ww1.microchip.com/downloads/en/DeviceDoc/20001984g.pdf",
+                "Description": "",
+                "ki_keywords": "battery charger lithium",
+                "ki_fp_filters": "SOT?23*",
+                "Symbol": "1be07761567207c6",
+                "Manufacturer Part": "MCP73831T-2ACI/OT",
+                "Unique ID": "1bdc0ab44f99f92d",
+                "KiLib_Generator": "package/gullwing",
+                "Group ID": "",
+                "Channel ID": "$1ie5",
+                "Reuse Block": "",
+                "DeviceName": "Battery_Management_MCP73831-2-OT",
+                "FootprintName": "Package_TO_SOT_SMD:SOT-23-5"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "STAT",
+                    "number": "1",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "V_{SS}",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "V_{BAT}",
+                    "number": "3",
+                    "net": "CHG_BAT",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                },
+                "4": {
+                    "name": "V_{DD}",
+                    "number": "4",
+                    "net": "VBUS",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "4"
+                    }
+                },
+                "5": {
+                    "name": "PROG",
+                    "number": "5",
+                    "net": "PROG",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "5"
+                    }
+                }
+            }
+        },
+        "48f0ae2437312dae": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "9137b67d2296544f",
+                "Footprint": "92866978dfd9f852",
+                "PCB Layer": "Default",
+                "Name": "Timer_TLC555xD",
+                "Designator": "U2",
+                "Value": "TLC555IDR",
+                "UserDocLink": "http://www.ti.com/lit/ds/symlink/tlc555.pdf",
+                "Description": "",
+                "ki_keywords": "single timer 555",
+                "ki_fp_filters": "SOIC*3.9x4.9mm*P1.27mm*",
+                "Symbol": "b1f9278c9f2f6179",
+                "Manufacturer Part": "TLC555IDR",
+                "Unique ID": "48f0ae2437312dae",
+                "KiLib_Generator": "package/gullwing",
+                "Group ID": "",
+                "Channel ID": "$1ie6",
+                "Reuse Block": "",
+                "DeviceName": "Timer_TLC555xD",
+                "FootprintName": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "GND",
+                    "number": "1",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "TRIG",
+                    "number": "2",
+                    "net": "TIM",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "OUT",
+                    "number": "3",
+                    "net": "CLK",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                },
+                "4": {
+                    "name": "~RST~",
+                    "number": "4",
+                    "net": "VLED",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "4"
+                    }
+                },
+                "5": {
+                    "name": "CONT",
+                    "number": "5",
+                    "net": "CTRL",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "5"
+                    }
+                },
+                "6": {
+                    "name": "THRES",
+                    "number": "6",
+                    "net": "TIM",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "6"
+                    }
+                },
+                "7": {
+                    "name": "DISCH",
+                    "number": "7",
+                    "net": "",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "7"
+                    }
+                },
+                "8": {
+                    "name": "VCC",
+                    "number": "8",
+                    "net": "VLED",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "8"
+                    }
+                }
+            }
+        },
+        "66797bcd97f4f6c2": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "9fad71f576c8e13d",
+                "Footprint": "840d5114b71a38b1",
+                "PCB Layer": "Default",
+                "Name": "Amplifier_Operational_MCP6001-OT",
+                "Designator": "U3",
+                "Value": "MCP6001T-I/OT",
+                "UserDocLink": "https://ww1.microchip.com/downloads/en/DeviceDoc/MCP6001-1R-1U-2-4-1-MHz-Low-Power-Op-Amp-DS20001733L.pdf",
+                "Description": "",
+                "ki_keywords": "single opamp",
+                "ki_fp_filters": "SOT?23*",
+                "Symbol": "deebcf8b7c7659c1",
+                "Manufacturer Part": "MCP6001T-I/OT",
+                "Unique ID": "66797bcd97f4f6c2",
+                "KiLib_Generator": "package/gullwing",
+                "Group ID": "",
+                "Channel ID": "$1ie7",
+                "Reuse Block": "",
+                "DeviceName": "Amplifier_Operational_MCP6001-OT",
+                "FootprintName": "Package_TO_SOT_SMD:SOT-23-5"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "",
+                    "number": "1",
+                    "net": "LED_A",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "V-",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                },
+                "3": {
+                    "name": "+",
+                    "number": "3",
+                    "net": "ENV",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "3"
+                    }
+                },
+                "4": {
+                    "name": "-",
+                    "number": "4",
+                    "net": "SENSE",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "4"
+                    }
+                },
+                "5": {
+                    "name": "V+",
+                    "number": "5",
+                    "net": "VLED",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "5"
+                    }
+                }
+            }
+        },
+        "353b166cc2dee846": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "913c4edc09069627",
+                "Footprint": "093388a99cbe07a4",
+                "PCB Layer": "Default",
+                "Name": "Device_R",
+                "Designator": "R1",
+                "Value": "5.1k",
+                "UserDocLink": "",
+                "Description": "",
+                "ki_keywords": "R res resistor",
+                "ki_fp_filters": "R_*",
+                "Symbol": "3a70f6137ec43b58",
+                "Manufacturer Part": "RC0603FR-075K1L",
+                "Unique ID": "353b166cc2dee846",
+                "KiLib_Generator": "SMD_2terminal_chip_molded",
+                "Group ID": "",
+                "Channel ID": "$1ie8",
+                "Reuse Block": "",
+                "DeviceName": "Device_R",
+                "FootprintName": "Resistor_SMD:R_0603_1608Metric"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "",
+                    "number": "1",
+                    "net": "CC1",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "6f63fc6711cfa315": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "913c4edc09069627",
+                "Footprint": "02a93bd6fb50955c",
+                "PCB Layer": "Default",
+                "Name": "Device_R",
+                "Designator": "R2",
+                "Value": "5.1k",
+                "UserDocLink": "",
+                "Description": "",
+                "ki_keywords": "R res resistor",
+                "ki_fp_filters": "R_*",
+                "Symbol": "3a70f6137ec43b58",
+                "Manufacturer Part": "RC0603FR-075K1L",
+                "Unique ID": "6f63fc6711cfa315",
+                "KiLib_Generator": "SMD_2terminal_chip_molded",
+                "Group ID": "",
+                "Channel ID": "$1ie9",
+                "Reuse Block": "",
+                "DeviceName": "Device_R",
+                "FootprintName": "Resistor_SMD:R_0603_1608Metric"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "",
+                    "number": "1",
+                    "net": "CC2",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "fe89d0632cfce75f": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "913c4edc09069627",
+                "Footprint": "0053beec1f9b605e",
+                "PCB Layer": "Default",
+                "Name": "Device_R",
+                "Designator": "R3",
+                "Value": "20k",
+                "UserDocLink": "",
+                "Description": "",
+                "ki_keywords": "R res resistor",
+                "ki_fp_filters": "R_*",
+                "Symbol": "3a70f6137ec43b58",
+                "Manufacturer Part": "RC0603FR-0720KL",
+                "Unique ID": "fe89d0632cfce75f",
+                "KiLib_Generator": "SMD_2terminal_chip_molded",
+                "Group ID": "",
+                "Channel ID": "$1ie10",
+                "Reuse Block": "",
+                "DeviceName": "Device_R",
+                "FootprintName": "Resistor_SMD:R_0603_1608Metric"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "",
+                    "number": "1",
+                    "net": "PROG",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "fdc86a4b576d9e98": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "913c4edc09069627",
+                "Footprint": "c9dfdb5aba9e1038",
+                "PCB Layer": "Default",
+                "Name": "Device_R",
+                "Designator": "R4",
+                "Value": "1.5M",
+                "UserDocLink": "",
+                "Description": "",
+                "ki_keywords": "R res resistor",
+                "ki_fp_filters": "R_*",
+                "Symbol": "3a70f6137ec43b58",
+                "Manufacturer Part": "RC0603FR-071M5L",
+                "Unique ID": "fdc86a4b576d9e98",
+                "KiLib_Generator": "SMD_2terminal_chip_molded",
+                "Group ID": "",
+                "Channel ID": "$1ie11",
+                "Reuse Block": "",
+                "DeviceName": "Device_R",
+                "FootprintName": "Resistor_SMD:R_0603_1608Metric"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "",
+                    "number": "1",
+                    "net": "CLK",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "",
+                    "number": "2",
+                    "net": "TIM",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "9cdd622c9eeecfe7": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "913c4edc09069627",
+                "Footprint": "2eb7b89d891135ec",
+                "PCB Layer": "Default",
+                "Name": "Device_R",
+                "Designator": "R5",
+                "Value": "100k",
+                "UserDocLink": "",
+                "Description": "",
+                "ki_keywords": "R res resistor",
+                "ki_fp_filters": "R_*",
+                "Symbol": "3a70f6137ec43b58",
+                "Manufacturer Part": "RC0603FR-07100KL",
+                "Unique ID": "9cdd622c9eeecfe7",
+                "KiLib_Generator": "SMD_2terminal_chip_molded",
+                "Group ID": "",
+                "Channel ID": "$1ie12",
+                "Reuse Block": "",
+                "DeviceName": "Device_R",
+                "FootprintName": "Resistor_SMD:R_0603_1608Metric"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "",
+                    "number": "1",
+                    "net": "CLK",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "",
+                    "number": "2",
+                    "net": "ENV",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "e06ccd13940482ac": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "913c4edc09069627",
+                "Footprint": "54d616aeae33209b",
+                "PCB Layer": "Default",
+                "Name": "Device_R",
+                "Designator": "R6",
+                "Value": "22k",
+                "UserDocLink": "",
+                "Description": "",
+                "ki_keywords": "R res resistor",
+                "ki_fp_filters": "R_*",
+                "Symbol": "3a70f6137ec43b58",
+                "Manufacturer Part": "RC0603FR-0722KL",
+                "Unique ID": "e06ccd13940482ac",
+                "KiLib_Generator": "SMD_2terminal_chip_molded",
+                "Group ID": "",
+                "Channel ID": "$1ie13",
+                "Reuse Block": "",
+                "DeviceName": "Device_R",
+                "FootprintName": "Resistor_SMD:R_0603_1608Metric"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "",
+                    "number": "1",
+                    "net": "ENV",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ba2c6d155e7fd301": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "913c4edc09069627",
+                "Footprint": "32cfff82c648e20e",
+                "PCB Layer": "Default",
+                "Name": "Device_R",
+                "Designator": "R7",
+                "Value": "150",
+                "UserDocLink": "",
+                "Description": "",
+                "ki_keywords": "R res resistor",
+                "ki_fp_filters": "R_*",
+                "Symbol": "3a70f6137ec43b58",
+                "Manufacturer Part": "RC0603FR-07150RL",
+                "Unique ID": "ba2c6d155e7fd301",
+                "KiLib_Generator": "SMD_2terminal_chip_molded",
+                "Group ID": "",
+                "Channel ID": "$1ie14",
+                "Reuse Block": "",
+                "DeviceName": "Device_R",
+                "FootprintName": "Resistor_SMD:R_0603_1608Metric"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "",
+                    "number": "1",
+                    "net": "SENSE",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "b4693cfd16d534cd": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "7c11a382c775481a",
+                "Footprint": "b6a370204b09708a",
+                "PCB Layer": "Default",
+                "Name": "Device_C",
+                "Designator": "C1",
+                "Value": "4.7u",
+                "UserDocLink": "",
+                "Description": "",
+                "ki_keywords": "cap capacitor",
+                "ki_fp_filters": "C_*",
+                "Symbol": "bc0268f165c07daa",
+                "Manufacturer Part": "GRM21BR71A475KA73L",
+                "Unique ID": "b4693cfd16d534cd",
+                "KiLib_Generator": "SMD_2terminal_chip_molded",
+                "Group ID": "",
+                "Channel ID": "$1ie15",
+                "Reuse Block": "",
+                "DeviceName": "Device_C",
+                "FootprintName": "Capacitor_SMD:C_0805_2012Metric"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "",
+                    "number": "1",
+                    "net": "VBUS",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "a2c5d49bc5dde298": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "7c11a382c775481a",
+                "Footprint": "fbfc54e418ec90c6",
+                "PCB Layer": "Default",
+                "Name": "Device_C",
+                "Designator": "C2",
+                "Value": "4.7u",
+                "UserDocLink": "",
+                "Description": "",
+                "ki_keywords": "cap capacitor",
+                "ki_fp_filters": "C_*",
+                "Symbol": "bc0268f165c07daa",
+                "Manufacturer Part": "GRM21BR71A475KA73L",
+                "Unique ID": "a2c5d49bc5dde298",
+                "KiLib_Generator": "SMD_2terminal_chip_molded",
+                "Group ID": "",
+                "Channel ID": "$1ie16",
+                "Reuse Block": "",
+                "DeviceName": "Device_C",
+                "FootprintName": "Capacitor_SMD:C_0805_2012Metric"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "",
+                    "number": "1",
+                    "net": "CHG_BAT",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "cc82bf2c2e22e605": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "7c11a382c775481a",
+                "Footprint": "bba72ce0ed319fc5",
+                "PCB Layer": "Default",
+                "Name": "Device_C",
+                "Designator": "C3",
+                "Value": "1u",
+                "UserDocLink": "",
+                "Description": "",
+                "ki_keywords": "cap capacitor",
+                "ki_fp_filters": "C_*",
+                "Symbol": "bc0268f165c07daa",
+                "Manufacturer Part": "GRM21BR71H105KA12L",
+                "Unique ID": "cc82bf2c2e22e605",
+                "KiLib_Generator": "SMD_2terminal_chip_molded",
+                "Group ID": "",
+                "Channel ID": "$1ie17",
+                "Reuse Block": "",
+                "DeviceName": "Device_C",
+                "FootprintName": "Capacitor_SMD:C_0805_2012Metric"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "",
+                    "number": "1",
+                    "net": "TIM",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "3a68d3ddabf48558": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "11a5bdcf9520571e",
+                "Footprint": "41f10aa4d5b7be1d",
+                "PCB Layer": "Default",
+                "Name": "Device_C",
+                "Designator": "C4",
+                "Value": "10n",
+                "UserDocLink": "",
+                "Description": "",
+                "ki_keywords": "cap capacitor",
+                "ki_fp_filters": "C_*",
+                "Symbol": "bc0268f165c07daa",
+                "Manufacturer Part": "GRM188R71H103KA01D",
+                "Unique ID": "3a68d3ddabf48558",
+                "KiLib_Generator": "SMD_2terminal_chip_molded",
+                "Group ID": "",
+                "Channel ID": "$1ie18",
+                "Reuse Block": "",
+                "DeviceName": "Device_C",
+                "FootprintName": "Capacitor_SMD:C_0603_1608Metric"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "",
+                    "number": "1",
+                    "net": "CTRL",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ddba3c46cf8b8e66": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "11a5bdcf9520571e",
+                "Footprint": "6f3d185220f7d357",
+                "PCB Layer": "Default",
+                "Name": "Device_C",
+                "Designator": "C5",
+                "Value": "100n",
+                "UserDocLink": "",
+                "Description": "",
+                "ki_keywords": "cap capacitor",
+                "ki_fp_filters": "C_*",
+                "Symbol": "bc0268f165c07daa",
+                "Manufacturer Part": "GRM188R71H104KA93D",
+                "Unique ID": "ddba3c46cf8b8e66",
+                "KiLib_Generator": "SMD_2terminal_chip_molded",
+                "Group ID": "",
+                "Channel ID": "$1ie19",
+                "Reuse Block": "",
+                "DeviceName": "Device_C",
+                "FootprintName": "Capacitor_SMD:C_0603_1608Metric"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "",
+                    "number": "1",
+                    "net": "VLED",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "ab4a8fe24fad9fe4": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "13b5da9b4e17d1ea",
+                "Footprint": "4ee42137ec565186",
+                "PCB Layer": "Default",
+                "Name": "Device_C",
+                "Designator": "C6",
+                "Value": "22u",
+                "UserDocLink": "",
+                "Description": "",
+                "ki_keywords": "cap capacitor",
+                "ki_fp_filters": "C_*",
+                "Symbol": "bc0268f165c07daa",
+                "Manufacturer Part": "GRM31CR61A226KE19L",
+                "Unique ID": "ab4a8fe24fad9fe4",
+                "KiLib_Generator": "SMD_2terminal_chip_molded",
+                "Group ID": "",
+                "Channel ID": "$1ie20",
+                "Reuse Block": "",
+                "DeviceName": "Device_C",
+                "FootprintName": "Capacitor_SMD:C_1206_3216Metric"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "",
+                    "number": "1",
+                    "net": "ENV",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "48d2dd422533522c": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "11a5bdcf9520571e",
+                "Footprint": "70f4f5fcb23ea21a",
+                "PCB Layer": "Default",
+                "Name": "Device_C",
+                "Designator": "C7",
+                "Value": "100n",
+                "UserDocLink": "",
+                "Description": "",
+                "ki_keywords": "cap capacitor",
+                "ki_fp_filters": "C_*",
+                "Symbol": "bc0268f165c07daa",
+                "Manufacturer Part": "GRM188R71H104KA93D",
+                "Unique ID": "48d2dd422533522c",
+                "KiLib_Generator": "SMD_2terminal_chip_molded",
+                "Group ID": "",
+                "Channel ID": "$1ie21",
+                "Reuse Block": "",
+                "DeviceName": "Device_C",
+                "FootprintName": "Capacitor_SMD:C_0603_1608Metric"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "",
+                    "number": "1",
+                    "net": "VLED",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "",
+                    "number": "2",
+                    "net": "GND",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        },
+        "6eb2f7ba7a12821c": {
+            "props": {
+                "Add into BOM": "yes",
+                "Convert to PCB": "yes",
+                "Device": "cd2af85f15b45a33",
+                "Footprint": "f2382a3a65e883d1",
+                "PCB Layer": "Default",
+                "Name": "Device_LED",
+                "Designator": "D1",
+                "Value": "Red LED",
+                "UserDocLink": "",
+                "Description": "",
+                "Sim.Pins": "1=K 2=A",
+                "ki_keywords": "LED diode",
+                "ki_fp_filters": "LED* LED_SMD:* LED_THT:*",
+                "Symbol": "91928fc245229eed",
+                "Manufacturer Part": "17-21SURC/S530-A3/TR8",
+                "Unique ID": "6eb2f7ba7a12821c",
+                "KiLib_Generator": "SMD_2terminal_chip_molded",
+                "Group ID": "",
+                "Channel ID": "$1ie22",
+                "Reuse Block": "",
+                "DeviceName": "Device_LED",
+                "FootprintName": "LED_SMD:LED_0805_2012Metric"
+            },
+            "altLibs": {
+                "devices": [],
+                "footprints": []
+            },
+            "pinInfoMap": {
+                "1": {
+                    "name": "K",
+                    "number": "1",
+                    "net": "SENSE",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "1"
+                    }
+                },
+                "2": {
+                    "name": "A",
+                    "number": "2",
+                    "net": "LED_A",
+                    "pinClass": "",
+                    "pinDifferentialPairClass": "",
+                    "props": {
+                        "Pin Number": "2"
+                    }
+                }
+            }
+        }
+    },
+    "designRule": {
+        "trackPhysics": {
+            "copperThickness1oz": {
+                "name": "copperThickness1oz",
+                "isDefault": true,
+                "unit": "mm",
+                "strokeValue": {
+                    "common": {
+                        "min": 0.127,
+                        "max": 2.54,
+                        "default": 0.254
+                    }
+                }
+            },
+            "copperThickness2oz": {
+                "name": "copperThickness2oz",
+                "isDefault": false,
+                "unit": "mm",
+                "strokeValue": {
+                    "common": {
+                        "min": 0.203,
+                        "max": 2.54,
+                        "default": 0.254
+                    }
+                }
+            }
+        },
+        "netRule": {
+            "GND": {
+                "net": "GND",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "VBUS": {
+                "net": "VBUS",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "CC1": {
+                "net": "CC1",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "CC2": {
+                "net": "CC2",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "CTRL": {
+                "net": "CTRL",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "TIM": {
+                "net": "TIM",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "VLED": {
+                "net": "VLED",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "CLK": {
+                "net": "CLK",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "PROG": {
+                "net": "PROG",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "CHG_BAT": {
+                "net": "CHG_BAT",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "ENV": {
+                "net": "ENV",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "BAT": {
+                "net": "BAT",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "SENSE": {
+                "net": "SENSE",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            },
+            "LED_A": {
+                "net": "LED_A",
+                "ruleMap": {
+                    "TrackPhysics": ""
+                }
+            }
+        }
+    },
+    "differentialPair": {},
+    "netClass": {},
+    "equalLengthNetGroup": {},
+    "differentialPairGroups": {}
+}
