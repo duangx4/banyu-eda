@@ -1,5 +1,7 @@
 # B05 结构纠错与器件级布局复核
 
+后续检查：[Rev C 供电、去耦与走线自查工作单](BoardCheck.md)。本轮只读，不是新板版次。
+
 保留 Rev A、Rev B 原件。B1 打开 `BanyuX1-B1/BanyuX1-B1.eprj3`，C 打开 `BanyuX1-C/BanyuX1-C.eprj3`，保留同级 sch/pcb 目录。仅供工程审查，不直接送板。
 
 ## B.1 机械纠错
