@@ -1,5 +1,4 @@
-from x1 import OUT,PRJ,PCB,SCH,load,save,cli,HERE,REV_B
-REV='B' if REV_B else 'A'
+from x1 import OUT,PRJ,PCB,SCH,load,save,cli,HERE,REV_B,REV_B1,REV_C,REV,NAME
 from design import contract,catalog
 from verify import pins,active
 from zipfile import ZipFile,ZIP_DEFLATED
@@ -36,6 +35,19 @@ def checks():
         nets=len({v for p in expected.values() for v in p.values() if v}),tracks=len(lines),vias=len(vias),
         groundVias=sum(d['netName']=='GND' for d in vias),groundTracks=0,erc=0,strictDrc=0,groups=details['groups'],
         fills=report['fills'],hardwareTested=False,files={p.name:sha256(p.read_bytes()).hexdigest() for p in PRJ.rglob('*') if p.is_file() and p.suffix in ('.eprj3','.ecfg','.esch2','.epcb2')})
+    if REV_B1:
+        from clearance import inspect
+        mech=inspect(OUT)
+        assert not mech['overlaps'] and mech['near'][0][2]>=.25
+        save(OUT/'mechanical.json',mech)
+        summary['minModelXYGapMm']=mech['near'][0][2]
+    if REV_C:
+        from audit_c import inspect as check_regions
+        regions=check_regions(OUT,PCB)
+        assert not (regions['imuHoles'] or regions['imuCoreTracks'] or regions['unrelated'])
+        assert not any(regions['imuPourAreaMm2']) and not regions['xtalCrossings']
+        assert all(regions['shieldPoints']) and regions['usbLocalFill']
+        save(OUT/'component-audit.json',regions)
     print(summary);save(OUT/'verification.json',summary)
     return summary
 
@@ -52,10 +64,12 @@ def pack():
         if REV_B:
             for n in ['Gerber.zip','electrical.json','return-map.png','stackup.json']:
                 z.write(OUT/n,'review/'+n)
-        z.write(HERE/('RevB.md' if REV_B else 'README.md'),'README.md')
+        if REV_B1:z.write(OUT/'mechanical.json','review/mechanical.json')
+        if REV_C:z.write(OUT/'component-audit.json','review/component-audit.json')
+        z.write(HERE/('ECO.md' if REV_B1 else 'RevB.md' if REV_B else 'README.md'),'README.md')
     with ZipFile(archive) as z:
         assert z.testzip() is None
-        dest=OUT.parent/('X1-B-unpacked' if REV_B else 'X1-unpacked')
+        dest=OUT.parent/(NAME[5:]+'-unpacked')
         dest.mkdir(exist_ok=False);z.extractall(dest)
         for name in z.namelist():assert (dest/name).read_bytes()==z.read(name)
 

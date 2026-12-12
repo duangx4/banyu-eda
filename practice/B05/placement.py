@@ -86,7 +86,7 @@ LOC['C1']=[32.7,2,90]
 assert LOC.keys()==catalog.keys(),LOC.keys()^catalog.keys()
 HOLES=[[3,3],[57,3],[57,42],[3,42]]
 
-from x1 import REV_B
+from x1 import REV_B,REV_B1
 if REV_B:
     LOC.update({
         'C3':[17.65,9.45,90], 'C4':[10.2,6.65,0], 'C5':[6.55,8.25,180],
@@ -104,3 +104,8 @@ if REV_B:
         'R17':[39.6,18.8,0], 'R21':[32.9,9,90], 'R20':[31.5,11.5,0],
         'R22':[31.5,13.35,0], 'R29':[5.15,19.25,90],
     })
+
+SHIFTS={'BT1':(-.35,1.15),'J7':(-.55,0),'R9':(0,-.60),'J5':(0,.95),'J9':(0,.18),'C22':(0,.48),'C6':(0,.1)}
+if REV_B1:
+    for ref,(dx,dy) in SHIFTS.items():
+        x,y,a=LOC[ref];LOC[ref]=[round(x+dx,3),round(y+dy,3),a]

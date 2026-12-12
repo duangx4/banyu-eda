@@ -14,6 +14,13 @@ if(['pour','drc','final'].includes(phase)){
     await open(board.pcb.uuid);
     if(phase==='pour'){
         if((await eda.pcb_PrimitivePour.getAll()).length)throw Error('existing pours');
+        if(input.revC){
+            const rect=(l,t,r,b)=>eda.pcb_MathPolygon.createPolygon([l*mm,-t*mm,'L',r*mm,-t*mm,r*mm,-b*mm,l*mm,-b*mm,l*mm,-t*mm]);
+            for(const layer of [1,2,15,16]){
+                if(!await eda.pcb_PrimitiveRegion.create(layer,rect(39.1,23.15,42.1,25.65),[7],'MEMS_NO_POUR_'+layer,1,false))throw Error('MEMS keepout');
+            }
+            if(!await eda.pcb_PrimitiveFill.create(1,rect(19.95,3.86,22.75,4.54),'USB_5V',0,0,false))throw Error('VBUS fill');
+        }
         for(const layer of [15,16,1,2]){
             const net=layer===16?'VCC_3V3':'GND';
             const z=await eda.pcb_PrimitivePour.create(net,layer,contour(10),'solid',false,net+'_'+layer,1,7,false);

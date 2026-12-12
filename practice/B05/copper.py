@@ -3,7 +3,7 @@ from collections import defaultdict
 import math,heapq,sys
 import numpy as np
 from numba import njit
-from x1 import OUT,load,save,REV_B
+from x1 import OUT,load,save,REV_B,REV_C
 from placement import LOC,HOLES
 from design import contract
 
@@ -31,7 +31,7 @@ def stamp(a,x,y,w,h,r,net,side,guard):
                         if a[k,idx]!=net:a[k,idx]=net if a[k,idx]==0 else -1
 
 @njit(cache=True)
-def pathfind(mask,via,net,start,target,goaltype,dist,prev):
+def pathfind(mask,via,net,start,target,goaltype,dist,prev,via_penalty=0):
     # goaltype 1: nearest legal supply via. 2: through target.
     dist[:]=100000000
     dist[start]=0;prev[start]=start
@@ -51,7 +51,7 @@ def pathfind(mask,via,net,start,target,goaltype,dist,prev):
             if d>=8:
                 if goaltype==1 or via[u%N] not in (0,net,-net-10):continue
                 v=(u+(d-7)*N)%(3*N)
-                ng=g+(760 if v//N!=2 else 1120)
+                ng=g+(760 if v//N!=2 else 1120)+via_penalty
                 xx=x;yy=y
             else:
                 xx=x+dxs[d];yy=y+dys[d]
@@ -108,7 +108,7 @@ class Board:
         for x in (23.1,28.9):stamp(self.maps,x,5.306,0.,0.,.46,-1,-1,True)
         v=self.maps[3,:N].reshape(H,W)
         v[:13,:]=v[-13:,:]=v[:,:13]=v[:,-13:]=-1
-        self.earth=[(29.75,26.9),(40.6,24.15),(43.8,19.5)]
+        self.earth=[(29.75,26.9),(40.35,22.6) if REV_C else (40.6,24.15),(43.8,19.5)]
         for ref,n in [('U5.12','IMU_CS'),('U5.13','IMU_SCK'),('U5.14','IMU_MOSI')]:
             x,y=self.coords[ref]
             stamp(self.maps,x,y+.63,0.,.38,.08,self.ids[n],0,True)
@@ -134,7 +134,7 @@ class Board:
         for name,x,y in self.vias:
             if name==n:self.maps[3,grid(x,y)]=-self.ids[n]-10
         for idx in range(width,-1,-1):
-            p=pathfind(self.maps[idx],self.maps[3],self.ids[n],a,b,kind,self.dist,self.prev)
+            p=pathfind(self.maps[idx],self.maps[3],self.ids[n],a,b,kind,self.dist,self.prev,getattr(self,'via_penalty',0))
             if p[0]>=0:break
         else:return False
         if kind==1:self.via(n,*xy(p[0]))

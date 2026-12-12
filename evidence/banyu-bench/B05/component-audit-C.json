@@ -1,0 +1,39 @@
+{
+  "vias": 206,
+  "right": 114,
+  "gnd": 38,
+  "power": 30,
+  "other": 46,
+  "signals": {
+    "IMU_MOSI": 2,
+    "IMU_MISO": 2,
+    "IMU_SCK": 2,
+    "IMU_CS": 2,
+    "SD_CMD": 4,
+    "SD_D0": 4,
+    "SD_D3": 3,
+    "SD_CD": 5,
+    "SD_EN": 2,
+    "NRST": 5,
+    "USB_5V": 4
+  },
+  "imuHoles": [],
+  "imuCoreTracks": [],
+  "unrelated": [],
+  "xtalCenterMm": 0.4596,
+  "xtalCrossings": [],
+  "imuPourAreaMm2": [
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "xtalCopperMm2": 17.396,
+  "shieldPoints": [
+    true,
+    true,
+    true,
+    true
+  ],
+  "usbLocalFill": true
+}

@@ -2,7 +2,7 @@
 import math
 import sys
 import json
-from x1 import OUT,PCB,load,save,REV_B
+from x1 import OUT,PCB,load,save,REV_B,REV_C,REV
 from copper import grid, xy, stamp, S
 
 FIXED={'USB_DP','USB_DM','SD_CLK','SD_CK','BUCK_SW','HSE_IN','HSE_OUT','LSE_IN','LSE_OUT'}
@@ -126,6 +126,9 @@ def accept():
         assert nets[name]['over_void_mm2']==0 and nets[name]['width_mm']==[.17]
     for name in ['SD_CLK','SD_CK']:
         assert nets[name]['void_outside_own_via_065_mm']==0
+    if REV_C:
+        for name in ('LSE_IN','LSE_OUT','HSE_IN','HSE_OUT'):
+            assert not nets[name]['void_layer_length_midpoint'],name
     assert nets['SD_CLK']['length_mm']<=1.6
     assert evidence['distances_mm']['U1.64-C25.1']<3
     phys=[];doc=None;pair={}
@@ -148,7 +151,7 @@ def accept():
                mode='outer differential, L1 over L2, no coplanar model',outerOz=1,innerOz=.5,
                W1mm=.17,S1mm=.32,targetOhm=90,calculatorOhm=89.8039,measuredOhm=None)
     save(OUT/'stackup.json',stack);save(OUT/'electrical.json',evidence)
-    print('Rev B checks passed:',stack['template'],pair)
+    print('Rev',REV,'checks passed:',stack['template'],pair)
 
 
 if __name__=='__main__':

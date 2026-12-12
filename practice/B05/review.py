@@ -9,7 +9,7 @@ from zipfile import ZipFile
 from shapely.geometry import Polygon, Point, LineString, box
 from shapely.ops import unary_union
 
-from x1 import OUT, PRJ, PCB, SCH, load, save, REV_B
+from x1 import OUT, PRJ, PCB, SCH, load, save, REV_B, REV
 from verify import active, pins
 from design import contract, catalog
 from preview import linearize
@@ -37,7 +37,7 @@ def plot(gnd, pwr, tracks, vias):
     def text(x,y,msg,size=21,ink='#122c3e'):
         path=Path('C:/Windows/Fonts/msyh.ttc')
         pen.text((x,y),msg,fill=ink,font=ImageFont.truetype(str(path),size))
-    rev='B' if REV_B else 'A'
+    rev=REV
     text(45,23,f'BANYU  X1     /     REV {rev}      ·      参考平面复核',36)
     text(45,89,'深色：参考铜       浅色：避空       青色：信号中心线       红色：参考铜缺口       白圈：过孔',23)
     for n,(region,side,names,rect,title) in enumerate([

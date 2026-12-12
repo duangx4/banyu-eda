@@ -1,6 +1,6 @@
 """Native board artwork: sparse front legends, assembly map and underside pin guide."""
 import hashlib,json,shutil
-from x1 import OUT,PCB,SCH,load,save,cli,REV_B
+from x1 import OUT,PCB,SCH,load,save,cli,REV_B,REV_B1,REV_C
 from placement import LOC
 from copper import pads
 
@@ -46,9 +46,13 @@ def art():
         if ref in ('J4','J7','J9'):h=2.45
         if ref.startswith(('R','C')):w,h=(1.8,.8) if w>h else (.8,1.8)
         w,h={'J1':(8.8,6.4),'J3':(13.7,13.6),'BT1':(16,15),'U1':(11.6,11.6),'J7':(9.5,1.6),'SW1':(6.6,4.4),'SW2':(6.6,4.4)}.get(ref,(w,h))
-        if ref=='R9':y-=.2
+        if ref=='R9' and not REV_B1:y-=.2
         if REV_B and ref=='BT1':h=12.6
         if REV_B and ref=='R10':y-=.18
+        if REV_B1:
+            if ref=='BT1':x+=.56;w,h=15.8,14.9
+            if ref=='J7':w,h=10.16,2.5
+            if ref=='SW3':y+=2.7;w,h=8.9,5.5
         if ref=='C32' and not REV_B:y+=.48
         if ref=='C11' and not REV_B:y-=.22
         box(9,x,y,w,h)
@@ -60,6 +64,9 @@ def art():
                  ('X1',53.7,29.8,32),('RUN',51.6,41.3,23),('ERR',51.6,36,23),('SD',33,5.6,27),('FS',26,13.8,22)]:
         if REV_B and args[0]=='G   +5V':args=('G   +5V',10,.52,22)
         label(3,*args)
+    if REV_C:
+        label(3,'3V3',3,8.35,24,90)
+        label(3,'PWR',14.8,6.6,23)
     for y in (37.5,39.5):box(3,51.6,y,.16,1.28)
     for r,keys in {'J2':'5V G','J4':'3V A B G','J5':'H L G','J6':'3V TX RX G','J7':'3V SCL SDA G','J8':'3V CS CK MI MO G','J9':'3V IO CK SO R G'}.items():
         for i,key in enumerate(keys.split(),1):
@@ -73,6 +80,7 @@ def art():
                  ('CR1220',12,35,38),('RESET',26,39.7,30),('USER',35,39.7,30),('CAN',7.4,17.8,33)]:label(4,*args)
     payload=b'|\n'.join(rows)
     if REV_B:payload=payload.replace(b'REV A',b'REV B')
+    if REV_B1:payload=payload.replace(b'REV B"',b'REV C"' if REV_C else b'REV B.1"')
     PCB.write_bytes(payload)
 
 def validate():

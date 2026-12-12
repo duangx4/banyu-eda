@@ -4,10 +4,13 @@ HERE=Path(__file__).resolve().parent
 sys.path.append(str(HERE.parent/'555-native'))
 import cli
 from cli import ROOT,load,save
-REV_B=os.environ.get('BANYU_X1_REV')=='B'
-NAME='BanyuX1-B' if REV_B else 'BanyuX1'
-OUT=ROOT/'native-replay'/os.environ.get('BANYU_X1_RUN','X1-B' if REV_B else 'X1')
-if REV_B and not OUT.name.startswith('X1-B'):raise ValueError('Rev B needs an isolated X1-B* directory')
+REV_C=os.environ.get('BANYU_X1_REV')=='C'
+REV_B1=REV_C or os.environ.get('BANYU_X1_REV')=='B1'
+REV_B=REV_B1 or os.environ.get('BANYU_X1_REV')=='B'
+REV='C' if REV_C else 'B1' if REV_B1 else 'B' if REV_B else 'A'
+NAME='BanyuX1' if REV=='A' else 'BanyuX1-'+REV
+OUT=ROOT/'native-replay'/os.environ.get('BANYU_X1_RUN',NAME.removeprefix('Banyu'))
+if REV_B and OUT.name!=NAME[5:] and not OUT.name.startswith(NAME[5:]+'-'):raise ValueError('isolated revision directory required')
 if OUT.resolve().parent!=(ROOT/'native-replay').resolve():raise ValueError('unexpected run directory')
 PRJ=OUT/NAME
 SCH=PRJ/'sch/Schematic1/P1.esch2'
@@ -33,7 +36,7 @@ def action(stage,**args):
             code=base[:base.index("if(phase==='place')")]+base[base.index('async function pcbs'):base.index("if(phase==='layout')")]+base[base.index('async function file'):base.index("if(phase==='route'")]+cli.read(HERE/'x1.js')
             code=code.replace('all[ref]={id:c.',"all[all[ref]?ref+'B':ref]={id:c.")
             script=OUT/(stage+'.js')
-            script.write_text('const input='+json.dumps(dict(args,phase=stage,pid=pid,revB=REV_B),ensure_ascii=False)+';\n'+code,encoding='utf8')
+            script.write_text('const input='+json.dumps(dict(args,phase=stage,pid=pid,revB=REV_B,revC=REV_C),ensure_ascii=False)+';\n'+code,encoding='utf8')
             result=cli.cli('invoke','--session',sid,'--code-file',script,'--timeout','115000')
             for key,data in result.pop('files',{}).items() if isinstance(result,dict) else []:
                 if Path(key).name!=key:raise ValueError(key)
@@ -45,7 +48,18 @@ def action(stage,**args):
 
 if __name__=='__main__':
     for stage in sys.argv[1:]:
-        if stage.startswith('find:'):
+        if stage=='refine' and REV_C:
+            from component_rules import refine
+            refine()
+        elif stage=='eco' and REV_B1:
+            from b1 import routes
+            routes()
+        elif stage=='artwork' and REV_B1:
+            import art
+            if load(OUT/'drc.json')['errors']:raise ValueError('DRC failed')
+            shutil.copyfile(PCB,OUT/'copper.epcb2')
+            art.art();art.validate()
+        elif stage.startswith('find:'):
             queries=stage.split(':')[1].split(',')
             results=action('find',queries=queries)
             path=OUT/'devices.json'
@@ -102,7 +116,7 @@ if __name__=='__main__':
             action(stage,loc=LOC,holes=HOLES,newOutline=not outlines)
         elif stage=='tracks':
             from hashlib import sha256
-            data=load(HERE/('revB.json' if REV_B else 'revA.json'));assert not data['failed']
+            data=load(HERE/f'rev{REV}.json');assert not data['failed']
             if REV_B:
                 from placement import LOC
                 from copper import pads
@@ -113,7 +127,7 @@ if __name__=='__main__':
                     assert abs(p['y']*.0254+y)<.005 and abs((p['a']-a+180)%360-180)<.01,r
                 assert len(list(pads(allparts)))>=356
             base=OUT/'layout.epcb2'
-            if not base.exists():shutil.copy2(PCB,base)
+            if not base.exists() or (REV_B1 and not any(b'"type":"VIA"' in line for line in PCB.read_bytes().splitlines())):shutil.copy2(PCB,base)
             payload=base.read_bytes().rstrip().removesuffix(b'|')+b'|\n'
             switches={f['id']:ref for ref,f in load(OUT/'layout.json')['all'].items() if ref in ('SW1','SW2')}
             from design import contract
