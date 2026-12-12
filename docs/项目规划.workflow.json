@@ -2,342 +2,82 @@
   "schema_version": 2,
   "diagram_type": "workflow",
   "meta": {
-    "title": "板语 · Pi Agent 首版计划",
+    "title": "板语 · 项目规划与进度",
     "locale": "zh-CN",
     "quality_profile": "showcase",
-    "legend": {
-      "mode": "hidden"
-    },
+    "legend": {"mode":"hidden"},
     "views": [
       {
-        "id": "pi-pilot",
-        "label": "Pi 首版",
-        "focus": [
-          "pi-core",
-          "tools",
-          "pi-r4",
-          "compare",
-          "verify"
-        ],
-        "note": "让 Pi 把 555 呼吸灯从约 2 秒一轮改成 4 秒。重开后核对 R4 的阻值和料号，确认走线、过孔和原工程不变，ERC、DRC 均为零。没说周期就追问，没有合适料号就停下说明原因，两种情况都不改板。"
+        "id":"pi-pilot", "label":"Pi 首版", "focus":["edit","pi-core","pi-r4","verify"],
+        "note":"用户选嘉立创工程，说『把呼吸灯从 2 秒改成 4 秒』。Pi AI 接模型，Pi Agent Core 调度 Python 和官方 CLI：读 BOM 算阻值，预览并等用户确认，只改副本，最后独立重开。Codex 只修工具、补测试，失败后由 Pi 重跑。"
       },
       {
-        "id": "first-run",
-        "label": "改版基线",
-        "focus": [
-          "baseline",
-          "model",
-          "j2"
-        ],
-        "note": "R4 从 1.5 MΩ 改至 3.0 MΩ，预测周期 4.159 秒，走线与过孔不动。Astra、Sol 各跑正例、缺参追问和候选不足三种工况。J2 已做反极性和干涉反例，实物线束与外壳仍待核对。"
+        "id":"first-run", "label":"三项改版", "focus":["baseline","j2","third","compare","rehearsal"],
+        "note":"① 555：Astra、Sol 各通过 4 秒改版、缺参追问、10 秒无合适料号时停止。后两种不写板。② J2：正常替换、反极性、外壳干涉均已用构造输入验证，实际线束和外壳待核对。③ 另选接口或供电改版，验证规则建议、失败拦截和修复后复测。"
       },
       {
-        "id": "native",
-        "label": "已有工程",
-        "focus": [
-          "baseline",
-          "edit",
-          "verify"
-        ],
-        "note": "这两块板都还没用 Pi 跑过。原生 555 沿用已知电路，从空工程重建，核对了 21 件物料、61 个逻辑脚和 63 个焊盘。B05 记录仪从 Rev B 到 Rev C 修正了五对模型重叠，清空 IMU 下方的过孔和铺铜。晶振、固件和实板性能仍待验证。"
+        "id":"native", "label":"工程与实测", "focus":["native","b05","review","bench"],
+        "note":"555 Rev B 的非地过孔从 3 减至 0，三档电压仿真约 2.08 秒。B05 Rev C 修复 5 对模型重叠，重开 ERC、DRC 为零。请战队电路组复核 SPI 的 8 个换层孔、晶振保护环与寄生电容、SDIO 回流和叠层。获批后打样，验证固件、采样、写卡和掉电恢复。"
       },
       {
-        "id": "next-work",
-        "label": "通用工具",
-        "focus": [
-          "edit",
-          "pi-core",
-          "tools"
-        ],
-        "note": "第一版只接三个工具：读 BOM 并计算 R4、在副本上改料并同步 PCB、重开工程验收。Pi Agent Core 负责调度，Pi AI 接模型。沿用现有 Python 脚本和嘉立创 EDA 官方 CLI。"
+        "id":"video", "label":"B 站与抖音", "focus":["short","demo","field"],
+        "note":"第一期用 B05 三维画面开场，实录 555 改版，说明 Codex 参与和已知不足。第二期等 Pi 独立跑通，展示成功和拒绝改板。第三期等实板上电，再对照仿真和实测。抖音竖屏 30～60 秒，B 站横屏 3～5 分钟。宣传片和参赛演示分开制作。"
       },
       {
-        "id": "race-submit",
-        "label": "参赛交付",
-        "focus": [
-          "verify",
-          "rehearsal",
-          "submit",
-          "bench"
-        ],
-        "note": "提交前重核当届规则与报名状态。准备至少三个可复跑案例、中文 README、验收表、模型版本和命令日志、演示视频与连续开发记录。展示一次异常拦截；只公开有权发布的材料，保留原始本地证据。"
+        "id":"race-submit", "label":"参赛交付", "focus":["compare","rehearsal","race","submit"],
+        "note":"确认报名和审核。公开仓库保留连续提交、中文 README、验收表和三案的输入、命令、预期、模型版本、日志及结果。演示目标用户、真实操作、异常、限制与复现。README 和视频带 #嘉立创EDA AI生态热身赛。核对授权和链接，只发布可公开材料。"
       }
     ]
   },
   "lanes": [
-    {
-      "id": "product",
-      "label": "研发主线"
-    },
-    {
-      "id": "cases",
-      "label": "验证任务"
-    },
-    {
-      "id": "release",
-      "label": "交付与实测"
-    }
+    {"id":"product","label":"产品开发"},
+    {"id":"cases","label":"参赛案例"},
+    {"id":"hardware","label":"硬件复核"},
+    {"id":"media","label":"视频计划"}
   ],
   "phases": [
-    {
-      "id": "scope",
-      "label": "已有实证",
-      "fromCol": 0,
-      "toCol": 1
-    },
-    {
-      "id": "develop",
-      "label": "下一步 · Pi 独立改版",
-      "fromCol": 2,
-      "toCol": 3,
-      "variant": "emphasis"
-    },
-    {
-      "id": "scale",
-      "label": "验收与交付目标",
-      "fromCol": 4,
-      "toCol": 5,
-      "variant": "security"
-    }
+    {"id":"scope","label":"原型与工程验证","fromCol":0,"toCol":1},
+    {"id":"develop","label":"下一步 · Pi 独立改版","fromCol":2,"toCol":3,"variant":"emphasis"},
+    {"id":"scale","label":"复测与参赛交付","fromCol":4,"toCol":5,"variant":"security"}
   ],
-  "mainPath": [
-    "baseline",
-    "edit",
-    "pi-core",
-    "pi-r4",
-    "verify",
-    "submit"
+  "mainPath":["edit","tools","pi-core","pi-r4","verify","submit"],
+  "nodes":[
+    {"id":"edit","lane":"product","col":0,"type":"frontend","label":"原生工程读写","sublabel":"已完成 · 嘉立创 CLI 保存重开","width":160,"height":58},
+    {"id":"tools","lane":"product","col":1,"type":"backend","label":"专用改版工具","sublabel":"已完成 · 读料、计算、修改副本","width":160,"height":58},
+    {"id":"pi-core","lane":"product","col":2,"type":"cloud","label":"接入 Pi Agent","sublabel":"未完成 · 统一入口与工具调用","width":160,"height":58},
+    {"id":"pi-r4","lane":"product","col":3,"type":"frontend","label":"Pi 独立改 555","sublabel":"未完成 · 预览、确认、改副本","width":160,"height":58},
+    {"id":"verify","lane":"product","col":4,"type":"security","label":"Pi 结果验收","sublabel":"未完成 · 独立读回与差异报告","width":160,"height":58},
+    {"id":"submit","lane":"product","col":5,"type":"database","label":"提交比赛版本","sublabel":"未完成 · 仓库、验收表与视频","width":160,"height":58},
+    {"id":"baseline","lane":"cases","col":0,"type":"backend","label":"01 · 555 周期","sublabel":"已完成 · 双模型各过三种工况","width":160,"height":58},
+    {"id":"j2","lane":"cases","col":1,"type":"security","label":"02 · J2 接口","sublabel":"部分完成 · 测试已过，待试装","width":160,"height":58},
+    {"id":"third","lane":"cases","col":2,"type":"external","label":"03 · 选定新题","sublabel":"未完成 · 接口或供电改版","width":160,"height":58},
+    {"id":"compare","lane":"cases","col":3,"type":"backend","label":"三案接入 Pi","sublabel":"未完成 · 异常拦截、手工对照","width":160,"height":58},
+    {"id":"rehearsal","lane":"cases","col":4,"type":"security","label":"新环境复跑","sublabel":"未完成 · 同一版本、三份记录","width":160,"height":58},
+    {"id":"race","lane":"cases","col":5,"type":"external","label":"参赛演示","sublabel":"未完成 · 实录操作和异常处理","width":160,"height":58},
+    {"id":"native","lane":"hardware","col":0,"type":"backend","label":"555 原生重建","sublabel":"已完成 · Rev B · 21 件，已仿真","width":160,"height":58},
+    {"id":"b05","lane":"hardware","col":1,"type":"backend","label":"B05 工程复验","sublabel":"已完成 · Rev C · 四层，99 件","width":160,"height":58},
+    {"id":"review","lane":"hardware","col":2,"type":"security","label":"战队电路组评审","sublabel":"未完成 · 换层孔、晶振与回流","width":160,"height":58},
+    {"id":"bench","lane":"hardware","col":4,"type":"external","label":"打样与台架测试","sublabel":"未完成 · 装配、固件与上电","width":160,"height":58},
+    {"id":"short","lane":"media","col":1,"type":"external","label":"第一期 · 原型","sublabel":"未完成 · B05 特写与改版实录","width":160,"height":58},
+    {"id":"demo","lane":"media","col":3,"type":"external","label":"第二期 · Pi","sublabel":"未完成 · 独立跑通 555 后录制","width":160,"height":58},
+    {"id":"field","lane":"media","col":4,"type":"external","label":"第三期 · 实板","sublabel":"未完成 · 对照仿真和实测","width":160,"height":58}
   ],
-  "nodes": [
-    {
-      "id": "baseline",
-      "lane": "product",
-      "col": 0,
-      "type": "frontend",
-      "label": "已有工程改版",
-      "sublabel": "555 周期与接口变更",
-      "width": 150,
-      "height": 78
-    },
-    {
-      "id": "edit",
-      "lane": "product",
-      "col": 1,
-      "type": "messagebus",
-      "label": "原生工程复审",
-      "sublabel": "555 Rev B、B05 Rev C",
-      "width": 150,
-      "height": 78
-    },
-    {
-      "id": "pi-core",
-      "lane": "product",
-      "col": 2,
-      "type": "backend",
-      "label": "接入 Pi Agent",
-      "sublabel": "理解需求、调用工具",
-      "width": 150,
-      "height": 78
-    },
-    {
-      "id": "pi-r4",
-      "lane": "product",
-      "col": 3,
-      "type": "cloud",
-      "label": "Pi 修改 555",
-      "sublabel": "2 秒改 4 秒，保留走线",
-      "width": 150,
-      "height": 78
-    },
-    {
-      "id": "verify",
-      "lane": "product",
-      "col": 4,
-      "type": "security",
-      "label": "独立脚本验收",
-      "sublabel": "重开副本，核对差异",
-      "width": 150,
-      "height": 78
-    },
-    {
-      "id": "submit",
-      "lane": "product",
-      "col": 5,
-      "type": "database",
-      "label": "发布比赛版本",
-      "sublabel": "复跑包、演示与许可核对",
-      "width": 150,
-      "height": 78
-    },
-    {
-      "id": "model",
-      "lane": "cases",
-      "col": 0,
-      "type": "cloud",
-      "label": "模型三工况",
-      "sublabel": "正例、追问、候选不足",
-      "width": 150,
-      "height": 78
-    },
-    {
-      "id": "j2",
-      "lane": "cases",
-      "col": 1,
-      "type": "security",
-      "label": "接口反例",
-      "sublabel": "反极性与外壳干涉",
-      "width": 150,
-      "height": 78
-    },
-    {
-      "id": "tools",
-      "lane": "cases",
-      "col": 2,
-      "type": "messagebus",
-      "label": "封装现有脚本",
-      "sublabel": "读取、改料、验收",
-      "width": 150,
-      "height": 78
-    },
-    {
-      "id": "compare",
-      "lane": "cases",
-      "col": 3,
-      "type": "backend",
-      "label": "Pi 复跑三种情况",
-      "sublabel": "正常、缺参、无合适料号",
-      "width": 150,
-      "height": 78
-    },
-    {
-      "id": "rehearsal",
-      "lane": "release",
-      "col": 4,
-      "type": "security",
-      "label": "干净环境复跑",
-      "sublabel": "至少三案与同版证据",
-      "width": 150,
-      "height": 78
-    },
-    {
-      "id": "bench",
-      "lane": "release",
-      "col": 5,
-      "type": "external",
-      "label": "实板复测",
-      "sublabel": "装配、通电与功能记录",
-      "width": 150,
-      "height": 78
-    }
+  "edges":[
+    {"from":"edit","to":"tools"}, {"from":"tools","to":"pi-core"}, {"from":"pi-core","to":"pi-r4"},
+    {"from":"pi-r4","to":"verify"}, {"from":"verify","to":"submit","label":"验收通过"},
+    {"from":"edit","to":"baseline","role":"branch"}, {"from":"tools","to":"j2","role":"branch"},
+    {"from":"baseline","to":"j2","variant":"dashed"}, {"from":"j2","to":"third","variant":"dashed"},
+    {"from":"third","to":"compare"}, {"from":"pi-r4","to":"compare","role":"branch"},
+    {"from":"compare","to":"rehearsal"}, {"from":"rehearsal","to":"verify","variant":"security"},
+    {"from":"rehearsal","to":"race"}, {"from":"race","to":"submit"},
+    {"from":"baseline","to":"native","variant":"dashed","role":"branch"}, {"from":"native","to":"b05","variant":"dashed"},
+    {"from":"b05","to":"review"}, {"from":"review","to":"bench","label":"工程师批准","variant":"security"},
+    {"from":"b05","to":"short","role":"branch"}, {"from":"short","to":"demo","variant":"dashed"},
+    {"from":"demo","to":"field","variant":"dashed"}, {"from":"bench","to":"field"}
   ],
-  "edges": [
-    {
-      "id": "base-edit",
-      "from": "baseline",
-      "to": "edit"
-    },
-    {
-      "id": "edit-plan",
-      "from": "edit",
-      "to": "pi-core"
-    },
-    {
-      "id": "plan-blind",
-      "from": "pi-core",
-      "to": "pi-r4"
-    },
-    {
-      "id": "blind-check",
-      "from": "pi-r4",
-      "to": "verify"
-    },
-    {
-      "id": "check-release",
-      "from": "verify",
-      "to": "submit",
-      "label": "验收通过"
-    },
-    {
-      "id": "base-model",
-      "from": "baseline",
-      "to": "model",
-      "role": "branch"
-    },
-    {
-      "id": "model-cases",
-      "from": "model",
-      "to": "j2"
-    },
-    {
-      "id": "j2-tools",
-      "from": "j2",
-      "to": "tools",
-      "variant": "dashed"
-    },
-    {
-      "id": "plan-tools",
-      "from": "pi-core",
-      "to": "tools",
-      "role": "branch"
-    },
-    {
-      "id": "tools-compare",
-      "from": "tools",
-      "to": "compare"
-    },
-    {
-      "id": "blind-compare",
-      "from": "pi-r4",
-      "to": "compare",
-      "role": "branch"
-    },
-    {
-      "id": "compare-rehearse",
-      "from": "compare",
-      "to": "rehearsal"
-    },
-    {
-      "id": "rehearse-verify",
-      "from": "rehearsal",
-      "to": "verify",
-      "variant": "security"
-    },
-    {
-      "id": "rehearse-bench",
-      "from": "rehearsal",
-      "to": "bench",
-      "variant": "dashed",
-      "role": "branch",
-      "label": "工程师批准"
-    }
-  ],
-  "cards": [
-    {
-      "dot": "emerald",
-      "title": "已有结果 · 还没接入 Pi",
-      "items": [
-        "Astra 与 Sol 已各完成 3 条改版需求。J2 构造反例已通过，线束与外壳待实测。",
-        "555 Rev B 的非地过孔从 3 个减到 0 个。三档电压下的仿真周期都约为 2.08 秒。",
-        "B05 Rev C 重开 ERC、DRC 为 0。99 件模型投影无重叠，IMU 下方无过孔。"
-      ]
-    },
-    {
-      "dot": "cyan",
-      "title": "首版分工 · Pi 运行，Codex 调试",
-      "items": [
-        "Pi 先问清目标周期，列出要换的电阻。用户确认后，只改工程副本。",
-        "沿用 Python 和嘉立创 CLI。改完由独立脚本重开检查，Pi 根据报告说明结果。",
-        "Codex 只在开发时看日志、修工具、补测试。修好后交给 Pi 重跑，不替它改板。"
-      ]
-    },
-    {
-      "dot": "amber",
-      "title": "交付 · 沿用原计划窗口",
-      "items": [
-        "12/15 至 01/04：统一接口与验收。01/05 至 01/23：串通流程并做对照。",
-        "01/24 至 02/02：回归与演示。02/03 至 02/12：冻结、复核与提交。",
-        "第三案待验收；实物、报名状态和公开授权分别确认。"
-      ]
-    }
+  "cards":[
+    {"dot":"emerald","title":"已完成 · 截至 2026.12.12","items":["555 的 R4 从 1.5 MΩ 换成 3.0 MΩ，预计周期 4.159 秒。原有 134 段走线、15 个过孔不变。","两块原生板都没做实测。B05 属于研发评测，不算第三个参赛案例。"]},
+    {"dot":"cyan","title":"下一步 · 不靠 Codex 接手","items":["12/15 至 01/04：封装读料、改板和验收工具。让 Pi 把呼吸灯从 2 秒改成 4 秒。","01/05 至 01/23：接入三案，对比手工耗时和返工次数。缺参数就追问，没合适的料就停。"]},
+    {"dot":"amber","title":"待交付 · 目标 2027.02.12","items":["先确认立项审核。01/24 至 02/02：换台电脑复跑，录参赛演示。02/03 起锁定版本、核对授权并提交。","B 站、抖音按实际进展分三期发布。实板测试单独安排，不影响软件复跑。"]}
   ]
 }
