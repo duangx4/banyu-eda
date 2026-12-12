@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>B05 机器人记录仪 · Rev A 至 Rev C | 板语</title>
-<meta name="description" content="对照 B05 的参考平面、三维装配干涉、IMU 禁布区和未完成的实物检查。">
+<title>Banyu X1 REV3 · 机器人记录仪 | 板语 B05</title>
+<meta name="description" content="用小车转弯抖动的例子介绍 Banyu X1 的接线和数据记录方式，附硬件模块和 Rev A 至 Rev C 改版记录。">
 <style>
 :root{color-scheme:light dark;--bg:#fff;--ink:#172827;--dim:#536565;--rule:#d7e0dd;--brand:#006854;--wash:#e8f6f0;--warn:#934616;--link:#2454a5}
 @media(prefers-color-scheme:dark){:root{--bg:#111819;--ink:#e8f1ee;--dim:#b0c3be;--rule:#364646;--brand:#81debb;--wash:#16362e;--warn:#ffc395;--link:#9fc2ff}}
@@ -19,15 +19,37 @@ section{padding-block:26px;border-bottom:1px solid var(--rule);scroll-margin-top
 @media print{nav,.toggle,footer{display:none}#maps figure{display:block!important;break-inside:avoid}.graphs{display:block}img{max-width:570px}tr{break-inside:avoid}body{font-size:11pt}}
 #maps:has(#c:checked) :is(#rev-a,#rev-b),#maps:has(:is(#a,#b):checked) #rev-c{display:none}
 @media print{#maps #rev-a,#maps #rev-b,#maps #rev-c{display:block!important}}
+#scope dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:16px 0}
+#scope dt,#scope dd{font-size:16px;margin:0}#scope dt,summary{color:var(--brand);font-weight:650}#scope dd{font-weight:400}
+summary{cursor:pointer;width:fit-content}summary:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+details ul{margin:8px 0 0}details li{margin:4px 0}
 </style>
 </head>
 <body>
 <header><div><a class="brand" href="index.html">板语<span>BANYU</span></a><nav aria-label="项目资料"><a href="index.html">陌生板设计手册</a><b aria-current="page">B05 改版记录</b><a href="项目工作流程.html">工作流程图</a><a href="项目规划.html">项目规划图</a></nav></div></header>
 <main>
 <section id="scope">
-<small>工程复审　/　2026.12.12　/　60 × 45 mm · 四层</small>
-<h1>B05 机器人记录仪 · Rev A 至 Rev C</h1>
-<p>Rev A 的 USB 线下有三处参考铜缺口。Rev B 修复后，用户发现排针压到了电阻。B.1 修正五对模型投影重叠，Rev C 又把过孔和无关走线移出 IMU 下方。<strong class="warn">Rev C 已解压重开，尚未放行打样。</strong></p>
+<small>B05 · Rev C　/　60 × 45 mm · 四层　/　2026.12.12</small>
+<h1>Banyu X1 REV3 · 机器人记录仪</h1>
+<p>小车一转弯就抖，电机电流也跟着变了吗？把记录仪固定在底盘上，跑完一圈，再对照同一时刻的车身振动、电机电流和电池电压。</p>
+<dl>
+<dt>怎么接</dt><dd>用车上的稳压 5 V 或 USB-C 供电。电流和电压要用外接传感器测，输出接 J4（0～3.0 V）。电池不能直接接 J4。</dd>
+<dt>记什么</dt><dd>板上测三轴加速度、三轴角速度和温湿度，同时记录两路外接信号。</dd>
+<dt>怎么看</dt><dd>数据带时间戳，存到 microSD 卡。接上电脑，还能通过 USB 实时查看。</dd>
+</dl>
+<details class="notes"><summary>硬件模块、接口和采样目标</summary>
+<ul>
+<li><b>采集：</b>ICM-42688-P 测运动，SHT40 测温湿度。两路模拟信号经 TLV9062 缓冲后送入主控。</li>
+<li><b>记录：</b>STM32F405 负责采集和写卡。CR1220 纽扣电池只给时钟供电，整板断电后停止采样。</li>
+<li><b>供电：</b>USB-C（J1）和外部 5 V（J2）同时接入时，TPS2116 优先选外部电源，TPS62162 将电压降到 3.3 V。</li>
+<li><b>接口：</b>J3 插卡，J5 接 CAN，J6～J8 分别接 UART、I²C、SPI，J9 用于下载和调试。</li>
+<li><b>采样：</b>六轴数据按每秒 1,000 组验收，目标 2,000 组。两路模拟输入各每秒采 1,000 次，温湿度每秒更新一次。</li>
+</ul></details>
+<p class="notes warn"><strong>还没打样。</strong>采集、写卡和 USB 实时查看都还没在实板上验证。</p>
+</section>
+<section id="history">
+<h2>改版记录 · Rev A 至 Rev C</h2>
+<p>Rev A 的 USB 线下有三处参考铜缺口。Rev B 修复后，用户发现排针压到了电阻。B.1 修正五对模型投影重叠，Rev C 又把过孔和无关走线移出 IMU 下方。Rev C 已解压重开，尚未放行打样。</p>
 </section>
 <section id="maps">
 <div class="heading"><h2>USB 与 SD 时钟的参考平面</h2><div class="toggle" role="group" aria-label="回流图版本"><label><input type="radio" name="revision" id="a"><span>Rev A</span></label><label><input type="radio" name="revision" id="b"><span>Rev B</span></label><label><input type="radio" name="revision" id="c" checked><span>Rev C</span></label></div></div>
