@@ -22,6 +22,8 @@
 
 **[B05 机器人多传感器数据记录仪 Rev A](practice/B05/README.md)** 已完成嘉立创原生工程，99 件、四层、356 个逻辑脚，重开后 ERC 和严格 DRC 均为零。[验收摘要](evidence/banyu-bench/B05/revA.json)。原生工程经过后续设计、局部寻路及复核，不是 [Astra 无工具首答](evidence/banyu-bench/B05/README.md)，也未完成固件和台架测试。B04 仍为基础回归题。
 
+[Rev A 电气、阻抗与回流复审](evidence/banyu-bench/B05/电气复审.md)：暂不送板。R8 标注与物料冲突，USB 及 SDIO 参考铜有缺口，待按板厂确认的四层叠层改版复核。
+
 从[板语在线手册](https://duangx4.github.io/banyu-eda/)进入，按 13 步查看桌面温湿度仪的设计方案、验收条件与失败处理。在线版展示已公开的 555 验收数据，温湿度仪仍是待测题。
 
 [工作流程图](https://duangx4.github.io/banyu-eda/项目工作流程.html)展示原生设计、独立验证与异常处理；[项目规划图](https://duangx4.github.io/banyu-eda/项目规划.html)区分已有实证、后续开发和参赛交付。同名 `.workflow.json` 是可编辑来源。
