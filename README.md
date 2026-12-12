@@ -20,7 +20,7 @@
 
 ## 设计流程与项目规划
 
-**正在进行：[B05 机器人多传感器数据记录仪](experiments/banyu-bench/B05/README.md)**。Astra 6.3 的[首次试跑](evidence/banyu-bench/B05/README.md)已完成追问与资源初筛，尚未画板。网关输出超出请求上限，不计入固定预算对比。下一步复核外设触发、DMA 和器件资料，再进原生工程。B04 桌面温湿度仪保留为基础回归题。
+**[B05 机器人多传感器数据记录仪 Rev A](practice/B05/README.md)** 已完成嘉立创原生工程，99 件、四层、356 个逻辑脚，重开后 ERC 和严格 DRC 均为零。[验收摘要](evidence/banyu-bench/B05/revA.json)。原生工程经过后续设计、局部寻路及复核，不是 [Astra 无工具首答](evidence/banyu-bench/B05/README.md)，也未完成固件和台架测试。B04 仍为基础回归题。
 
 从[板语在线手册](https://duangx4.github.io/banyu-eda/)进入，按 13 步查看桌面温湿度仪的设计方案、验收条件与失败处理。在线版展示已公开的 555 验收数据，温湿度仪仍是待测题。
 

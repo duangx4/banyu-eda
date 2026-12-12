@@ -1,0 +1,77 @@
+{
+  "rev": "A",
+  "eda": "JLCEDA Pro 4.1.128",
+  "components": 99,
+  "models": 99,
+  "pins": 356,
+  "nets": 73,
+  "tracks": 736,
+  "vias": 222,
+  "groundVias": 80,
+  "groundTracks": 0,
+  "erc": 0,
+  "strictDrc": 0,
+  "groups": [
+    {
+      "name": "Clearance Error",
+      "count": 0
+    },
+    {
+      "name": "Clearance Error in the same footprint",
+      "count": 0
+    },
+    {
+      "name": "Physical Error",
+      "count": 0
+    },
+    {
+      "name": "Differential Pair Error",
+      "count": 0
+    },
+    {
+      "name": "Connection Error",
+      "count": 0
+    },
+    {
+      "name": "Netlist Error",
+      "count": 0
+    },
+    {
+      "name": "Panel Interference",
+      "count": 0
+    },
+    {
+      "name": "Creepage Error",
+      "count": 0
+    }
+  ],
+  "fills": [
+    [
+      "GND",
+      15,
+      43
+    ],
+    [
+      "VCC_3V3",
+      16,
+      21
+    ],
+    [
+      "GND",
+      1,
+      63
+    ],
+    [
+      "GND",
+      2,
+      45
+    ]
+  ],
+  "hardwareTested": false,
+  "files": {
+    "BanyuX1.eprj3": "2f6934b2c2e53938215b7fb6d3b05343434a1d5aa44cdab5d72071cd0cf0d153",
+    "PCB1.epcb2": "fd47c237db5b6b0afe9bc1b2176c7051b558267eae6c75fa9433cbaef918079b",
+    "P1.esch2": "0a623351c1c47fc4904028d78352e19875646dd126777ba2cc1a5fef5afc1af8",
+    "Schematic1.ecfg": "8c5628629e7b74cdeb7e5e798a568309a136a20493681ad635421859d1edb550"
+  }
+}
