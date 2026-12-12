@@ -56,6 +56,10 @@ def call(folder, stage, payload, key):
         if report['status'] != 'completed' or not answer.strip():
             report['result'] = 'incomplete'
             return False
+        count = (report['usage'] or {}).get('output_tokens')
+        if type(count) is not int or not 0 < count <= payload['max_output_tokens']:
+            report['result'] = 'budget_unverified' if type(count) is not int or count <= 0 else 'over_budget'
+            return False
         report['result'] = 'received'
         return True
     except Exception as exc:

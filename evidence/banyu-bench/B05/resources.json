@@ -1,0 +1,303 @@
+{
+  "mcu": "STM32F405RGT6",
+  "package": "LQFP-64，10×10 mm，0.5 mm 引脚间距",
+  "parts": {
+    "imu": "ICM-42688-P",
+    "humidity": "SHT40-AD1B-R2"
+  },
+  "pins": [
+    [
+      "RTC后备电源",
+      "VBAT",
+      "1",
+      "RTC备份域专用供电"
+    ],
+    [
+      "用户键USER，低有效",
+      "PC13",
+      "2",
+      "GPIO输入，EXTI13，外部上拉"
+    ],
+    [
+      "RTC晶振输入",
+      "PC14-OSC32_IN",
+      "3",
+      "LSE专用晶振输入"
+    ],
+    [
+      "RTC晶振输出",
+      "PC15-OSC32_OUT",
+      "4",
+      "LSE专用晶振输出"
+    ],
+    [
+      "主晶振输入",
+      "PH0-OSC_IN",
+      "5",
+      "HSE专用晶振输入"
+    ],
+    [
+      "主晶振输出",
+      "PH1-OSC_OUT",
+      "6",
+      "HSE专用晶振输出"
+    ],
+    [
+      "复位键及SWD复位",
+      "NRST",
+      "7",
+      "专用复位脚"
+    ],
+    [
+      "模拟输入AIN0",
+      "PC0",
+      "8",
+      "ADC1_IN10，模拟模式，双ADC主通道"
+    ],
+    [
+      "模拟输入AIN1",
+      "PC1",
+      "9",
+      "ADC2_IN11，模拟模式，双ADC从通道"
+    ],
+    [
+      "microSD卡检测SD_CD",
+      "PC2",
+      "10",
+      "GPIO输入，EXTI2，上拉，卡座机械检测"
+    ],
+    [
+      "microSD电源使能SD_PWR_EN",
+      "PC3",
+      "11",
+      "GPIO推挽输出，外部下拉"
+    ],
+    [
+      "IMU数据就绪INT1",
+      "PA0",
+      "14",
+      "AF1 TIM2_CH1，输入捕获；CC1事件产生TIM2_TRGO"
+    ],
+    [
+      "IMU辅助中断INT2",
+      "PA1",
+      "15",
+      "GPIO输入，EXTI1，用于FIFO溢出或异常监视；与CLKIN复用关系待核"
+    ],
+    [
+      "UART扩展TX",
+      "PA2",
+      "16",
+      "AF7 USART2_TX"
+    ],
+    [
+      "UART扩展RX",
+      "PA3",
+      "17",
+      "AF7 USART2_RX"
+    ],
+    [
+      "IMU片选IMU_CS_N",
+      "PA4",
+      "20",
+      "GPIO推挽输出，软件片选，外部上拉"
+    ],
+    [
+      "IMU时钟IMU_SCK",
+      "PA5",
+      "21",
+      "AF5 SPI1_SCK"
+    ],
+    [
+      "IMU数据IMU_MISO",
+      "PA6",
+      "22",
+      "AF5 SPI1_MISO"
+    ],
+    [
+      "IMU数据IMU_MOSI",
+      "PA7",
+      "23",
+      "AF5 SPI1_MOSI"
+    ],
+    [
+      "USB电缆存在检测USB_PRESENT_N",
+      "PC4",
+      "24",
+      "GPIO输入，EXTI4，检测电源复用器前的USB VBUS，经NPN隔离电平"
+    ],
+    [
+      "外部供电状态检测EXT_PRESENT_N",
+      "PC5",
+      "25",
+      "GPIO输入，EXTI5，经独立NPN检测外部5 V"
+    ],
+    [
+      "运行及记录状态灯",
+      "PB0",
+      "26",
+      "GPIO推挽输出，串联限流电阻"
+    ],
+    [
+      "故障状态灯",
+      "PB1",
+      "27",
+      "GPIO推挽输出，串联限流电阻"
+    ],
+    [
+      "启动配置BOOT1",
+      "PB2-BOOT1",
+      "28",
+      "启动配置脚，固定下拉，正常运行不复用"
+    ],
+    [
+      "板载温湿度SCL",
+      "PB10",
+      "29",
+      "AF4 I2C2_SCL，开漏，独立3.3 V上拉"
+    ],
+    [
+      "板载温湿度SDA",
+      "PB11",
+      "30",
+      "AF4 I2C2_SDA，开漏，独立3.3 V上拉"
+    ],
+    [
+      "SPI扩展独立片选EXT_CS_N",
+      "PB12",
+      "33",
+      "GPIO推挽输出，软件片选，外部上拉"
+    ],
+    [
+      "SPI扩展SCK",
+      "PB13",
+      "34",
+      "AF5 SPI2_SCK"
+    ],
+    [
+      "SPI扩展MISO",
+      "PB14",
+      "35",
+      "AF5 SPI2_MISO"
+    ],
+    [
+      "SPI扩展MOSI",
+      "PB15",
+      "36",
+      "AF5 SPI2_MOSI"
+    ],
+    [
+      "microSD数据D0",
+      "PC8",
+      "39",
+      "AF12 SDIO_D0"
+    ],
+    [
+      "microSD数据D1",
+      "PC9",
+      "40",
+      "AF12 SDIO_D1"
+    ],
+    [
+      "USB数据D-",
+      "PA11",
+      "44",
+      "AF10 OTG_FS_DM，全速设备模式"
+    ],
+    [
+      "USB数据D+",
+      "PA12",
+      "45",
+      "AF10 OTG_FS_DP，全速设备模式"
+    ],
+    [
+      "SWD数据SWDIO",
+      "PA13",
+      "46",
+      "AF0 JTMS-SWDIO"
+    ],
+    [
+      "SWD时钟SWCLK",
+      "PA14",
+      "49",
+      "AF0 JTCK-SWCLK"
+    ],
+    [
+      "microSD数据D2",
+      "PC10",
+      "51",
+      "AF12 SDIO_D2"
+    ],
+    [
+      "microSD数据D3",
+      "PC11",
+      "52",
+      "AF12 SDIO_D3"
+    ],
+    [
+      "microSD时钟CLK",
+      "PC12",
+      "53",
+      "AF12 SDIO_CK"
+    ],
+    [
+      "microSD命令CMD",
+      "PD2",
+      "54",
+      "AF12 SDIO_CMD"
+    ],
+    [
+      "调试跟踪SWO",
+      "PB3",
+      "55",
+      "AF0 JTDO-TRACESWO，使用SWD而非完整JTAG"
+    ],
+    [
+      "I2C扩展SCL",
+      "PB6",
+      "58",
+      "AF4 I2C1_SCL，开漏，可拆卸3.3 V上拉"
+    ],
+    [
+      "I2C扩展SDA",
+      "PB7",
+      "59",
+      "AF4 I2C1_SDA，开漏，可拆卸3.3 V上拉"
+    ],
+    [
+      "启动配置BOOT0",
+      "BOOT0",
+      "60",
+      "专用启动配置脚，固定下拉，预留拉高测试点"
+    ],
+    [
+      "CAN接收CAN_RX",
+      "PB8",
+      "61",
+      "AF9 CAN1_RX"
+    ],
+    [
+      "CAN发送CAN_TX",
+      "PB9",
+      "62",
+      "AF9 CAN1_TX"
+    ]
+  ],
+  "dma": [
+    [
+      "ADC1和ADC2双ADC同步结果，读取ADC公共数据寄存器ADC_CDR，32位循环双缓冲",
+      "DMA2_Stream0_Channel0"
+    ],
+    [
+      "SDIO读写，收发分时使用同一数据流，32位传输",
+      "DMA2_Stream3_Channel4"
+    ]
+  ],
+  "fps": 2000,
+  "buffer_bytes": 65536,
+  "other_ram_bytes": 65536,
+  "usable_ram_bytes": 131072,
+  "notes": {
+    "scope": "脱敏资源摘要；不用于生产。other_ram_bytes 已包含 8192 B 预留。"
+  }
+}

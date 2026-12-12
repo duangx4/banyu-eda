@@ -8,3 +8,22 @@
 4. 后续原生阶段：核实资料后另开预算，基础 CLI/API 组在新目录建 `.eprj3`，保存重开核对逐脚网表、ERC、严格 DRC、BOM、3D、丝印装配及插拔方向。编译固件后比对引脚。台架分别在线、脱机采满 30 分钟并核查序号、时间、拔线和掉电；无实测不报通过。工具组和规范组须用同一验收条件。不是第三个已交付案例。
 
 本机 `native-replay/banyu-bench/B05/<run_id>/` 独立存档请求、回复、代码版本、状态、耗时和用量。只发布经审查的摘要至 `evidence/banyu-bench/B05/`。Q/R 不接触任何工程、不执行模型生成的命令。答复表随评测代码公开，隔离依赖固定输入和禁用工具，不宣称题目未见于训练数据。
+
+## 复跑
+
+从赛项目录执行，Python 3.10+ 标准库。以下均离线，不需凭据。最后一行需要按[首测记录](../../../evidence/banyu-bench/B05/README.md)另外取得两份 ST XML，以所示文件名放入本机已有目录 `$ref`。
+
+```powershell
+$py = "$env:LOCALAPPDATA/Programs/Python/Python312/python.exe"
+$bench = 'experiments/banyu-bench/B05'
+$data = 'evidence/banyu-bench/B05/resources.json'
+$ref = 'native-replay/banyu-bench/B05/20261212T021339Z-6a676974'
+& $py -B -X utf8 "$bench/run.py"
+& $py -B -X utf8 "$bench/test_b05.py" -v
+& $py -B -X utf8 "$bench/check.py" $data
+& $py -B -X utf8 "$bench/check.py" $data --stm32 "$ref/STM32F405RGTx.xml" "$ref/modes.xml"
+```
+
+预期依次为请求预览、离线测试全过、`needs_review`、再附 46 / 26 项匹配。退出 0 表示初筛未检出问题，绝不表示可生产。重复资源、无效格式或预算不合格返回 1。XML 检查仅覆盖当前候选的写法，无法证明功能齐全或解释任意文字。
+
+真实请求用 `& $py -B -X utf8 "$bench/run.py" --live`，使用[现有 Windows 凭据](../../../evidence/model/README.md)。**会消耗额度**。首测发现上限不可靠，确认服务端预算约束前不再跑正式对比。现版本在回执超限或缺失用量后退出 1，并保留该轮，不能强制服务端截断。
