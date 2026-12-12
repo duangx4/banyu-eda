@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "request": "把这块呼吸灯的周期从约 2 秒调到约 4 秒，保留现有走线。",
+  "targetPeriodSeconds": 4,
+  "preserveRouting": true
+}

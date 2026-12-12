@@ -7,6 +7,10 @@ debug.log
 **/*.kicad_prl
 **/native-replay/
 **/evidence/cli-*/
+docs/*.visual-check.*
+evidence/astra-pcb/**/call.json
+evidence/astra-pcb/**/request.json
+evidence/astra-pcb/task.json
 
 # 操作系统与编辑器
 .DS_Store

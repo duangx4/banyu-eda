@@ -11,6 +11,8 @@ import sys
 import tempfile
 import time
 
+from schematic_layout import format_breathe_schematic
+
 PRACTICE = Path(__file__).resolve().parents[1]
 EVENT = PRACTICE.parents[1]
 TOOLS = runpy.run_path(str(EVENT / "tools/verify-cli.py"))
@@ -77,8 +79,8 @@ return {name:result.friendlyName, uuid:result.uuid};
     return projects[0]
 
 
-def run_editor(project, phase, report):
-    args = json.dumps({"phase":phase, "change":SPEC["v2"]})
+def run_editor(project, phase, report, *, change=None):
+    args = json.dumps({"phase": phase, "change": SPEC["v2"] if change is None else change})
     with session(project, report) as sid:
         ready = """const p=await eda.dmt_Project.getCurrentProjectInfo();
         if (!p || !await eda.dmt_Project.waitForReady(p.uuid,2000)) return false;
@@ -90,6 +92,39 @@ def run_editor(project, phase, report):
             time.sleep(.3)
         return cli("invoke","--session",sid,"--code-file",Path(__file__).with_name("editor.js"),
                    "--args",args,"--timeout","115000")
+
+
+SCHEMATIC_METADATA = {
+    "Description", "Footprint", "Manufacturer Part", "Sim.Pins", "UserDocLink",
+    "ki_fp_filters", "ki_keywords",
+}
+
+
+def hide_schematic_metadata(path, *, check_only=False):
+    """Correct visibility in both imported symbol definitions and page instances."""
+    lines = path.read_bytes().splitlines(keepends=True)
+    doc_type = None
+    hidden = {}
+    for index, line in enumerate(lines):
+        if not line.strip():
+            continue
+        header, raw = line.rstrip(b"\r\n").removesuffix(b"|").split(b"||", 1)
+        kind = json.loads(header)["type"]
+        if kind == "DOCHEAD":
+            doc_type = json.loads(raw)["docType"]
+        if doc_type not in {"SYMBOL", "SCH_PAGE"} or kind != "ATTR" or not raw:
+            continue
+        attr = json.loads(raw)
+        key = attr["key"]
+        if key in SCHEMATIC_METADATA and (attr.get("keyVisible") or attr.get("valueVisible")):
+            attr.update(keyVisible=False, valueVisible=False)
+            ending = line[len(line.rstrip(b"\r\n")):]
+            payload = json.dumps(attr, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            lines[index] = header + b"||" + payload + b"|" + ending
+            hidden[key] = hidden.get(key, 0) + 1
+    if hidden and not check_only:
+        path.write_bytes(b"".join(lines))
+    return hidden
 
 
 def migrate_board_settings(project):
@@ -150,6 +185,11 @@ def main():
             archive, report["converter"] = convert(scratch)
             p1 = import_native(v1, archive, scratch, report)
             report["boardImport"] = migrate_board_settings(p1)
+        report["schematicDisplay"] = {source.name: hide_schematic_metadata(source)
+                                      for source in p1.parent.rglob("*")
+                                      if source.suffix in {".esch2", ".epcb2"}}
+        page, = p1.parent.rglob("*.esch2")
+        report["schematicLayout"] = format_breathe_schematic(page)
         report["synchronized"] = run_editor(p1, "sync", report)
         export(p1, v1, report)
         target = v2 / p1.parent.name

@@ -26,7 +26,18 @@ async function encode(file) {
 }
 await openDoc(page.uuid);
 await stableSch();
+if (phase === 'schematic-preview') {
+    return await encode(await eda.sch_ManufactureData.getPngFile('Breathe', {width:4800}));
+}
 const parts = (await eda.sch_PrimitiveComponent.getAll()).filter(p => p.getState_Designator());
+if (phase === 'save') {
+    if (!await eda.sch_Document.save()) throw Error('Schematic save failed');
+    const persisted = await eda.sch_SourceDocument.waitForPersistReady({projectId:project.uuid, timeoutMs:40000});
+    if (!persisted.ok || persisted.value?.notApplicable) throw Error('No native schematic save');
+    await openDoc(board.pcb.uuid);
+    if (!await eda.pcb_Document.save()) throw Error('PCB save failed');
+    return {schematic:true, pcb:true};
+}
 if (phase === 'sync') {
     await openDoc(board.pcb.uuid);
     const imported = await eda.pcb_Document.importChanges(board.schematic.uuid, true);
@@ -35,7 +46,14 @@ if (phase === 'sync') {
 }
 if (phase === 'revise') {
     const item = parts.find(p => p.getState_Designator() === change.ref);
-    if (item?.getState_OtherProperty()?.Value !== '1.5M') throw Error('Wrong timing resistor baseline');
+    const previous = item?.getState_OtherProperty();
+    if (previous?.Value !== (change.previousValue ?? '1.5M')) throw Error('Wrong timing resistor baseline');
+    if (change.timingCapacitorValue !== undefined) {
+        const capacitor = parts.find(p => p.getState_Designator() === 'C3');
+        if (capacitor?.getState_OtherProperty()?.Value !== change.timingCapacitorValue) {
+            throw Error('Timing capacitor changed since planning');
+        }
+    }
     const properties = {Value:change.value, 'Manufacturer Part':change.mpn};
     const result = await eda.sch_SourcePrimitiveComponent.update({
         projectId:project.uuid, schematicName:board.schematic.name, pageName:page.name,

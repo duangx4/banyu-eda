@@ -1,0 +1,13 @@
+{
+  "scope": "Synthetic PHR-2 wiring and flat enclosure wall, no physical assembly approval",
+  "coordinates": "Millimeters relative to pad 1 on the PCB top, X points to pad 2, Y points from the header to the mating plug, Z points above the board",
+  "expectedNetworks": {"J2.1": "BAT", "J2.2": "GND"},
+  "insertionEnvelopeMm": {"min": [-1.95, -1.35, 0.0], "max": [3.95, 13.25, 4.8]},
+  "envelopeBasis": "Nominal 9.6 mm mated length and 1.35 mm rear offset plus 5.0 mm assumed withdrawal; nominal 5.9 mm width and 4.8 mm height. Cable and gripping space excluded.",
+  "minimumGapMm": 0.5,
+  "walls": {
+    "positive": {"name": "inner wall in +Y", "startsAtYmm": 14.25},
+    "reversed-polarity": {"name": "inner wall in +Y", "startsAtYmm": 14.25},
+    "enclosure-interference": {"name": "inner wall in +Y", "startsAtYmm": 12.25}
+  }
+}

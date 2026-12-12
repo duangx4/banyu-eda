@@ -1,0 +1,38 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "targetPeriodSeconds",
+    "preserveRouting",
+    "message"
+  ],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "ready",
+        "clarify",
+        "unsupported"
+      ]
+    },
+    "targetPeriodSeconds": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "preserveRouting": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "message": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

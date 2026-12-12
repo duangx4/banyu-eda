@@ -135,8 +135,10 @@ def gerber(path):
             "requiredDrillFiles": drill_files}
 
 
-def verify(root):
+def verify(root, change=None):
     contract = read_json(DESIGN)
+    if change is None:
+        change = contract["v2"]
     parts = contract["parts"]
     pins = {f"{ref}.{pin}": net or "" for ref, part in parts.items() for pin, net in part["pins"].items()}
     if len(parts) != 21 or len(pins) != 60 or list(pins.values()).count("") != 2:
@@ -150,7 +152,6 @@ def verify(root):
         expected = {ref: {key: part[key] for key in ("value", "mpn", "footprint")}
                     for ref, part in parts.items()}
         if version == "v2":
-            change = contract["v2"]
             expected[change["ref"]].update(value=change["value"], mpn=change["mpn"])
         try:
             count, values = bom(directory / "BOM.csv")
@@ -198,7 +199,7 @@ def verify(root):
             errors.append(f"{version}: {exc}")
     if len(boms) == 2:
         report["bomChanges"] = differences(boms["v1"], boms["v2"])
-        if set(report["bomChanges"]) != {contract["v2"]["ref"]}:
+        if set(report["bomChanges"]) != {change["ref"]}:
             errors.append("Expected exactly the timing resistor to change")
     if len(layouts) == 2:
         report["placementDifferences"] = differences(layouts["v1"], layouts["v2"])
