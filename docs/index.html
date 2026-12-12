@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>板语 · 陌生板设计手册</title>
-<meta name="description" content="板语的嘉立创 EDA 原生设计手册。用 13 步拆解陌生板设计，查看 555 实测记录、工作流程和项目规划。">
+<meta name="description" content="板语的嘉立创 EDA 原生设计手册。跟随 13 步温湿度仪设计示例，对照 B05 机器人记录仪 Rev C 与 555 的工程记录。">
 <style>
 :root{color-scheme:light dark;--bg:#fff;--ink:#172827;--dim:#536565;--rule:#d7e0dd;--brand:#006854;--wash:#e8f6f0;--warn:#934616;--tint:#f6f8f7;--link:#2454a5}
 @media(prefers-color-scheme:dark){:root{--bg:#111819;--ink:#e8f1ee;--dim:#a3b9b5;--rule:#364646;--brand:#81debb;--wash:#16362e;--warn:#fbb57c;--tint:#172122;--link:#9fc2ff}}
@@ -13,8 +13,10 @@ main{display:grid;grid-template-columns:218px minmax(0,1fr);gap:4%;padding-top:3
 @media(max-width:740px){main{display:block;padding:20px 5%}header>div{display:block;padding:9px 5% 0}header nav{justify-content:flex-start;gap:18px;font-size:14px}header nav b{padding-block:8px}aside{display:none}select{display:block;background:var(--tint);width:100%;color:var(--ink);border:1px solid var(--rule);font:inherit;padding:9px;margin-bottom:22px;border-radius:6px}h1{font-size:25px}.meta{flex-wrap:wrap;font-size:12px}.lead{font-size:16px}.cols{margin-top:17px}.pager{gap:10px}blockquote{margin-bottom:18px}dd{margin-bottom:12px}}
 @media print{header nav,aside,select,.pager,footer,figure{display:none}main{display:block}article{break-before:page}article:first-child{break-before:auto}.cols{display:block}.reference{border:0;padding:0}details:not([open])>*{display:block}body{font-size:11pt}.meta{color:#034}}
 .metrics{margin:14px 0;padding:6px 0;border-block:1px solid var(--rule)}.metrics div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:6px 0}.metrics dt{font-size:14px;font-weight:400;color:var(--dim)}.metrics dd{margin:0;font:600 17px/1.5 Consolas,monospace;color:var(--brand);white-space:nowrap}.reference .source{display:block;margin-top:10px}header nav{flex-wrap:wrap;row-gap:0}
+.reference details{margin-top:16px}.reference details .source{font-size:13px}.reference strong{color:var(--ink)}
+@media(max-width:540px){header nav{display:grid;grid-template-columns:auto 1fr;gap:0 22px}header nav>*{padding-block:8px}}
 </style>
-<header><div><a href="#step-01" class="brand">板语<span>BANYU</span></a><nav aria-label="项目资料"><b>陌生板设计手册</b><a href="项目工作流程.html">工作流程图</a><a href="项目规划.html">项目规划图</a></nav></div></header>
+<header><div><a href="#step-01" class="brand">板语<span>BANYU</span></a><nav aria-label="项目资料"><b>陌生板设计手册</b><a href="b05.html">B05 改版记录</a><a href="项目工作流程.html">工作流程图</a><a href="项目规划.html">项目规划图</a></nav></div></header>
 <main><aside aria-label="章节目录"><nav id="toc"></nav></aside><section><select id="jump" aria-label="选择设计阶段"></select><div id="reader"></div><footer>板语 · 嘉立创 EDA 原生设计研究　/　2026.12.12　/　<a href="#step-13">盲测与交付标准</a>　/　<a href="https://github.com/duangx4/banyu-eda">GitHub 仓库</a>　/　<a href="Archify-LICENSE.txt">Archify 许可</a></footer></section></main>
 <noscript>请查看同目录的项目工作流程和项目规划两张图。</noscript>
 <script>
@@ -126,6 +128,21 @@ const steps=[
 '盲测对照：相同模型与题目，分别运行基础 API、通用工具、工具加规范与验收。各组记录首答、限次修复、误放行、人工返工、用时和成本。温湿度仪尚未作为通过案例。',
 '原生 555 在 3.0、3.7、4.2 V 下的理想 RC 计算均为 2.0796 秒。该版本未执行完整 SPICE，尚无实板点灯、充电及温升结论。',0]
 ];
+const x1=[
+ ['首轮问到了什么？','5 / 8 项','模型问了供电、尺寸、采样率、外部传感器和板间协议。没有追问离线时长、丢帧或掉电容忍、USB 要显示哪些数据。','scope'],
+ ['为什么选 F405？','独立 MCU','首轮建议 RP2040。另一轮独立请求给出统一条件后，模型提出 STM32F405RGT6，用 SDIO 写卡，把两组 SPI 留给 IMU 和扩展。','scope'],
+ ['核对厂家和阻值','72 项阻容','Rev A 的 R8 标着 10 Ω，物料却是 1 Ω。Rev B 保留 1 Ω 实物料号，逐件比对图纸文字和 BOM。','changes'],
+ ['从硬件参数算到验收','约 339 Hz','双路 ADC 前级改为 4.7 kΩ 和 100 nF。理想单极点截止频率约 339 Hz，仍需确认外部传感器的有效带宽。','changes'],
+ ['检查封装复用关系','26 / 26','无工具候选中的 46 条物理脚号和 26 项 AF 编号与 ST 数据匹配。这项检查不能验证 DMA、触发链和固件。','scope'],
+ ['子单元也要入图','9 个功能区','STM32 电源脚和双运放第二通道是独立子单元。分别落图后，按物理器件合并核对，不能多算一颗芯片。','scope'],
+ ['逐针一致还缺什么？','356 脚','原理图和 PCB 都与连接表一致。另按按键符号检查 1、2 脚和 3、4 脚的常通关系，防止把复位信号永久拉低。','scope'],
+ ['先锁定机械接口','60 × 45 mm','B.1 保留四角 M2 孔和针序，但 J5、J7、J9 的坐标已变。USB-C 与卡座向板边插拔，实际线束、螺钉和外壳仍需试装。','mechanical'],
+ ['靠近哪一个焊盘？','2.511 mm','把 C25 从板边移到主控旁，到最近 VDD 焊盘的直线距离由 23.698 mm 缩至 2.511 mm。直距不能代替回路电感测量。','changes'],
+ ['USB 下方还有地铜吗？','3 处 → 0 处','Rev A 的四个非数据过孔形成三处缺口。Rev B 调整过孔后，Gerber 复核两条数据线都没有跨过 L2 缺口。','maps'],
+ ['时钟改善，数据线呢？','D3 仍待改','从 B 到 C，D0 的额外缺口从 7.751 缩至 2.163 mm，但 D3 从 2.093 增至 3.205 mm。改版后要对照整组网络。','mechanical'],
+ ['模型齐全仍会穿模','4,851 对','Rev B 的 99 件模型都已绑定，但有五对投影重叠。B.1 调整了七件位置，Rev C 重导模型后最小投影净距为 0.300 mm。','mechanical'],
+ ['工程可打开，硬件待测','8 组 DRC','压缩包解压到新目录，重新打开后 ERC 和严格 DRC 均为零。连续写卡、拔线和断电恢复仍待实板验证。','next']
+];
 const pictures=[['schematic-preview.png','原生 555 原理图'],['layers.png','555 顶层丝印与装配图'],['models.png','555 零件网格俯视图']];
 // Snapshot: evidence/555-native/verification.json. Raw project outputs stay local.
 const metrics=[
@@ -148,17 +165,21 @@ for(const [i,[g,title]] of steps.entries()){
 }
 function page(i){
  const [g,title,question,example,model,program,output,failure,review,evidence,pic]=steps[i];
+ const [caseTitle,metric,observation,anchor]=x1[i];
  const article=document.createElement('article');
- article.innerHTML=`<div class="meta"><span>桌面温湿度仪　·　盲测方案</span><span>${groups[g]}　${id(i).slice(-2)} / 13</span></div>
+ article.innerHTML=`<div class="meta"><span>B04 桌面温湿度仪　·　设计示例</span><span>${groups[g]}　${id(i).slice(-2)} / 13</span></div>
  <h1 tabindex="-1">${title}</h1><p class="lead">${question}</p><div class="cols"><div>
  <blockquote>${example}</blockquote><dl><dt>模型判断</dt><dd>${model}</dd><dt>板语执行</dt><dd>${program}</dd><dt>交付与验收</dt><dd>${output}</dd><dt class="stop">何时停下或返回</dt><dd>${failure}</dd></dl>
  <details><summary>${i===12?'盲测对照与记录指标':'展开工程示例与复核要点'}</summary><p>${review}</p></details></div>
- <div class="reference"><div class="eyebrow">已验证案例　/　555</div><h2>对照工程记录</h2>${proof(pic)}<p>${evidence}</p>
- <a class="source" href="https://github.com/duangx4/banyu-eda/blob/main/evidence/555-native/verification.json">查看验收数据</a>
- ${location.protocol==='file:'?'':'<figure><a href="项目工作流程.html"><img src="workflow-preview.png" alt="板语工作流程图预览"><figcaption>完整工作流程图</figcaption></a></figure>'}
- <div class="refdata"><b>验证范围</b>555 是已知电路的原生重建。温湿度仪是 B04 回归示例，下一项盲测为 B05 机器人记录仪。</div></div></div>`;
- const img=article.querySelector('img');
- if(img && location.protocol==='file:')img.onerror=()=>img.closest('figure').replaceWith(article.querySelector('template').content.cloneNode(true));
+ <div class="reference"><div class="eyebrow">B05　/　机器人记录仪 · Rev C</div><h2>${caseTitle}</h2>
+ <p><strong>${metric}</strong>。${observation}</p>
+ <a class="source" href="b05.html#${anchor}">查看 B05 改版记录 →</a>
+ ${i>=8?'<figure><a href="b05.html#maps"><img src="b05-c.png" alt="Rev C 的 USB 与 SD 时钟参考平面"><figcaption>Rev C · 参考平面投影</figcaption></a></figure>':'<figure><a href="项目工作流程.html"><img src="workflow-preview.png" alt="板语工作流程图预览"><figcaption>完整工作流程图</figcaption></a></figure>'}
+ <details><summary>555 原生重建对照</summary>${proof(pic)}<p>${evidence}</p>
+ <a class="source" href="https://github.com/duangx4/banyu-eda/blob/main/evidence/555-native/verification.json">查看 555 验收数据</a></details>
+ <div class="refdata"><b>验证范围</b>B04 是教学示例。B05 已完成工程复验，尚未进行实板测试。</div></div></div>`;
+ const img=article.querySelector('details img');
+ if(img)img.onerror=()=>img.closest('figure').replaceWith(article.querySelector('template').content.cloneNode(true));
  return article;
 }
 function show(){

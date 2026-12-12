@@ -41,14 +41,14 @@
       },
       {
         "id": "remaining-cases",
-        "label": "B05 盲测",
+        "label": "B05 改版",
         "focus": [
           "plan",
           "case-three",
           "compare",
           "rehearsal"
         ],
-        "note": "B05 机器人多传感器数据记录仪：首轮只给需求，观察 Astra 6.3 怎样追问、选 MCU 和分配外设。先跑基础 API 基线，再补通用工具与独立验收，最后固定版本换模型。1 kHz 是待确认的采样目标，须实板复测。"
+        "note": "B05 追问覆盖 5/8 项，后续独立建板。Rev B 修复 USB 参考铜缺口，却有五对器件模型投影重叠。B.1 调整七件位置，Rev C 增加 IMU 四层禁铺与晶振隔离。下一步复核 SPI 换层、寄生参数和实板性能。超预算首测不作模型排名。"
       },
       {
         "id": "race-submit",
@@ -86,7 +86,7 @@
     },
     {
       "id": "develop",
-      "label": "下一轮开发",
+      "label": "B05 设计与复审",
       "fromCol": 2,
       "toCol": 3,
       "variant": "emphasis"
@@ -133,8 +133,8 @@
       "lane": "product",
       "col": 2,
       "type": "backend",
-      "label": "统一设计数据",
-      "sublabel": "需求、功能脚与约束表",
+      "label": "陌生板首测",
+      "sublabel": "追问 5/8 · F405 方案",
       "width": 150,
       "height": 78
     },
@@ -143,8 +143,8 @@
       "lane": "product",
       "col": 3,
       "type": "cloud",
-      "label": "B05 机器人记录仪",
-      "sublabel": "待测 · MCU 与多传感器",
+      "label": "B05 记录仪 Rev C",
+      "sublabel": "四层 · 99 件 · 356 脚",
       "width": 150,
       "height": 78
     },
@@ -153,8 +153,8 @@
       "lane": "product",
       "col": 4,
       "type": "security",
-      "label": "独立验收",
-      "sublabel": "图板、装配与失败拦截",
+      "label": "复审与固件验证",
+      "sublabel": "SDIO、采样与掉电恢复",
       "width": 150,
       "height": 78
     },
@@ -203,8 +203,8 @@
       "lane": "cases",
       "col": 3,
       "type": "backend",
-      "label": "分组对照",
-      "sublabel": "先比工具，再换模型",
+      "label": "器件级布局检查",
+      "sublabel": "实体间距、禁孔与回流",
       "width": 150,
       "height": 78
     },
@@ -317,16 +317,16 @@
       "items": [
         "Astra 与 Sol 已各完成 3 条改版需求。J2 构造反例已通过，线束与外壳待实测。",
         "原生 555 重开 ERC、DRC 均为 0。运行档理想周期 2.0796 秒。",
-        "已知电路可复跑，布局和路径仍为本例编写。"
+        "B05 Rev C 重开 ERC、DRC 为 0。99 件模型投影无重叠，IMU 下方无过孔。"
       ]
     },
     {
       "dot": "cyan",
-      "title": "下一步 · B05 机器人数据记录仪",
+      "title": "下一步 · 从工程检查到台架",
       "items": [
-        "先用 Astra 6.3 盲测，只给需求，不指定主控或提供参考工程。",
-        "核对引脚、总线、存储与固件；编译通过不等于实测无丢帧。",
-        "同模型分组验证工具增益，再跨模型比较。B04 温湿度仪留作回归。"
+        "3313 叠构主段反算 89.80 Ω；复核压合、晶振寄生和 IMU 换层。",
+        "核对 DMA、触发链和固件；在线与脱机各录制 30 分钟，按序号验帧。",
+        "解决网关超限后，再固定工具做模型对照。B05 不计为第三个正式案例。"
       ]
     },
     {

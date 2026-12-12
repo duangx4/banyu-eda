@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B05 机器人记录仪 · Rev A 至 Rev C | 板语</title>
+<meta name="description" content="对照 B05 的参考平面、三维装配干涉、IMU 禁布区和未完成的实物检查。">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#172827;--dim:#536565;--rule:#d7e0dd;--brand:#006854;--wash:#e8f6f0;--warn:#934616;--link:#2454a5}
+@media(prefers-color-scheme:dark){:root{--bg:#111819;--ink:#e8f1ee;--dim:#b0c3be;--rule:#364646;--brand:#81debb;--wash:#16362e;--warn:#ffc395;--link:#9fc2ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 'Segoe UI','Microsoft YaHei',sans-serif}
+header{border-bottom:1px solid var(--rule)}header>div,main,footer{max-width:1280px;margin:auto;padding-inline:4%}header>div,nav,.heading,footer,.toggle{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}header>div{min-height:70px}nav,footer{font-size:14px}nav b{color:var(--brand);border-bottom:2px solid;padding-block:21px}nav a,.brand{text-decoration:none;color:var(--dim)}.brand{font-size:23px;font-weight:750;color:var(--ink)}.brand span{font:600 13px Consolas,monospace;color:var(--brand);padding-left:10px}
+a{color:var(--link);text-underline-offset:4px}a:hover{text-decoration:underline}a:focus-visible,input:focus-visible+span{outline:3px solid var(--link);outline-offset:3px}
+section{padding-block:26px;border-bottom:1px solid var(--rule);scroll-margin-top:8px}h1,h2,p,figure{margin:0}h1{font-size:32px;line-height:1.4;margin:5px 0 12px}h2{font-size:21px}p{max-width:65em;margin-top:10px}small,figcaption,footer{color:var(--dim)}small{font-weight:600;color:var(--brand)}.warn{color:var(--warn)}.heading{margin-bottom:16px}footer{padding-block:26px}
+.toggle{gap:0;border:1px solid var(--brand);border-radius:5px;font-size:14px;font-weight:600}.toggle label{position:relative;cursor:pointer}.toggle input{position:absolute;opacity:0}.toggle span{display:block;padding:7px 16px;color:var(--brand)}.toggle input:checked+span{background:var(--brand);color:var(--bg)}
+.graphs{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(240px,1fr);gap:3%;align-items:start}img{display:block;width:100%;height:auto;border:1px solid var(--rule)}figcaption{font-size:13px;margin-top:7px}dl{margin:0}dt{font-size:14px;color:var(--dim)}dd{font-size:21px;font-weight:650;font-variant-numeric:tabular-nums;margin:0 0 12px}.result{color:var(--brand)}.notes{font-size:14px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--rule)}th:first-child,td:first-child{text-align:left}th{background:var(--wash)}td:nth-child(3){font-weight:650}tr:last-child td{border-bottom:0}ul{padding-left:1.25em}li{margin:8px 0}.links{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px}#maps:has(#a:checked) #rev-b,#maps:has(#b:checked) #rev-a{display:none}
+@media(max-width:820px){.graphs{display:block}dl{display:flex;gap:18px;flex-wrap:wrap;margin-top:15px}dd{margin:0;font-size:18px}.heading{gap:10px}section{padding-block:19px}header>div{gap:0;padding-block:8px 0}nav b{padding-block:8px}h1{font-size:26px}h2{font-size:19px}th,td{padding:10px 4px;font-size:14px}nav{gap:14px}footer{gap:10px}}
+@media(max-width:540px){nav{display:grid;grid-template-columns:auto 1fr;gap:0 22px}nav a{padding-block:8px}td:first-child{max-width:126px}dl{gap:12px 20px}.toggle span{padding:8px 13px}}
+@media print{nav,.toggle,footer{display:none}#maps figure{display:block!important;break-inside:avoid}.graphs{display:block}img{max-width:570px}tr{break-inside:avoid}body{font-size:11pt}}
+#maps:has(#c:checked) :is(#rev-a,#rev-b),#maps:has(:is(#a,#b):checked) #rev-c{display:none}
+@media print{#maps #rev-a,#maps #rev-b,#maps #rev-c{display:block!important}}
+</style>
+</head>
+<body>
+<header><div><a class="brand" href="index.html">板语<span>BANYU</span></a><nav aria-label="项目资料"><a href="index.html">陌生板设计手册</a><b aria-current="page">B05 改版记录</b><a href="项目工作流程.html">工作流程图</a><a href="项目规划.html">项目规划图</a></nav></div></header>
+<main>
+<section id="scope">
+<small>工程复审　/　2026.12.12　/　60 × 45 mm · 四层</small>
+<h1>B05 机器人记录仪 · Rev A 至 Rev C</h1>
+<p>Rev A 的 USB 线下有三处参考铜缺口。Rev B 修复后，用户发现排针压到了电阻。B.1 修正五对模型投影重叠，Rev C 又把过孔和无关走线移出 IMU 下方。<strong class="warn">Rev C 已解压重开，尚未放行打样。</strong></p>
+</section>
+<section id="maps">
+<div class="heading"><h2>USB 与 SD 时钟的参考平面</h2><div class="toggle" role="group" aria-label="回流图版本"><label><input type="radio" name="revision" id="a"><span>Rev A</span></label><label><input type="radio" name="revision" id="b"><span>Rev B</span></label><label><input type="radio" name="revision" id="c" checked><span>Rev C</span></label></div></div>
+<div class="graphs"><div aria-live="polite">
+<figure id="rev-c"><a href="b05-c.png"><img src="b05-c.png" width="1800" height="1100" alt="Rev C：USB 线下地铜连续，底层 SD 时钟仅在自身换层处避空"></a><figcaption>Rev C · 红色表示走线中心下方缺少参考铜。<a href="b05-c.png">原图</a></figcaption></figure>
+<figure id="rev-a"><a href="b05-a.png"><img src="b05-a.png" width="1800" height="1100" alt="Rev A：左图 USB 线跨过三处避空，右图 SD 时钟有一段 4.434 mm 的参考铜缺口"></a><figcaption>Rev A · 红色标出走线中心下方缺少参考铜的位置。<a href="b05-a.png">原图</a></figcaption></figure>
+<figure id="rev-b"><a href="b05-b.png"><img src="b05-b.png" width="1800" height="1100" alt="Rev B：左图 USB 数据线下方地铜连续，右图 SD 时钟两端仍有换层孔避空"></a><figcaption>Rev B · SD 时钟换层孔附近仍有约 2.46 mm 自身避空。<a href="b05-b.png">原图</a></figcaption></figure>
+</div><div><dl>
+<div><dt>USB 下方缺口 · A → C</dt><dd class="result">3 处 → 0 处</dd></div>
+<div><dt>主控到 R23 的时钟线长</dt><dd>16.917 → 1.500 mm</dd></div>
+<div><dt>SD 时钟额外缺口</dt><dd>8.335 → 0 mm</dd></div>
+<div><dt>SD_D0 额外缺口 · B → C</dt><dd>7.751 → 2.163 mm</dd></div>
+</dl><p class="notes">左图把顶层数据线投影到 L2 地铜，右图把底层时钟线投影到 L3 电源铜。额外缺口不计同网过孔中心 0.65 mm 半径内的部分。这是几何检查，不能用来推断真实电流分布或丢帧率。</p></div></div>
+</section>
+<section id="mechanical"><h2>从 B.1 到 C：把器件本体纳入验收</h2>
+<p>Rev B 的 99 件模型都有绑定，仍有五对投影重叠：J7/R9、BT1/C25、J5/J9、BT1/SW3、C22/R10。B.1 移动七件器件，三个排针位置有变化。Rev C 解压后重导 OBJ，4,851 对模型最小投影净距为 0.300 mm。没有核实线束、螺钉和插拔行程。</p>
+<table aria-label="器件级复审"><thead><tr><th>检查项</th><th>Rev B</th><th>Rev C</th></tr></thead><tbody>
+<tr><td>IMU 封装内过孔中心</td><td>2</td><td>0</td></tr>
+<tr><td>晶振信号组最小中心距</td><td>0.318 mm</td><td>0.460 mm</td></tr>
+<tr><td>右半板地 / 电源 / 其他孔</td><td>38 / 31 / 48</td><td>38 / 30 / 46</td></tr>
+<tr><td>SD_CMD 换层孔</td><td>6</td><td>4</td></tr>
+<tr><td>IMU 四线 SPI 换层孔</td><td>8</td><td>8</td></tr>
+<tr><td>SD_D3 额外缺口</td><td>2.093 mm</td><td class="warn">3.205 mm</td></tr></tbody></table>
+<p>U5 下方四层铺铜面积均为零，保留必要焊盘和向外引线。晶振区增加四个地孔，USB 输入局部加铜。全板从 204 孔增至 206 孔；右半板从 117 孔降至 114 孔。仍需优化 SPI 换层并复核晶振寄生参数。</p>
+<p class="links"><a href="https://github.com/duangx4/banyu-eda/blob/main/practice/B05/ECO.md">结构纠错记录</a><a href="https://github.com/duangx4/banyu-eda/blob/main/evidence/banyu-bench/B05/component-audit-C.json">器件级数据</a><a href="https://github.com/duangx4/banyu-eda/blob/main/evidence/banyu-bench/B05/revC.json">Rev C 验收</a></p></section>
+<section id="changes">
+<div class="heading"><h2>从 A 到 B：电气复审</h2><a href="index.html#step-11">手册第 11 步 · 诊断与修复</a></div>
+<table aria-label="两次工程复核结果"><thead><tr><th scope="col">检查项</th><th scope="col">Rev A</th><th scope="col">Rev B</th></tr></thead><tbody>
+<tr><td>R8 标注 / BOM</td><td>10 Ω / 1 Ω</td><td>1 Ω / 1 Ω</td></tr>
+<tr><td>C25 至最近 VDD 脚直距</td><td>23.698 mm</td><td>2.511 mm</td></tr>
+<tr><td>主晶振输入换层孔</td><td>2</td><td>0</td></tr>
+<tr><td>U6 中央锡膏开口</td><td>0.4 × 1 mm</td><td>已取消</td></tr>
+<tr><td>SD_D1 额外缺口</td><td>12.904 mm</td><td>3.699 mm</td></tr>
+<tr><td>SD_D2 额外缺口</td><td>4.217 mm</td><td class="warn">5.384 mm</td></tr>
+<tr><td>全板过孔 / 地过孔</td><td>222 / 80</td><td>204 / 71</td></tr>
+<tr><td>ERC / 严格 DRC</td><td>0 / 0</td><td>0 / 0</td></tr>
+</tbody></table>
+<p>Rev B 的 72 项阻容标注与物料一致，U6 的四个功能脚仍保留钢网开口。两版均有 99 件、356 个逻辑脚、73 个有效网络；地网用铺铜和过孔连接，没有独立地线。</p>
+</section>
+<section id="stackup"><h2>89.80 Ω 是怎么算出来的？</h2>
+<p>选嘉立创 JLC04161H-3313，1.6 mm 档，外铜 1 oz、内铜 0.5 oz，L1 到 L2 的压合介厚为 0.0994 mm。在同一普通外层差分模型里，边距保持 0.32 mm，线宽从 0.18 改为 0.17 mm，主平行段反算值从 87.28 Ω 变为 89.80 Ω。</p>
+<p>这两个数是同一候选叠构下的截面对比，不是整条 USB 的实测阻抗。连接器分叉、同面地铜、保护器件和实际压合参数仍要单独复核。</p>
+<p class="links"><a href="https://tools.jlc.com/jlcTools/index.html#/impedanceCalculatenew">嘉立创阻抗计算器</a><a href="https://www.jlc.com/portal/server_guide_37381.html">官方使用说明</a></p></section>
+<section id="next"><h2>还需要哪些证据？</h2>
+<ul><li>复核 SD 数据线、IMU 时钟和晶振寄生，确认同面铜距、制造公差与阻抗测试条件。</li><li>核对 DMA、ADC 触发链、固件引脚和内存分配，再编译固件。工程师批准后才进入打样和台架测试。</li><li>在线和脱机各记录 30 分钟，按序号检查缺帧与重复，另测拔线和意外掉电。</li></ul>
+<p>首轮无工具追问覆盖 5/8 项，统一条件后的候选方案由另一轮请求给出。两次调用都超过请求的输出上限。后续原生建板包含人工布局决策和程序复验，不计为模型独立交付，也不算第三个正式赛事案例。</p>
+<p class="links"><a href="https://github.com/duangx4/banyu-eda/blob/main/evidence/banyu-bench/B05/README.md">首测记录</a><a href="https://github.com/duangx4/banyu-eda/blob/main/evidence/banyu-bench/B05/电气复审.md">Rev A 复审</a><a href="https://github.com/duangx4/banyu-eda/blob/main/practice/B05/RevB.md">Rev B 复跑说明</a><a href="https://github.com/duangx4/banyu-eda/blob/main/evidence/banyu-bench/B05/revB.json">验收数据</a></p></section>
+</main>
+<footer><span>板语 · 嘉立创 EDA 原生设计研究</span><a href="index.html#step-10">返回第 10 步 · 布线与地铜</a></footer>
+</body></html>

@@ -9,6 +9,7 @@
 ## 当前状态
 
 - 已完成嘉立创EDA官方 CLI 的工程打开、修改、保存、重开、BOM 和 Gerber 验证。
+- [B05 机器人记录仪改版对照](https://duangx4.github.io/banyu-eda/b05.html)：Rev C 已解压重开，修正五对模型投影重叠，IMU 下方没有过孔和铺铜。未放行打样。
 - 已完成 555 呼吸灯板 V1、V2 的原生工程、ERC/DRC、网表、BOM、制版包和仿真记录。
 - [原生 555 重建](practice/555-native/README.md)从空工程开始，用嘉立创器件库和官方 CLI 完成已知电路，重开后核对 21 件、61 个逻辑脚、63 个物理焊盘和 21 个模型绑定。[验收摘要](evidence/555-native/verification.json)记录了编辑器检查和理想 RC 计算，未作实物验证。
 - 已建立项目规划、验收表、J2 连接器改版工作单和 PCB 布局布线 Skill。
@@ -20,11 +21,11 @@
 
 ## 设计流程与项目规划
 
-**[B05 机器人多传感器数据记录仪 Rev B](practice/B05/RevB.md)** 已完成嘉立创原生工程，99 件、四层、356 个逻辑脚，重开后 ERC 和严格 DRC 均为零。[工程验收](evidence/banyu-bench/B05/revB.json) · [回流图](evidence/banyu-bench/B05/return-map-B.png)。已按嘉立创 3313 候选叠构复核，USB 主段官网反算 89.80 Ω，不代表实测或投板放行。原生工程经过后续设计、局部寻路及复核，不是 [Astra 无工具首答](evidence/banyu-bench/B05/README.md)，未完成固件和台架测试。
+**[B05 机器人多传感器数据记录仪 Rev C](practice/B05/ECO.md)** 已完成嘉立创原生工程，99 件、四层、356 个逻辑脚，重开后 ERC 和严格 DRC 均为零。[工程验收](evidence/banyu-bench/B05/revC.json) · [器件级检查](evidence/banyu-bench/B05/component-audit-C.json) · [回流图](docs/b05-c.png)。沿用 [Rev B](practice/B05/RevB.md) 的 3313 候选叠构与 USB 主段，官网反算 89.80 Ω 不代表实测。原生工程不是 [Astra 无工具首答](evidence/banyu-bench/B05/README.md)，未完成固件和台架测试。
 
 [Rev A 电气、阻抗与回流复审](evidence/banyu-bench/B05/电气复审.md)：暂不送板。R8 标注与物料冲突，USB 及 SDIO 参考铜有缺口，待按板厂确认的四层叠层改版复核。
 
-从[板语在线手册](https://duangx4.github.io/banyu-eda/)进入，按 13 步查看桌面温湿度仪的设计方案、验收条件与失败处理。在线版展示已公开的 555 验收数据，温湿度仪仍是待测题。
+从[板语在线手册](https://duangx4.github.io/banyu-eda/)进入，按 13 步查看 B04 桌面温湿度仪的设计方案，每章对照 B05 的工程记录和 555 的验收数据。B04 仍是待测题。离线对照页在 [docs/b05.html](docs/b05.html)。
 
 [工作流程图](https://duangx4.github.io/banyu-eda/项目工作流程.html)展示原生设计、独立验证与异常处理；[项目规划图](https://duangx4.github.io/banyu-eda/项目规划.html)区分已有实证、后续开发和参赛交付。同名 `.workflow.json` 是可编辑来源。
 
@@ -39,6 +40,8 @@ GitHub Pages 从 `main` 分支的 `docs/` 发布。只在该目录放置可公�
 | `立项提交前核对单.md` | 参赛资料核对项 |
 | `practice/555-breathing/` | 555 呼吸灯板的 KiCad 源设计、嘉立创EDA原生工程、验证、制版包和仿真 |
 | `practice/555-native/` | 不依赖 KiCad 或外部布线器的嘉立创原生重建脚本与回归测试 |
+| `practice/B05/` | 记录仪原生脚本、冻结走线、阻抗估算、模型投影和器件级检查 |
+| `evidence/banyu-bench/B05/` | 首测、分版工程验收、回流定位图与改版记录 |
 | `experiments/astra-pcb/` | 独立的布局对照实验，使用外部布线器；不属于原生重建流程 |
 | `evidence/` | CLI、课程资料和开源资料的运行证据 |
 | `tools/` | 官方 CLI 复跑脚本 |
