@@ -16,7 +16,12 @@ catalog = {r:dict(code='C'+n,mpn=spec[r]['mpn'],display=spec[r]['value'],xy=[POS
 
 if __name__=='__main__':
     out=Path(sys.argv[1]).resolve()
-    for phase in sys.argv[2:]:
+    phases=sys.argv[2:]
+    rev_b=phases[:1]==['revB']
+    if rev_b:
+        from revb import LOC,TEXT,LEGENDS
+        phases=phases[1:]
+    for phase in phases:
         args = dict(catalog=catalog,expected=contract(spec))
         if phase=='verify':
             print(verify(out,args['expected'],catalog))
@@ -28,7 +33,8 @@ if __name__=='__main__':
             typography(out/'Banyu555/sch/Schematic1/P1.esch2')
             continue
         if phase=='layout': args.update(loc=LOC,text=TEXT,legends=LEGENDS,outline=outline(0))
-        if phase=='route': args.update(routing(load(out/'layout.json')['all']))
+        if phase=='relabel': args.update(text=TEXT)
+        if phase=='route': args.update(routing(load(out/'layout.json')['all'],rev_b=rev_b))
         if phase=='assembly': args.update(assembly=assembly(load(out/'layout.json')['all']))
         if phase=='sync': pins(out,args['expected'],'sch')
         if phase=='wire': args.update(drawing())

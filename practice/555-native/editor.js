@@ -130,18 +130,30 @@ if(phase==='layout'){
         if(!await eda.pcb_PrimitiveComponent.modify(id,{x:x/.0254,y:-y/.0254,rotation})) throw Error('place '+r);
     }
     await guard(board.pcb.uuid);
+    await positionRefs(all,input.text);
+    for(const [s,x,y] of input.legends) if(!await eda.pcb_PrimitiveString.create(3,x/.0254,-y/.0254,s,'default',34,6,5,0,false,0,false,false))throw Error('legend');
+    await guard(board.pcb.uuid);
+    if(!await eda.pcb_Document.save()) throw Error('PCB save');
+    return {all:await pcbs(),errors:await eda.pcb_Drc.check(true,false,true)};
+}
+async function positionRefs(all,text){
     const attr=eda.pcb_PrimitiveAttribute;
-    for(const [r,[x,y]] of Object.entries(input.text)){
+    for(const [r,[x,y]] of Object.entries(text)){
         for(const a of await attr.getAll(all[r].id)){
             const key=a.getState_Key();
             if(key==='Designator')await attr.modify(a.getState_PrimitiveId(),{x:x/.0254,y:-y/.0254,rotation:0,layer:3,alignMode:5,fontSize:30,lineWidth:5,valueVisible:true});
             else if(a.getState_ValueVisible())await attr.modify(a.getState_PrimitiveId(),{valueVisible:false,keyVisible:false});
         }
     }
-    for(const [s,x,y] of input.legends) if(!await eda.pcb_PrimitiveString.create(3,x/.0254,-y/.0254,s,'default',34,6,5,0,false,0,false,false))throw Error('legend');
+}
+if(phase==='relabel'){
+    await open(board.pcb.uuid);
+    const all=await pcbs();
+    if(Object.keys(all).length!==21 || (await eda.pcb_PrimitivePour.getAll()).length)throw Error('expected unrouted board');
+    await positionRefs(all,input.text);
     await guard(board.pcb.uuid);
     if(!await eda.pcb_Document.save()) throw Error('PCB save');
-    return {all:await pcbs(),errors:await eda.pcb_Drc.check(true,false,true)};
+    return {saved:true};
 }
 async function file(f){
     if(!f?.size)throw Error('empty export');

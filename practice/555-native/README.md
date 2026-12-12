@@ -1,5 +1,26 @@
 # 板语 555 原生重建工作单
 
+## [Rev B · 2 秒版复审与波形](RevB.md)
+
+2026-12-12，`native-replay/555-RevB/Banyu555-RevB.zip` 解压后在嘉立创专业版 4.1.128 重开，图板 61 脚一致，ERC、严格 DRC 均为零，210 对模型无投影重叠。底层无信号或电源走线。三个电压工况均通过 ngspice 验收。工程、导出物和第三方模型仅保留在本地。
+
+除下方原生环境外，还需 NumPy、Matplotlib、ngspice 46 与[本机 TI 模型缓存](../555-breathing/simulation/README.md)。从赛项目录执行，任一步出错立即停止：
+
+```powershell
+$py = "$env:LOCALAPPDATA/Programs/Python/Python312/python.exe"
+$out = 'native-replay/555-B-' + (Get-Date -Format yyyyMMdd-HHmmss)
+& $py -B -X utf8 practice/555-native/build.py $out revB init place wire format check sync layout model
+if ($LASTEXITCODE) { throw '检查原理图或布局' }
+& $py -B -X utf8 practice/555-native/build.py $out revB route assembly normalize check final model verify
+if ($LASTEXITCODE) { throw '检查图板及制版层' }
+& $py -B -X utf8 practice/555-native/release_b.py $out
+if ($LASTEXITCODE) { throw '不要交付未通过解压复验的 ZIP' }
+```
+
+本次在布局后用 `relabel` 微调 C5、C6 位号，最终位置已写入 `revb.py`。另起的试验构建在 wire 阶段报错，未用于交付；未验证二次全流程的稳定性。`audit_b.py` 参照 B05 的 OBJ 面投影检查，`spice_b.py` 复用原案例阈值，`release_b.py` 对解压副本重跑图板及装配检查。本次验收数据在 `native-replay/555-RevB-unpacked`。
+
+## 初版
+
 独立版本。输入为本项目 555 V1 元件电气规格、嘉立创库精确料号与用户绘图要求，不导入旧板、图纸、封装或走线。目标：原生建板、可读原理图、PCB、BOM、模型绑定、仿真及复核。仅在 `native-replay` 新目录内操作，历史版本的网络名及证据保持原样。
 
 验收：从空工程生成 21 件；新名字跨图板、仿真和逐针检查一致；电源与地用原生符号，直接相连优先，跨模块信号按方向分端，端口不溢出；对照导出的图和制版层。无裸 GND 线，双面铺铜、板框和机构方向受检，重开复查 3D UUID、ERC、DRC、BOM、Gerber。未完成的检查不得视作通过。证据保存在各次运行目录，规范和回归测试随源码保存。
