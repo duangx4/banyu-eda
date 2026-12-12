@@ -1,0 +1,89 @@
+{
+  "sch": 61,
+  "pcb": 61,
+  "nets": [
+    "555_OUT",
+    "555_TIMING",
+    "BAT_CHG",
+    "BAT_POS",
+    "CC1",
+    "CC2",
+    "CTRL",
+    "GND",
+    "LED_A",
+    "LED_ENV",
+    "LED_ISENSE",
+    "PROG",
+    "USB_5V",
+    "VCC_RUN"
+  ],
+  "bom": 21,
+  "modelBindings": 21,
+  "physicalPads": 63,
+  "erc": 0,
+  "drc": 0,
+  "drcGroups": 8,
+  "fills": [
+    [
+      "GND",
+      1,
+      "solid",
+      false,
+      67
+    ],
+    [
+      "GND",
+      2,
+      "solid",
+      false,
+      18
+    ]
+  ],
+  "tracks": 88,
+  "vias": {
+    "BAT_POS": 1,
+    "VCC_RUN": 2,
+    "GND": 7
+  },
+  "labels": [
+    "CC1",
+    "CC2",
+    "PROG",
+    "555_TIMING",
+    "CTRL",
+    "LED_ENV",
+    "LED_A",
+    "LED_ISENSE"
+  ],
+  "markers": {
+    "Ground": 18,
+    "Power": 11,
+    "labels": 8,
+    "ports": 2
+  },
+  "gerberFiles": 16,
+  "objFaces": 24894,
+  "simulation": {
+    "model": "Ideal R4/C3 thresholds 1/3 and 2/3, RUN only",
+    "tau_s": 1.5,
+    "dt_s": 0.0001,
+    "results": [
+      {
+        "VCC_RUN": 3.0,
+        "period_s": 2.0796,
+        "cycles": 7
+      },
+      {
+        "VCC_RUN": 3.7,
+        "period_s": 2.0796,
+        "cycles": 7
+      },
+      {
+        "VCC_RUN": 4.2,
+        "period_s": 2.0796,
+        "cycles": 7
+      }
+    ],
+    "spiceExecuted": false
+  }
+}

@@ -1,0 +1,388 @@
+{
+  "checks": {
+    "nativePassed": true,
+    "sameSource": true,
+    "repeatedCopper": true,
+    "silkRepairPreservesCopper": true,
+    "savedCopper": true
+  },
+  "runs": {
+    "a63": {
+      "passed": false,
+      "sha256": "ae470ab10079b8f23f994e892b7f66787cad7a20a938652baedc7efa85af1153",
+      "pins_mm": {
+        "U1.4-C1.1": 2.4125,
+        "U1.3-C2.1": 2.4125,
+        "U2.8-C5.1": 2.045,
+        "U3.5-C7.1": 2.2625
+      },
+      "hpwl_mm": 189.2875,
+      "violations": {
+        "track_width": 2
+      },
+      "unconnected": 0,
+      "parity": 0,
+      "net_mm": {
+        "BAT": 25.1341,
+        "CC1": 7.6965,
+        "CC2": 7.1482,
+        "CHG_BAT": 16.6526,
+        "CLK": 4.634,
+        "CTRL": 2.045,
+        "ENV": 8.3034,
+        "GND": 112.5788,
+        "LED_A": 2.3828,
+        "PROG": 2.0052,
+        "SENSE": 6.9955,
+        "TIM": 18.7303,
+        "VBUS": 10.4292,
+        "VLED": 33.1029
+      },
+      "length_mm": 257.838,
+      "vias": 5
+    },
+    "a63-local": {
+      "passed": true,
+      "sha256": "db4b59752a632296844b755958fe15462a937eb7017487e50ddc8f89b1501c27",
+      "pins_mm": {
+        "U1.4-C1.1": 2.4125,
+        "U1.3-C2.1": 2.4125,
+        "U2.8-C5.1": 2.045,
+        "U3.5-C7.1": 2.0125
+      },
+      "hpwl_mm": 187.7875,
+      "violations": {},
+      "unconnected": 0,
+      "parity": 0,
+      "net_mm": {
+        "BAT": 25.1341,
+        "CC1": 5.6538,
+        "CC2": 6.1958,
+        "CHG_BAT": 16.9876,
+        "CLK": 4.634,
+        "CTRL": 2.045,
+        "ENV": 8.3034,
+        "GND": 108.8754,
+        "LED_A": 2.1328,
+        "PROG": 2.0052,
+        "SENSE": 6.7346,
+        "TIM": 10.3022,
+        "VBUS": 10.0948,
+        "VLED": 39.8501
+      },
+      "length_mm": 248.949,
+      "vias": 7
+    },
+    "a63-repeat": {
+      "passed": true,
+      "sha256": "576e95fda1e6bb774f8377ab6c95d2f19b1b41723bdafa3b59a40ca179002723",
+      "pins_mm": {
+        "U1.4-C1.1": 2.4125,
+        "U1.3-C2.1": 2.4125,
+        "U2.8-C5.1": 2.045,
+        "U3.5-C7.1": 2.0125
+      },
+      "hpwl_mm": 187.7875,
+      "violations": {},
+      "unconnected": 0,
+      "parity": 0,
+      "net_mm": {
+        "BAT": 25.1341,
+        "CC1": 5.6538,
+        "CC2": 6.1958,
+        "CHG_BAT": 16.9876,
+        "CLK": 4.634,
+        "CTRL": 2.045,
+        "ENV": 8.3034,
+        "GND": 108.8754,
+        "LED_A": 2.1328,
+        "PROG": 2.0052,
+        "SENSE": 6.7346,
+        "TIM": 10.3022,
+        "VBUS": 10.0948,
+        "VLED": 39.8501
+      },
+      "length_mm": 248.949,
+      "vias": 7
+    },
+    "a63-width": {
+      "passed": false,
+      "sha256": "af60ca9bb7f887046a7621046219ef5b67f64767640b52a409f395c7e5780219",
+      "pins_mm": {
+        "U1.4-C1.1": 2.4125,
+        "U1.3-C2.1": 2.4125,
+        "U2.8-C5.1": 2.045,
+        "U3.5-C7.1": 2.2625
+      },
+      "hpwl_mm": 189.2875,
+      "violations": {
+        "clearance": 2
+      },
+      "unconnected": 0,
+      "parity": 0,
+      "net_mm": {
+        "BAT": 25.1341,
+        "CC1": 7.6965,
+        "CC2": 7.1482,
+        "CHG_BAT": 16.6526,
+        "CLK": 4.634,
+        "CTRL": 2.045,
+        "ENV": 8.3034,
+        "GND": 112.5788,
+        "LED_A": 2.3828,
+        "PROG": 2.0052,
+        "SENSE": 6.9955,
+        "TIM": 18.7303,
+        "VBUS": 10.4292,
+        "VLED": 33.1029
+      },
+      "length_mm": 257.838,
+      "vias": 5
+    },
+    "base": {
+      "passed": true,
+      "sha256": "de04f76577ede69831afc772f078651ff44d6deac2b9aa4ce30779b815771704",
+      "pins_mm": {
+        "U1.4-C1.1": 1.7307,
+        "U1.3-C2.1": 2.3362,
+        "U2.8-C5.1": 2.5414,
+        "U3.5-C7.1": 4.444
+      },
+      "hpwl_mm": 236.855,
+      "violations": {},
+      "unconnected": 0,
+      "parity": 0,
+      "net_mm": {
+        "BAT": 25.1341,
+        "CC1": 7.601,
+        "CC2": 7.9521,
+        "CHG_BAT": 16.3783,
+        "CLK": 11.8708,
+        "CTRL": 2.4349,
+        "ENV": 10.1736,
+        "GND": 114.9622,
+        "LED_A": 10.9307,
+        "PROG": 2.0067,
+        "SENSE": 13.7604,
+        "TIM": 12.0536,
+        "VBUS": 11.9999,
+        "VLED": 42.6698
+      },
+      "length_mm": 289.928,
+      "vias": 15
+    },
+    "base-auto": {
+      "passed": true,
+      "sha256": "756045ba60444e965db15216161681bea1745b9c0a455416d5ac5f067f50d7c4",
+      "pins_mm": {
+        "U1.4-C1.1": 1.9625,
+        "U1.3-C2.1": 1.9625,
+        "U2.8-C5.1": 1.8976,
+        "U3.5-C7.1": 2.4095
+      },
+      "hpwl_mm": 228.805,
+      "violations": {},
+      "unconnected": 0,
+      "parity": 0,
+      "net_mm": {
+        "BAT": 25.1341,
+        "CC1": 7.0583,
+        "CC2": 6.9614,
+        "CHG_BAT": 15.6078,
+        "CLK": 10.9566,
+        "CTRL": 2.5385,
+        "ENV": 13.5282,
+        "GND": 104.7952,
+        "LED_A": 10.8237,
+        "PROG": 2.0496,
+        "SENSE": 12.3982,
+        "TIM": 10.9218,
+        "VBUS": 12.1902,
+        "VLED": 41.3241
+      },
+      "length_mm": 276.288,
+      "vias": 12
+    },
+    "base-local": {
+      "passed": false,
+      "sha256": "baca403b463221ff17acfe30535060b978778f06159a5aebc1a86665e6eea802",
+      "pins_mm": {
+        "U1.4-C1.1": 1.9625,
+        "U1.3-C2.1": 1.9625,
+        "U2.8-C5.1": 1.8976,
+        "U3.5-C7.1": 2.4095
+      },
+      "hpwl_mm": 228.805,
+      "violations": {
+        "silk_over_copper": 1
+      },
+      "unconnected": 0,
+      "parity": 0,
+      "net_mm": {
+        "BAT": 25.1341,
+        "CC1": 7.0583,
+        "CC2": 6.9614,
+        "CHG_BAT": 15.6078,
+        "CLK": 10.9566,
+        "CTRL": 2.5385,
+        "ENV": 13.5282,
+        "GND": 104.7952,
+        "LED_A": 10.8237,
+        "PROG": 2.0496,
+        "SENSE": 12.3982,
+        "TIM": 10.9218,
+        "VBUS": 12.1902,
+        "VLED": 41.3241
+      },
+      "length_mm": 276.288,
+      "vias": 12
+    },
+    "base-silk": {
+      "passed": false,
+      "sha256": "2c9aff8edd1cf39cb2451941baf9cddd17ccb990d65ab215e84ee249a99d0575",
+      "pins_mm": {
+        "U1.4-C1.1": 1.9625,
+        "U1.3-C2.1": 1.9625,
+        "U2.8-C5.1": 1.8976,
+        "U3.5-C7.1": 2.4095
+      },
+      "hpwl_mm": 228.805,
+      "violations": {
+        "silk_overlap": 1
+      },
+      "unconnected": 0,
+      "parity": 0,
+      "net_mm": {
+        "BAT": 25.1341,
+        "CC1": 7.0583,
+        "CC2": 6.9614,
+        "CHG_BAT": 15.6078,
+        "CLK": 10.9566,
+        "CTRL": 2.5385,
+        "ENV": 13.5282,
+        "GND": 104.7952,
+        "LED_A": 10.8237,
+        "PROG": 2.0496,
+        "SENSE": 12.3982,
+        "TIM": 10.9218,
+        "VBUS": 12.1902,
+        "VLED": 41.3241
+      },
+      "length_mm": 276.288,
+      "vias": 12
+    }
+  },
+  "native": {
+    "bom": {
+      "rows": 18,
+      "parts": 21,
+      "differences": {}
+    },
+    "schematicPins": {
+      "checked": 60,
+      "connected": 58,
+      "differences": {}
+    },
+    "pcbPins": {
+      "checked": 60,
+      "connected": 58,
+      "differences": {}
+    },
+    "erc": [],
+    "drc": {
+      "state": "passed",
+      "totalCount": 0,
+      "failedItems": 0,
+      "violations": [],
+      "checkedAt": 1797032975413,
+      "groups": [
+        {
+          "name": "Clearance Error",
+          "count": 0
+        },
+        {
+          "name": "Clearance Error in the same footprint",
+          "count": 0
+        },
+        {
+          "name": "Physical Error",
+          "count": 0
+        },
+        {
+          "name": "Differential Pair Error",
+          "count": 0
+        },
+        {
+          "name": "Connection Error",
+          "count": 0
+        },
+        {
+          "name": "Netlist Error",
+          "count": 0
+        },
+        {
+          "name": "Panel Interference",
+          "count": 0
+        },
+        {
+          "name": "Creepage Error",
+          "count": 0
+        }
+      ]
+    },
+    "footprints": {
+      "differences": {}
+    },
+    "savedPlacement": {
+      "differences": {}
+    },
+    "reopenedPlacement": {
+      "differences": {}
+    },
+    "geometry": {
+      "components": 21,
+      "primitiveCounts": {
+        "LINE": 113,
+        "VIA": 7,
+        "BOARD_OUTLINE": 1
+      },
+      "sha256": "258433f8048adbdbdc9099cf88e94115e43aab11f46616a1886b96df5db1dcc7"
+    },
+    "gerber": {
+      "zipCrcPassed": true,
+      "members": {
+        "Gerber_TopLayer.GTL": 9004,
+        "Gerber_BottomLayer.GBL": 2025,
+        "Gerber_TopSilkscreenLayer.GTO": 28334,
+        "Gerber_BottomSilkscreenLayer.GBO": 665,
+        "Gerber_TopSolderMaskLayer.GTS": 3531,
+        "Gerber_BottomSolderMaskLayer.GBS": 1237,
+        "Gerber_TopPasteMaskLayer.GTP": 3188,
+        "Gerber_TopAssemblyLayer.GTA": 102165,
+        "Gerber_BoardOutlineLayer.GKO": 924,
+        "Gerber_DrillDrawingLayer.GDD": 96756,
+        "Gerber_CustomLayer1.GCL": 3815,
+        "Gerber_CustomLayer6.GCL": 6047,
+        "Drill_PTH_Through.DRL": 567,
+        "Drill_NPTH_Through.DRL": 230,
+        "Drill_PTH_Through_Via.DRL": 325,
+        "FlyingProbeTesting.json": 8571,
+        "PCB下单必读.txt": 94
+      },
+      "requiredArtwork": [
+        "Gerber_TopLayer.GTL",
+        "Gerber_BottomLayer.GBL",
+        "Gerber_BoardOutlineLayer.GKO",
+        "Gerber_TopSilkscreenLayer.GTO",
+        "Gerber_TopSolderMaskLayer.GTS",
+        "Gerber_BottomSolderMaskLayer.GBS",
+        "Gerber_TopPasteMaskLayer.GTP"
+      ],
+      "requiredDrillFiles": [
+        "Drill_PTH_Through.DRL",
+        "Drill_NPTH_Through.DRL",
+        "Drill_PTH_Through_Via.DRL"
+      ]
+    }
+  }
+}
