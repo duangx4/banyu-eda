@@ -1,4 +1,4 @@
-"""Offline Rev A review. Millimetres from the upper left of the board, y down."""
+"""Offline X1 review. Millimetres from the upper left of the board, y down."""
 from collections import defaultdict
 import csv
 from hashlib import sha256
@@ -9,7 +9,7 @@ from zipfile import ZipFile
 from shapely.geometry import Polygon, Point, LineString, box
 from shapely.ops import unary_union
 
-from x1 import OUT, PRJ, PCB, SCH, load, save
+from x1 import OUT, PRJ, PCB, SCH, load, save, REV_B
 from verify import active, pins
 from design import contract, catalog
 from preview import linearize
@@ -37,7 +37,8 @@ def plot(gnd, pwr, tracks, vias):
     def text(x,y,msg,size=21,ink='#122c3e'):
         path=Path('C:/Windows/Fonts/msyh.ttc')
         pen.text((x,y),msg,fill=ink,font=ImageFont.truetype(str(path),size))
-    text(45,23,'BANYU  X1     /     REV A      ·      参考平面复核',36)
+    rev='B' if REV_B else 'A'
+    text(45,23,f'BANYU  X1     /     REV {rev}      ·      参考平面复核',36)
     text(45,89,'深色：参考铜       浅色：避空       青色：信号中心线       红色：参考铜缺口       白圈：过孔',23)
     for n,(region,side,names,rect,title) in enumerate([
         (gnd,1,['USB_DP','USB_DM'],(21,5,31,18),'USB FS   /   顶层投影到 L2 地铜'),
@@ -63,15 +64,15 @@ def plot(gnd, pwr, tracks, vias):
                 if x0<x<x1 and y0<y<y1:
                     radius=.15*scale;u,v=pt(x,y)
                     pen.ellipse((u-radius,v-radius,u+radius,v+radius),outline='#ffffff',width=2)
-        if not n:
+        if not n and not REV_B:
             for x,y,t in [(25.2,14.85,'USB_DET'),(25.6,10.1,'USB_5V'),(27.3,7.85,'USB_5V')]:
                 u,v=pt(x,y);u+=34 if x>27 else -142
                 pen.rectangle((u-5,v-18,u+105,v+16),'#143143');text(u,v-14,t,20,'white')
-        else:
-            text(ox,843,'SD_CLK 下方最长单段缺口 4.434 mm，中心约 (28.01, 18.09) mm。',23)
+        elif n:
+            text(ox,843,'SD 时钟：R23 靠近 MCU，换层后参考 L3 电源铜。' if REV_B else 'SD_CLK 下方最长单段缺口 4.434 mm，中心约 (28.01, 18.09) mm。',23)
             text(ox,889,'仅显示底层时钟段。白圈附近包含信号本身换层所需的正常避空。',21)
             text(ox,934,'两图比例不同，坐标均以板框左上角为原点，向右、向下为正。',21)
-    text(45,1030,'来源：Rev A 原生 PCB 走线与 G1 / G2 Gerber 铺铜区。仅反映几何覆盖，不代表回流电流密度。',22)
+    text(45,1030,f'来源：Rev {rev} 原生 PCB 走线与 G1 / G2 Gerber 铺铜区。仅反映几何覆盖，不代表回流电流密度。',22)
     im.save(OUT/'return-map.png')
 
 
@@ -101,7 +102,7 @@ def review():
     for k,d in items:
         if k=='LINE':tracks[d['netName']].append((d['layerId'],LineString([xy(d,'start'),xy(d,'end')]),round(d['width']*.0254,4)))
         if k=='VIA':vias[d['netName']].append(xy(d,'center'))
-    assert sum(map(len,tracks.values()))==736 and sum(map(len,vias.values()))==222
+    assert sum(map(len,tracks.values()))==base['tracks'] and sum(map(len,vias.values()))==base['vias']
     with ZipFile(OUT/'Gerber.zip') as z:
         gnd,pwr=[plane(z.read(f'Gerber_InnerLayer{i}.G{i}').decode()) for i in (1,2)]
         paste=z.read('Gerber_TopPasteMaskLayer.GTP').decode()
@@ -111,13 +112,17 @@ def review():
     allparts=load(OUT/'final.json')['all']
     pads={ref+'.'+num:(x*.0254,-y*.0254) for ref,c in allparts.items() for num,_,x,y,*_ in c['pads']}
     tools=dict(re.findall(r'%ADD(\d+)R,([0-9.X]+)\*%',paste))
-    center=[]
+    center=[];peripheral=set()
     for row in paste.splitlines():
         if m:=re.fullmatch(r'G54D(\d+)\*',row):tool=m[1]
         if m:=re.fullmatch(r'G01X(-?\d+)Y(-?\d+)D03\*',row):
-            if math.dist((int(m[1])/1e5,-int(m[2])/1e5),pads['U6.5'])<.01:center.append(tools[tool])
+            pos=(int(m[1])/1e5,-int(m[2])/1e5)
+            if math.dist(pos,pads['U6.5'])<.01:center.append(tools[tool])
+            for i in range(1,5):
+                if math.dist(pos,pads[f'U6.{i}'])<.01:peripheral.add(i)
+    assert len(peripheral)==4
     report={'hash':base['files']['PCB1.epcb2'],'gerber':sha256((OUT/'Gerber.zip').read_bytes()).hexdigest(),
-            'bom_label_mismatch':mismatches,'U6_center_paste':center,
+            'bom_label_mismatch':mismatches,'U6_center_paste':center,'U6_contact_paste':sorted(peripheral),
             'inner_pour_area_mm2':[round(a.area,3) for a in (gnd,pwr)],'nets':{},'distances_mm':{}}
     for a,b in [('U1.19','C7.1'),('U1.32','C8.1'),('U1.48','C9.1'),('U1.64','C6.1'),
                 ('U1.13','C10.1'),('U1.13','C11.1'),('U4.2','C3.1'),('U4.6','C4.1'),('U4.6','C5.1'),

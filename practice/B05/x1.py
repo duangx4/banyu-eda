@@ -4,17 +4,20 @@ HERE=Path(__file__).resolve().parent
 sys.path.append(str(HERE.parent/'555-native'))
 import cli
 from cli import ROOT,load,save
-OUT=ROOT/'native-replay'/os.environ.get('BANYU_X1_RUN','X1')
+REV_B=os.environ.get('BANYU_X1_REV')=='B'
+NAME='BanyuX1-B' if REV_B else 'BanyuX1'
+OUT=ROOT/'native-replay'/os.environ.get('BANYU_X1_RUN','X1-B' if REV_B else 'X1')
+if REV_B and not OUT.name.startswith('X1-B'):raise ValueError('Rev B needs an isolated X1-B* directory')
 if OUT.resolve().parent!=(ROOT/'native-replay').resolve():raise ValueError('unexpected run directory')
-PRJ=OUT/'BanyuX1'
+PRJ=OUT/NAME
 SCH=PRJ/'sch/Schematic1/P1.esch2'
 PCB=PRJ/'pcb/PCB1.epcb2'
 
 def action(stage,**args):
-    project=PRJ/'BanyuX1.eprj3'
+    project=PRJ/(NAME+'.eprj3')
     if stage=='init':
         PRJ.mkdir(parents=True,exist_ok=False)
-        save(project,dict(name='BanyuX1',format='folder',ticket=1,g_ticket=1,boards=[],
+        save(project,dict(name=NAME,format='folder',ticket=1,g_ticket=1,boards=[],
             config={'defaultSheet':'','settings':{}},profile={key:{} for key in
                 ('boards','schematics','sheets','pcbs','panels','blockSymbols','simSchematics','simulations')}))
     if not project.is_file():raise FileNotFoundError(project)
@@ -30,7 +33,7 @@ def action(stage,**args):
             code=base[:base.index("if(phase==='place')")]+base[base.index('async function pcbs'):base.index("if(phase==='layout')")]+base[base.index('async function file'):base.index("if(phase==='route'")]+cli.read(HERE/'x1.js')
             code=code.replace('all[ref]={id:c.',"all[all[ref]?ref+'B':ref]={id:c.")
             script=OUT/(stage+'.js')
-            script.write_text('const input='+json.dumps(dict(args,phase=stage,pid=pid),ensure_ascii=False)+';\n'+code,encoding='utf8')
+            script.write_text('const input='+json.dumps(dict(args,phase=stage,pid=pid,revB=REV_B),ensure_ascii=False)+';\n'+code,encoding='utf8')
             result=cli.cli('invoke','--session',sid,'--code-file',script,'--timeout','115000')
             for key,data in result.pop('files',{}).items() if isinstance(result,dict) else []:
                 if Path(key).name!=key:raise ValueError(key)
@@ -99,7 +102,16 @@ if __name__=='__main__':
             action(stage,loc=LOC,holes=HOLES,newOutline=not outlines)
         elif stage=='tracks':
             from hashlib import sha256
-            data=load(HERE/'revA.json');assert not data['failed']
+            data=load(HERE/('revB.json' if REV_B else 'revA.json'));assert not data['failed']
+            if REV_B:
+                from placement import LOC
+                from copper import pads
+                allparts=load(OUT/'layout.json')['all']
+                assert set(allparts)==set(LOC)
+                for r,(x,y,a) in LOC.items():
+                    p=allparts[r]
+                    assert abs(p['y']*.0254+y)<.005 and abs((p['a']-a+180)%360-180)<.01,r
+                assert len(list(pads(allparts)))>=356
             base=OUT/'layout.epcb2'
             if not base.exists():shutil.copy2(PCB,base)
             payload=base.read_bytes().rstrip().removesuffix(b'|')+b'|\n'
@@ -114,6 +126,9 @@ if __name__=='__main__':
                         row=h+b'||'+json.dumps(obj,separators=(',',':')).encode()+b'|'
                 updated.append(row)
             payload=b'\n'.join(updated)+b'\n'
+            if REV_B:
+                from revb import physical
+                payload=physical(payload)
             payload=payload.replace(b'"sglPad":{"isOpen":true,"content":[{"layerId":1,"connType":"DIVERGENCE"',b'"sglPad":{"isOpen":true,"content":[{"layerId":1,"connType":"DIRECT"')
             ticket=max(json.loads(row.split(b'||')[0])['ticket'] for row in payload.splitlines() if row)
             def put(kind,net,**fields):

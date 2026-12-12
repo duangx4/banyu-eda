@@ -3,7 +3,7 @@ from collections import defaultdict
 import math,heapq,sys
 import numpy as np
 from numba import njit
-from x1 import OUT,load,save
+from x1 import OUT,load,save,REV_B
 from placement import LOC,HOLES
 from design import contract
 
@@ -118,6 +118,9 @@ class Board:
         for ref in ('U1.12','U5.7','C28.2'):
             x,y=self.coords[ref];a,b=self.earth[('U1.12','U5.7','C28.2').index(ref)]
             stamp(self.maps,(x+a)/2,(y+b)/2,abs(x-a)/2,abs(y-b)/2,.11,self.ids['GND'],0,True)
+        if REV_B:
+            from revb import critical
+            critical(self)
     def via(self,n,x,y):
         if [n,x,y] in self.vias:return
         self.vias.append([n,x,y]);stamp(self.maps,x,y,0.,0.,VIA/2,self.ids[n],-1,True)
@@ -143,6 +146,9 @@ class Board:
                 self.segment(n,p[i]//N,xy(p[start]),xy(p[i]),RAD[idx]*2);start=i
         return True
     def ties(self,only=None):
+        if REV_B:
+            from revb import ties
+            return ties(self,only)
         for n in ('USB_DP','USB_DM'):
             if only is not None:continue
             # Match USB connector polarity at the TVS and the MCU.
@@ -189,8 +195,12 @@ class Board:
             if n in ('USB_DP','USB_DM','VCC_3V3','USB_5V','SYS_5V','EXT_5V','BUCK_SW') or n in todo:continue
             if any(min(math.dist(p,(x,y)),math.dist(p,(xx,yy)))<1.55+.35*(cycle%4) for p in points):near.add(n)
         near=sorted(near);rng.shuffle(near)
+        if REV_B:
+            from revb import FIXED
+            near=[n for n in near if n not in FIXED]
         redo=set(todo+near);new=Board()
         for n,layer,x,y,xx,yy,w in self.lines:
+            if REV_B and [n,layer,x,y,xx,yy,w] in new.fixed:continue
             if n not in redo:new.segment(n,[1,2,16].index(layer),(x,y),(xx,yy),w)
         for n,x,y in self.vias:
             if n not in redo:new.via(n,x,y)
@@ -200,6 +210,7 @@ class Board:
     def stitch(self):
         for ref,n,x,y,w,h,r,hole in self.pads:
             if n!='GND' or hole:continue
+            if REV_B and any(name=='GND' and math.dist((x,y),(u,v))<1.35 for name,u,v in self.vias):continue
             if ref in ('U1.12','U5.7','U5.6','C28.2'):continue
             i,j=round(x*S),round(y*S)
             search=self.maps[3,:N].reshape(H,W)

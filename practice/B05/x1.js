@@ -95,7 +95,7 @@ if(phase==='wire'){
         await eda.sch_PrimitiveRectangle.create(x,-y,w,h,5,0,'#9AABBB',null,1);
         await eda.sch_PrimitiveText.create(x+15,-y-25,title,0,'#214963',null,12,true);
     }
-    await eda.sch_PrimitiveText.create(32,-40,'BANYU   /   X1      ROBOT DATA LOGGER       •       REV A       /       STM32F405   +   ICM-42688-P',0,'#154460',null,18,true);
+    await eda.sch_PrimitiveText.create(32,-40,`BANYU   /   X1      ROBOT DATA LOGGER       •       REV ${input.revB?'B':'A'}       /       STM32F405   +   ICM-42688-P`,0,'#154460',null,18,true);
     for(const [pts,n,label] of wires){
         const w=await eda.sch_PrimitiveWire.create(pts,n);if(!w)throw Error('wire '+n);
         if(label)labels[w.getState_PrimitiveId()]=label;
@@ -125,7 +125,8 @@ if(phase==='place'){
     const seen=await parts(), devices={};
     const ids=[...new Set(Object.values(input.catalog).map(d=>d.code))];
     for(let i=0;i<ids.length;i+=4)await Promise.all(ids.slice(i,i+4).map(async id=>{
-        const hits=await eda.lib_Device.search(id,undefined,undefined,undefined,15,1);
+        const query={C4211:'0603WAF3001T5E',C1589:'CL10B103KB8NNNC',C1621:'CL10B472KB8NNNC',C23153:'0603WAF3902T5E'}[id]||id;
+        const hits=await eda.lib_Device.search(query,undefined,undefined,undefined,15,1);
         devices[id]=hits.find(x=>x.supplierId===id&&x.manufacturerId&&x.model3DUuid);
         if(!devices[id])throw Error('no device '+id);
     }));

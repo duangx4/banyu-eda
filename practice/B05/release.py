@@ -1,4 +1,5 @@
-from x1 import OUT,PRJ,PCB,SCH,load,save,cli,HERE
+from x1 import OUT,PRJ,PCB,SCH,load,save,cli,HERE,REV_B
+REV='B' if REV_B else 'A'
 from design import contract,catalog
 from verify import pins,active
 from zipfile import ZipFile,ZIP_DEFLATED
@@ -31,23 +32,30 @@ def checks():
     for f in (SCH,PCB):
         check=cli.cli('format','validate','--file',f)['summary']
         assert not check['error'] and not check['warning']
-    summary=dict(rev='A',eda='JLCEDA Pro 4.1.128',components=len(parts),models=len(parts),pins=356,
+    summary=dict(rev=REV,eda='JLCEDA Pro 4.1.128',components=len(parts),models=len(parts),pins=356,
         nets=len({v for p in expected.values() for v in p.values() if v}),tracks=len(lines),vias=len(vias),
         groundVias=sum(d['netName']=='GND' for d in vias),groundTracks=0,erc=0,strictDrc=0,groups=details['groups'],
-        fills=report['fills'],hardwareTested=False,files={p.name:sha256(p.read_bytes()).hexdigest() for p in PRJ.rglob('*') if p.is_file()})
+        fills=report['fills'],hardwareTested=False,files={p.name:sha256(p.read_bytes()).hexdigest() for p in PRJ.rglob('*') if p.is_file() and p.suffix in ('.eprj3','.ecfg','.esch2','.epcb2')})
     print(summary);save(OUT/'verification.json',summary)
     return summary
 
 def pack():
-    with ZipFile(OUT/'BanyuX1-RevA.zip','w',compression=ZIP_DEFLATED) as z:
+    if REV_B:
+        from revb import accept
+        accept()
+    archive=OUT/f'BanyuX1-Rev{REV}.zip'
+    with ZipFile(archive,'w',compression=ZIP_DEFLATED) as z:
         for p in PRJ.rglob('*'):
-            if p.is_file():z.write(p,p.relative_to(OUT))
+            if p.is_file() and p.suffix in ('.eprj3','.ecfg','.esch2','.epcb2'):z.write(p,p.relative_to(OUT))
         for n in ['BOM.csv','verification.json','models.png','sheet.png','assembly.png','top.png','back.png']:
             z.write(OUT/n,'review/'+n)
-        z.write(HERE/'README.md','README.md')
-    with ZipFile(OUT/'BanyuX1-RevA.zip') as z:
+        if REV_B:
+            for n in ['Gerber.zip','electrical.json','return-map.png','stackup.json']:
+                z.write(OUT/n,'review/'+n)
+        z.write(HERE/('RevB.md' if REV_B else 'README.md'),'README.md')
+    with ZipFile(archive) as z:
         assert z.testzip() is None
-        dest=OUT.parent/'X1-unpacked'
+        dest=OUT.parent/('X1-B-unpacked' if REV_B else 'X1-unpacked')
         dest.mkdir(exist_ok=False);z.extractall(dest)
         for name in z.namelist():assert (dest/name).read_bytes()==z.read(name)
 

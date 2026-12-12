@@ -20,7 +20,7 @@
 
 ## 设计流程与项目规划
 
-**[B05 机器人多传感器数据记录仪 Rev A](practice/B05/README.md)** 已完成嘉立创原生工程，99 件、四层、356 个逻辑脚，重开后 ERC 和严格 DRC 均为零。[验收摘要](evidence/banyu-bench/B05/revA.json)。原生工程经过后续设计、局部寻路及复核，不是 [Astra 无工具首答](evidence/banyu-bench/B05/README.md)，也未完成固件和台架测试。B04 仍为基础回归题。
+**[B05 机器人多传感器数据记录仪 Rev B](practice/B05/RevB.md)** 已完成嘉立创原生工程，99 件、四层、356 个逻辑脚，重开后 ERC 和严格 DRC 均为零。[工程验收](evidence/banyu-bench/B05/revB.json) · [回流图](evidence/banyu-bench/B05/return-map-B.png)。已按嘉立创 3313 候选叠构复核，USB 主段官网反算 89.80 Ω，不代表实测或投板放行。原生工程经过后续设计、局部寻路及复核，不是 [Astra 无工具首答](evidence/banyu-bench/B05/README.md)，未完成固件和台架测试。
 
 [Rev A 电气、阻抗与回流复审](evidence/banyu-bench/B05/电气复审.md)：暂不送板。R8 标注与物料冲突，USB 及 SDIO 参考铜有缺口，待按板厂确认的四层叠层改版复核。
 

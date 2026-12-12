@@ -1,4 +1,4 @@
-from x1 import ROOT,load
+from x1 import ROOT,load,REV_B
 catalog={}
 panels=[]
 def block(i,title,rows):
@@ -52,6 +52,13 @@ block(8,'扩展与调试  /  3.3 V IO',[
     (120,[(150,'J6',124378,'UART2'),(425,'J7',124378,'I2C1'),(700,'J8',124380,'SPI2')]),
     (275,[(150,'J9',124380,'SWD')]+small([(425,'R33','4k7'),(700,'R34','4k7')])),
     (435,small([(150,'R35','10k'),(425,'C36','100n'),(700,'C37','100n')]))])
+
+if REV_B:
+    for ref,code,label in [('R8',22936,'1R'),('R5',4211,'3k'),('R3',23153,'39k'),
+                           ('C21',1589,'10n'),('C29',1621,'4.7n'),
+                           ('R25',23162,'4.7k'),('R27',23162,'4.7k'),
+                           ('C31',14663,'100n'),('C33',14663,'100n')]:
+        catalog[ref].update(code='C'+str(code),label=label)
 
 def contract():
     nets={}
