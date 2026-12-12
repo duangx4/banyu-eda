@@ -1,0 +1,342 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "板语 · 从可验收的改版到陌生板设计",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    },
+    "views": [
+      {
+        "id": "first-run",
+        "label": "改版基线",
+        "focus": [
+          "baseline",
+          "model",
+          "j2"
+        ],
+        "note": "R4 从 1.5 MΩ 改至 3.0 MΩ，预测周期 4.159 秒，走线与过孔不动。Astra、Sol 各跑正例、缺参追问和候选不足三种工况。J2 已做反极性和干涉反例，实物线束与外壳仍待核对。"
+      },
+      {
+        "id": "native",
+        "label": "原生重建",
+        "focus": [
+          "baseline",
+          "edit",
+          "verify"
+        ],
+        "note": "用嘉立创 4.1.128 从空白索引建板。精确匹配 21 件商城料号，重开核对 61 个逻辑脚、63 个焊盘。原生 LED 的 1 脚是阳极，USB 外壳有两个脚号。该流程沿用已知拓扑，没有证明模型能自主选型。"
+      },
+      {
+        "id": "next-work",
+        "label": "通用工具",
+        "focus": [
+          "edit",
+          "plan",
+          "tools"
+        ],
+        "note": "把选型与资料索引、图板操作、工程规范、独立验收拆开。模型解释取舍；程序计算上拉、电源裕量和几何；原生 CLI 写入新工程或授权副本。先检查设计意图，再检查执行结果是否与意图相符。"
+      },
+      {
+        "id": "remaining-cases",
+        "label": "陌生板实验",
+        "focus": [
+          "plan",
+          "case-three",
+          "compare",
+          "rehearsal"
+        ],
+        "note": "给桌面温湿度仪需求，不给成品答案。用同一模型比较基础 API、通用工具、工具加规范与验收三组。分别统计首轮通过、限次修复、误放行、人工接手、耗时和成本。盲测通过前不计为已交付案例。"
+      },
+      {
+        "id": "race-submit",
+        "label": "参赛交付",
+        "focus": [
+          "verify",
+          "rehearsal",
+          "submit",
+          "bench"
+        ],
+        "note": "提交前重核当届规则与报名状态。准备至少三个可复跑案例、中文 README、验收表、模型版本和命令日志、演示视频与连续开发记录。展示一次异常拦截；只公开有权发布的材料，保留原始本地证据。"
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "product",
+      "label": "研发主线"
+    },
+    {
+      "id": "cases",
+      "label": "验证任务"
+    },
+    {
+      "id": "release",
+      "label": "交付与实测"
+    }
+  ],
+  "phases": [
+    {
+      "id": "scope",
+      "label": "已有实证",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "develop",
+      "label": "下一轮开发",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    },
+    {
+      "id": "scale",
+      "label": "验收与交付目标",
+      "fromCol": 4,
+      "toCol": 5,
+      "variant": "security"
+    }
+  ],
+  "mainPath": [
+    "baseline",
+    "edit",
+    "plan",
+    "case-three",
+    "verify",
+    "submit"
+  ],
+  "nodes": [
+    {
+      "id": "baseline",
+      "lane": "product",
+      "col": 0,
+      "type": "frontend",
+      "label": "已有工程改版",
+      "sublabel": "555 周期与接口变更",
+      "width": 150,
+      "height": 78
+    },
+    {
+      "id": "edit",
+      "lane": "product",
+      "col": 1,
+      "type": "messagebus",
+      "label": "原生重建 555",
+      "sublabel": "空工程、原生库与 3D",
+      "width": 150,
+      "height": 78
+    },
+    {
+      "id": "plan",
+      "lane": "product",
+      "col": 2,
+      "type": "backend",
+      "label": "统一设计数据",
+      "sublabel": "需求、功能脚与约束表",
+      "width": 150,
+      "height": 78
+    },
+    {
+      "id": "case-three",
+      "lane": "product",
+      "col": 3,
+      "type": "cloud",
+      "label": "温湿度仪盲测",
+      "sublabel": "只给需求，隐藏原板",
+      "width": 150,
+      "height": 78
+    },
+    {
+      "id": "verify",
+      "lane": "product",
+      "col": 4,
+      "type": "security",
+      "label": "独立验收",
+      "sublabel": "图板、装配与失败拦截",
+      "width": 150,
+      "height": 78
+    },
+    {
+      "id": "submit",
+      "lane": "product",
+      "col": 5,
+      "type": "database",
+      "label": "发布比赛版本",
+      "sublabel": "复跑包、演示与许可核对",
+      "width": 150,
+      "height": 78
+    },
+    {
+      "id": "model",
+      "lane": "cases",
+      "col": 0,
+      "type": "cloud",
+      "label": "模型三工况",
+      "sublabel": "正例、追问、候选不足",
+      "width": 150,
+      "height": 78
+    },
+    {
+      "id": "j2",
+      "lane": "cases",
+      "col": 1,
+      "type": "security",
+      "label": "接口反例",
+      "sublabel": "反极性与外壳干涉",
+      "width": 150,
+      "height": 78
+    },
+    {
+      "id": "tools",
+      "lane": "cases",
+      "col": 2,
+      "type": "messagebus",
+      "label": "提取通用工具",
+      "sublabel": "原生读写与绘图规范",
+      "width": 150,
+      "height": 78
+    },
+    {
+      "id": "compare",
+      "lane": "cases",
+      "col": 3,
+      "type": "backend",
+      "label": "同模型对照",
+      "sublabel": "基础 API、工具、全流程",
+      "width": 150,
+      "height": 78
+    },
+    {
+      "id": "rehearsal",
+      "lane": "release",
+      "col": 4,
+      "type": "security",
+      "label": "干净环境复跑",
+      "sublabel": "至少三案与同版证据",
+      "width": 150,
+      "height": 78
+    },
+    {
+      "id": "bench",
+      "lane": "release",
+      "col": 5,
+      "type": "external",
+      "label": "实板复测",
+      "sublabel": "装配、通电与功能记录",
+      "width": 150,
+      "height": 78
+    }
+  ],
+  "edges": [
+    {
+      "id": "base-edit",
+      "from": "baseline",
+      "to": "edit"
+    },
+    {
+      "id": "edit-plan",
+      "from": "edit",
+      "to": "plan"
+    },
+    {
+      "id": "plan-blind",
+      "from": "plan",
+      "to": "case-three"
+    },
+    {
+      "id": "blind-check",
+      "from": "case-three",
+      "to": "verify"
+    },
+    {
+      "id": "check-release",
+      "from": "verify",
+      "to": "submit",
+      "label": "验收通过"
+    },
+    {
+      "id": "base-model",
+      "from": "baseline",
+      "to": "model",
+      "role": "branch"
+    },
+    {
+      "id": "model-cases",
+      "from": "model",
+      "to": "j2"
+    },
+    {
+      "id": "j2-tools",
+      "from": "j2",
+      "to": "tools",
+      "variant": "dashed"
+    },
+    {
+      "id": "plan-tools",
+      "from": "plan",
+      "to": "tools",
+      "role": "branch"
+    },
+    {
+      "id": "tools-compare",
+      "from": "tools",
+      "to": "compare"
+    },
+    {
+      "id": "blind-compare",
+      "from": "case-three",
+      "to": "compare",
+      "role": "branch"
+    },
+    {
+      "id": "compare-rehearse",
+      "from": "compare",
+      "to": "rehearsal"
+    },
+    {
+      "id": "rehearse-verify",
+      "from": "rehearsal",
+      "to": "verify",
+      "variant": "security"
+    },
+    {
+      "id": "rehearse-bench",
+      "from": "rehearsal",
+      "to": "bench",
+      "variant": "dashed",
+      "role": "branch",
+      "label": "工程师批准"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "已验证 · 截至 2026-12-12",
+      "items": [
+        "Astra 与 Sol 已各完成 3 条改版需求。J2 构造反例已通过，线束与外壳待实测。",
+        "原生 555 重开 ERC、DRC 均为 0。运行档理想周期 2.0796 秒。",
+        "已知电路可复跑，布局和路径仍为本例编写。"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "下一步 · 让板语的贡献可测",
+      "items": [
+        "从温湿度仪盲测开始，记录从第一次追问到交付的耗时和人工改动。",
+        "固定题目与模型，逐项加入工具、规范和验收，比较失败发生在哪一步。",
+        "单列错误放行和拒绝原因，不把修复后的结果算成首答。"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "交付 · 沿用原计划窗口",
+      "items": [
+        "12/15 至 01/04：统一接口与验收。01/05 至 01/23：串通流程并做对照。",
+        "01/24 至 02/02：回归与演示。02/03 至 02/12：冻结、复核与提交。",
+        "第三案待验收；实物、报名状态和公开授权分别确认。"
+      ]
+    }
+  ]
+}

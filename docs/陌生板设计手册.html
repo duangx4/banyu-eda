@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>板语 · 陌生板设计手册</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#172827;--dim:#536565;--rule:#d7e0dd;--brand:#006854;--wash:#e8f6f0;--warn:#934616;--tint:#f6f8f7;--link:#2454a5}
+@media(prefers-color-scheme:dark){:root{--bg:#111819;--ink:#e8f1ee;--dim:#a3b9b5;--rule:#364646;--brand:#81debb;--wash:#16362e;--warn:#fbb57c;--tint:#172122;--link:#9fc2ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 'Segoe UI','Microsoft YaHei',sans-serif}a{color:var(--link);text-underline-offset:4px}a:hover{text-decoration:underline}a:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:3px}header{border-bottom:1px solid var(--rule)}header>div,main{max-width:1480px;margin:auto;padding-inline:4%}header>div,header nav,.pager,.meta{display:flex;align-items:center;justify-content:space-between;gap:20px}header>div{min-height:70px}header nav{font-size:14px;gap:26px}header a,aside a,.pager a{text-decoration:none}header nav b{border-bottom:2px solid var(--brand);color:var(--brand);padding-block:21px}header nav a{color:var(--dim)}.brand{font-size:23px;font-weight:750;color:var(--ink)}.brand span{font:600 13px Consolas,monospace;color:var(--brand);padding-left:10px}
+main{display:grid;grid-template-columns:218px minmax(0,1fr);gap:4%;padding-top:32px;padding-bottom:46px}aside{border-right:1px solid var(--rule);padding-right:24px}aside small,.meta,.eyebrow{color:var(--dim);font-size:13px;font-weight:600}aside small{display:block;margin:17px 10px 5px}aside small:first-child{margin-top:0}aside a{display:flex;align-items:center;gap:13px;padding:6px 10px;color:var(--ink);font-size:15px;border-left:3px solid transparent}aside a span,.num{font:500 14px Consolas,monospace;color:var(--dim)}aside a[aria-current]{color:var(--brand);background:var(--wash);border-color:var(--brand);font-weight:700}aside a[aria-current] span{color:var(--brand)}select{display:none}section,article,.reference{min-width:0}h1{font-size:32px;line-height:1.35;margin:15px 0 10px}h2{font-size:18px;margin:0}p{margin:0}.meta{border-bottom:1px solid var(--rule);padding-bottom:13px}.meta span:first-child{color:var(--brand)}.lead{font-size:17px;max-width:50em;color:var(--dim)}.cols{display:grid;grid-template-columns:minmax(0,1.92fr) minmax(240px,1fr);gap:4%;margin-top:26px}.eyebrow{color:var(--brand);margin-bottom:6px}blockquote{margin:0 0 22px;border-left:3px solid var(--brand);padding:12px 17px;background:var(--wash);font-size:16px}dl{margin:0}dt{font-weight:700;color:var(--ink);font-size:15px}dd{margin:3px 0 17px}dt.stop{color:var(--warn)}.reference{padding-left:22px;border-left:1px solid var(--rule);font-size:14px;color:var(--dim)}.reference h2{color:var(--ink);margin-bottom:9px}figure{margin:15px 0 13px}img{width:100%;height:auto;display:block;border:1px solid var(--rule)}figcaption{font-size:12px;margin-top:5px}details{border-top:1px solid var(--rule);padding:12px 0;margin-top:12px;font-size:14px}summary{cursor:pointer;color:var(--brand);font-weight:600}details p{padding-top:9px;overflow-wrap:anywhere}summary::marker{color:var(--brand)}.pager{border-top:1px solid var(--rule);margin-top:21px;padding-top:14px;font-size:14px}.pager a:last-child{text-align:right}.pager small{display:block;color:var(--dim)}.pager a{font-weight:600}.pager small{font-weight:400}article p,dd{overflow-wrap:anywhere}article h1:focus{outline:none}.refdata{font-size:13px;color:var(--dim);border-top:1px solid var(--rule);margin-top:18px;padding-top:14px}.refdata b{display:block;color:var(--ink);font-size:14px}footer{font-size:13px;color:var(--dim);padding-top:16px}footer a{color:inherit}a[hidden]{display:none}
+@media(max-width:1060px){.cols{grid-template-columns:1fr;gap:0}.reference{padding-left:0;border:0;border-top:1px solid var(--rule);padding-top:18px}.reference figure{max-width:460px}.meta{gap:8px}main{grid-template-columns:194px minmax(0,1fr)}aside{padding-right:14px}}
+@media(max-width:740px){main{display:block;padding:20px 5%}header>div{display:block;padding:9px 5% 0}header nav{justify-content:flex-start;gap:18px;font-size:14px}header nav b{padding-block:8px}aside{display:none}select{display:block;background:var(--tint);width:100%;color:var(--ink);border:1px solid var(--rule);font:inherit;padding:9px;margin-bottom:22px;border-radius:6px}h1{font-size:25px}.meta{flex-wrap:wrap;font-size:12px}.lead{font-size:16px}.cols{margin-top:17px}.pager{gap:10px}blockquote{margin-bottom:18px}dd{margin-bottom:12px}}
+@media print{header nav,aside,select,.pager,footer,figure{display:none}main{display:block}article{break-before:page}article:first-child{break-before:auto}.cols{display:block}.reference{border:0;padding:0}details:not([open])>*{display:block}body{font-size:11pt}.meta{color:#034}}
+</style>
+<header><div><a href="#step-01" class="brand">板语<span>BANYU</span></a><nav aria-label="项目资料"><b>陌生板设计手册</b><a href="项目工作流程.html">工作流程图</a><a href="项目规划.html">项目规划图</a></nav></div></header>
+<main><aside aria-label="章节目录"><nav id="toc"></nav></aside><section><select id="jump" aria-label="选择设计阶段"></select><div id="reader"></div><footer>板语 · 嘉立创 EDA 原生设计研究　/　2026.12.12　/　<a href="#step-13">盲测与交付标准</a></footer></section></main>
+<noscript>请查看同目录的项目工作流程和项目规划两张图。</noscript>
+<script>
+const groups=['需求与方案','电气设计','原生工程','验证与交付'];
+// Each step: section, title, question, example, model, program, output, failure, review, evidence, image.
+const steps=[
+[0,'需求与追问','只有一句愿望，第一句该问什么？',
+'「做个桌面温湿度仪。Type-C 供电，能显示读数、超温报警，最好能按键改阈值。小一点，便宜点。」',
+'先问使用环境、允许误差和有没有现成外壳。对不熟悉硬件的用户，把“选 OLED 还是 LCD”换成“夜里需要常亮吗、从多远看”。',
+'把原话拆成已确认、建议值和待确认三列。供电方式、传感器环境或开孔尺寸只要会改变方案，就不允许悄悄补默认值。',
+'一份可签字的需求单。每条功能都能对应一个可观察的结果，例如越过用户设定温度后蜂鸣器报警。',
+'若要沿用旧盒但没有尺寸，先索要开孔图；若是已有工程局部改版，先列出不许改动的网络、板框和接口。',
+'示例规格：70 × 35 mm 以内、双层、3 个按键、每秒刷新一次、预算 30 元。全部是本次演练的候选值，不是报价或客户承诺。',
+'旧版 555 的“调长一点”会先追问目标周期；明确为 4 秒且要求保留走线时才进入计算。新板仍需把这套追问扩展到环境与结构。',0],
+[0,'技术方案比较','什么情况下值得多放一颗芯片？',
+'如果用户确定不用联网，是否还需要无线 MCU？如果显示屏已经买好，能否直接沿用它的接口？',
+'列出低成本 MCU 加数字传感器、无线 MCU、成品模块三条备选。分别说明换来的能力和增加的成本，不用熟悉程度代替选型理由。',
+'将电源轨、引脚数量、通信总线、地址、下载接口与机械占用写入对照表。先排除硬约束不满足的方案，再比采购和装配成本。',
+'系统框图与决策记录。例：USB-C 供电，控制器读传感器并刷新显示屏，按键改阈值，独立驱动级控制蜂鸣器。',
+'若两颗器件地址固定且冲突，核查可配置地址、第二总线或替代器件；未经确认不删用户功能。',
+'拆成六组接口：电源、传感器、显示屏、按键、蜂鸣器、下载与调试。每组记录电压域、信号方向、占用引脚和验收方法。',
+'原生 555 沿用已知拓扑和制造商料号。它证明了能建工程，仍没有回答模型能否从多种电路中独立选出合适方案。',0],
+[0,'器件与资料','怎样确认搜索到的就是要买的那颗？',
+'看起来相似的显示模块，排针顺序、板载上拉、安装孔和供电范围可能不同。各项按所选实物核对。',
+'从厂商数据手册和应用笔记提取供电、电平、峰值电流、封装方向、去耦、未用脚和热布局要求。记录资料版本、页码和不确定项。',
+'按立创编号和制造商完整料号匹配，读取嘉立创原生符号、封装、真实焊盘与 3D UUID。标出价格、库存和查询时间，模型缺失不能标作已装配。',
+'候选 BOM 和器件档案。每个关键参数可追到资料，每个功能脚可追到实际焊盘，替代件另存一行。',
+'若只命中同系列近似料号，暂停自动放件。先比较尾缀、引脚、额定值与机械图，必要时要求用户批准替代。',
+'档案字段：制造商、MPN、商城编号、符号版本、封装版本、模型 ID、Pin 1、最大外形、文档页码、核对日期。采购价格不写成永久常量。',
+'555 的 J2 全称搜索曾命中无关连接器。核对 JST 和完整型号后才选用 C131337；SW1 原生料号 C221660 也有模型。',2],
+[1,'电路与计算','4.7 kΩ 能直接用作总线上拉吗？',
+'假设 3.3 V、总线 100 pF、最大上升时间 300 ns、低电平 0.4 V / 3 mA。本例用来演示计算，不是最终选值。',
+'为供电、MCU、显示、传感器、报警和调试接口逐块选拓扑。先列公式适用条件，再从手册取阈值和最差工况。',
+'算得最小上拉约 967 Ω，最大约 3.54 kΩ。单个 4.7 kΩ 超过示例上限；若两块模块各带 4.7 kΩ，并联后为 2.35 kΩ。两条线分别核算。',
+'计算单列出单位、公差、输入出处和剩余裕量。完成上拉、电源峰值、稳压损耗与驱动能力核算，再让工程师复核。',
+'不知道模块是否已上拉，或没有电容估计时，不冻结 BOM。把示波器上升时间和低电平列入实测计划。',
+'Rmin = (3.3 − 0.4) / 0.003；Rmax = 300 ns / (0.8473 × 100 pF)。实际范围须代入最弱器件的灌电流与整条总线电容。参考：TI《I²C Bus Pullup Resistor Calculation》，SLVA689。',
+'555 用 R4 与 C3 计算周期，已测试“10 秒超出已核验料号范围”时停止写入。不同拓扑不能沿用同一个周期公式。',0],
+[1,'硬件设计表 IR','换了封装，功能和脚号还能对应吗？',
+'先写“控制器的数据线连传感器 SDA”，再解析为选定器件的物理脚号。此时无需知道器件画在纸上的哪个坐标。',
+'生成与绘图坐标分离的设计意图。给元器件、网络和约束分配稳定标识；区分功能脚、真实脚号、重复焊盘和明确悬空脚。',
+'为每条网络建立“位号.脚号 → 网络”表。检测供电域冲突、脚号缺失、重复驱动和未说明的 NC。手册复核与执行结果比对分开进行。',
+'版本化的器件表、预期网表和约束。先由独立人员或程序复核关键极性，再冻结本轮输入。',
+'如果设计意图本身把 SDA 与 SCL 写反，绘图完全吻合仍然是错的。回到第 3 步复查手册，不要修改验收答案迎合输出。',
+'例：I2C_SDA = MCU.SDA + SENSOR.SDA + 上拉电阻一端。这里使用功能名作说明；真正执行前必须解析为制造商给出的脚号、封装焊盘和 I/O 复用配置。',
+'原生 LED 是 1 脚阳极、2 脚阴极；USB-C 外壳两个脚号各有两块焊盘。因此 61 个逻辑脚对应 63 个物理焊盘。',1],
+[2,'原生原理图','怎样让别人一眼看懂供电和信号方向？',
+'把供电、控制器、温湿度采集、显示与报警分区。上方接电源，下方接地，主要信号从左往右读。',
+'确定每个功能模块的入口、出口与局部反馈。近邻优先直接连线；只有跨模块或跨页时才考虑有方向的端口。',
+'用嘉立创原生 API 建空工程、放真实器件，读取符号大小及引脚坐标。按功能选电源、地和网络属性，长名字排在符号之外，检查导出的图面。',
+'可编辑原理图、图像和实际网表。文字不压导线与引脚，网络名完整，未用脚有明确处理，器件参数不覆盖原生库字段。',
+'文字重叠只改显示锚点。更名必须同时更新设计表、原理图、PCB、仿真和验证程序，不可用普通文本冒充电气连接。',
+'555 的 BAT_CHG 用电源标识，555_OUT 以一对 IN / OUT 相连，LED_ENV 用普通网络名。VDD、VSS、VBAT 保持厂商功能名，避免导入语法残留。',
+'555 原生图分为五区：18 个地符号、11 个电源标识、8 个导线标签和一对端口。右图来自本机保存重开后的实际导出。',0],
+[2,'逐针验收','ERC 清零，为什么仍要比网表？',
+'例：SDA 和 SCL 对调后，两个引脚仍可能都连接着合法的电气对象。仅看错误数量发现不了功能接反。',
+'独立复核高风险引脚：供电、复位、地址配置、启动方式、LED 极性和下载接口。为每个差异说明会影响哪个功能。',
+'保存并关闭会话，再从原生工程导出实际网表。双向比较预期与实际的器件集合、真实脚号、网络和 NC；同时运行 ERC 和视觉检查。',
+'逐脚差异清单为空，或非阻断项有明确说明并经人工确认。之后才允许同步 PCB。',
+'差异报告应给出位号、脚号、预期值和实际值。映射错误回第 5 步，图元未接上回第 6 步，修复后重新导出。',
+'构造反例：将温湿度传感器的数据脚和时钟脚互换。预期同时报出两处错网，保持原工程不变，不能只比较网络总数。',
+'555 的回归测试能拦截旧名 TIM、LED 反极性和 J2 正负接反。原生图与板各检查 61 脚，其中两脚明确悬空。',0],
+[2,'板框与装配','先固定什么，才不会布完线再挪接口？',
+'假设桌面仪表沿用外壳，显示窗与按键的位置已确定。即使板框允许 70 × 35 mm，也不能推断每个位置都能放器件。',
+'从外壳图确定基准面、插拔方向、显示可视区、操作空间与通风口。区分不能移动的机械件和只需靠近某区域的功能件。',
+'从已验收的原理图同步 PCB，读取真实封装与焊盘。统一坐标系，核对一个已知孔位和 Pin 1；用实际板框、开槽、禁布区与高度限制约束摆件。',
+'板框图、固定件清单和尺寸链。每个锁件有位置、方向、公差和来源。没有外壳数据时只报告板内平面检查。',
+'若 USB 插头、显示排针或螺柱干涉，先回到机械基准和器件选择。未经授权不改变板框，也不靠压缩标称间隙消除冲突。',
+'复核视角：正面看窗口和中心距，侧面看最大高度，插拔方向看线束弯曲空间。元件本体、配对插头和焊脚是三类不同包络。',
+'555 的 40 × 28 mm 板框和 1 mm 倒角有导出记录。SW1、USB-C 和 J2 已有原生模型；外壳匹配仍需尺寸与实物。',2],
+[2,'布局与热隔离','温度读数偏高，可能是布局造成的吗？',
+'把传感器紧挨屏幕、稳压器或主控，可能测到板上自热。先检查它与通风口、热源和导热铜面的相对位置。',
+'先放机械件，再按功能分区，随后处理晶振、去耦与电源回路。为传感器提出远离热源的布局候选，并注明采用哪条厂商建议。',
+'逐个检查封装边界、机械禁区、正反面通孔干涉、关键焊盘距离和拥塞。保留多个合格候选，进入真实布线后再比较。',
+'至少一个无硬约束冲突的布局，以及明确的热隔离假设和待实测项。给出选择理由，不用单一线长代表电气质量。',
+'若手册要求避铜或隔热槽，先与回流和制造约束一起复核。不能把另一块板的整面地铜规则直接复制到传感器下方。',
+'验证安排：相同环境、相同参考仪器与采样周期，分别测亮屏、息屏和报警工作状态；待稳定后比较偏差，记录外壳是否闭合。',
+'早期布局实验把同一方案的 4 个元件各挪动 0.25 或 0.5 mm，再重新布线。这个对照不等于新板已实现通用自动布局。',1],
+[2,'布线与地铜','哪些线先走，哪些区域不能铺铜？',
+'先确认电源、关键回流和敏感信号，再安排显示总线、按键和报警。实际顺序由所选器件和板层条件决定。',
+'针对每个网络给出线宽、间距、优先级、允许换层方式和参考平面。解释传感器局部避铜与连续回流发生冲突时如何取舍。',
+'从真实焊盘起线，按层计算障碍和换层位置。调用原生 API 写入线段及过孔，重建铜区并复查地焊盘连通。检查实际铜而非只看边界。',
+'可重新打开的 PCB、网络级长度与过孔清单。记录未连接、间距、线宽和关键回路，核对所有锁定对象。',
+'局部拥塞先处理扇出或换序，再回到第 9 步移动可调器件。禁止删网、降低规则或隐藏错误换取零违规。',
+'改版分支：不允许全板重排时，冻结与需求无关的走线和器件；记录修改前后的几何，多次修复都使用独立副本。',
+'原生 555 有 88 段非地走线、7 个地过孔、3 个非地过孔。GND 无直连走线，重开后顶底铜区都有实际填充。',1],
+[3,'诊断与修复','一个错误消失了，能宣布修好吗？',
+'一次 555 布局对照中，两段 VLED 只有 0.135 mm。加宽到 0.27 mm 后，离相邻地焊盘仅 0.1606 mm，仍低于当时要求的 0.22 mm。',
+'先判断是需求、选型、引脚、布局还是走线问题。为修复指定允许改动的对象与停止条件，避免重复同一失败动作。',
+'保存错误类型、位置、对象 ID、实测和限值。每次在副本上改动，重建铜区、重跑完整检查，比较非目标差异，并保留最佳合格版本。',
+'首轮与修复后结果分列。失败样本必须保留，完整复查通过后才能交付候选。示例来自早期外部布线对照，不是原生版数据。',
+'达到约定次数仍失败，或需要改变冻结对象，就把最后成功版本、失败副本和下一项人工决策一起交出。',
+'故障测试：缺少输入时追问；目标器件不满足约束时停写；保存超时先读回状态。错误放行、误拒绝和人工接管分开计数。',
+'原生 555 刚写入时出现 6 条连接异常。关闭后重新打开，两种检查都为零。这个差异值得留档，不能把即时返回值当作最终结果。',1],
+[3,'视觉与三维审板','三维视图只有裸板，算交付成功吗？',
+'原理图和网表正确，只证明部分条件成立。模型丢失、接口朝内或标号指错器件，仍会妨碍用户审查和装配。',
+'查看原理图全图与局部、PCB 正反面、丝印、装配层及三维正侧视图。检查按键可达性、丝印归属、极性和散热通风。',
+'逐位号核对模型 ID、封装、角度、板层与料号。关闭自动补模再导出，核实网格实际存在。将 Gerber 丝印与阻焊开窗叠加复核。',
+'留下多视角图、模型绑定清单、实际间隙和未验证项目。模型存在不代表几何精确，更不能代替配对件试装。',
+'有封装无模型先查库绑定；已绑定但无几何则检查导出与模型文件。方向错回第 8 步，排版错回第 6 或第 9 步。',
+'历史反例：转换版 21 个器件没有有效模型 UUID，丝印和装配层还显示长库名。原生版改为精确查料，装配层使用短位号。',
+'原生 555 关闭自动补模后，导出 OBJ 含 24,894 个面。图为零件网格的俯视检查，不是实物照片，也不是整机结构验收。',2],
+[3,'仿真、交付与复测','什么时候才能说这块板确实可用？',
+'对温湿度仪，最终要回答：读数是否满足精度要求，亮屏后是否漂移，报警和设置是否按预期工作，装入外壳后是否仍然合格？',
+'按需求逐项制定仿真与台架计划，明确哪些属于计算、编辑器检查、实物测量。由工程师审核后决定是否下单与上电。',
+'从同一保存版本导出工程、BOM、Gerber、贴片数据与检查报告。需要固件时附源码、构建方式和测试输入。关联版本、日志、资料与未决风险。',
+'从干净副本复跑。实测记录包含板号、固件版本、环境、参考仪器、报警阈值与偏差。改版后复测原工况，保留前后对照。',
+'未上机的项目标为待测。若亮屏后温度偏高，回第 9 步核查热源与通风；若阈值行为错误，先分离固件、传感器和接口原因。',
+'盲测对照：相同模型与题目，分别运行基础 API、通用工具、工具加规范与验收。各组记录首答、限次修复、误放行、人工返工、用时和成本。温湿度仪尚未作为通过案例。',
+'原生 555 在 3.0、3.7、4.2 V 下的理想 RC 计算均为 2.0796 秒。该版本未执行完整 SPICE，尚无实板点灯、充电及温升结论。',0]
+];
+const pictures=[['schematic-preview.png','原生 555 原理图'],['layers.png','555 顶层丝印与装配图'],['models.png','555 零件网格俯视图']];
+const id=i=>'step-'+String(i+1).padStart(2,'0');
+const toc=document.querySelector('#toc'),jump=document.querySelector('#jump'),reader=document.querySelector('#reader');
+let group;
+for(const [i,[g,title]] of steps.entries()){
+ if(i===0||g!==steps[i-1][0]){const s=document.createElement('small');s.textContent=groups[g];toc.append(s);group=document.createElement('optgroup');group.label=groups[g];jump.append(group)}
+ const a=document.createElement('a');a.href='#'+id(i);a.innerHTML=`<span>${id(i).slice(-2)}</span>${title}`;toc.append(a);group.append(new Option(id(i).slice(-2)+'　'+title,id(i)));
+}
+function page(i){
+ const [g,title,question,example,model,program,output,failure,review,evidence,pic]=steps[i];
+ const [image,alt]=pictures[pic],path='../native-replay/Banyu555-native/'+image;
+ const article=document.createElement('article');
+ article.innerHTML=`<div class="meta"><span>桌面温湿度仪　·　盲测方案</span><span>${groups[g]}　${id(i).slice(-2)} / 13</span></div>
+ <h1 tabindex="-1">${title}</h1><p class="lead">${question}</p><div class="cols"><div>
+ <blockquote>${example}</blockquote><dl><dt>模型判断</dt><dd>${model}</dd><dt>板语执行</dt><dd>${program}</dd><dt>交付与验收</dt><dd>${output}</dd><dt class="stop">何时停下或返回</dt><dd>${failure}</dd></dl>
+ <details><summary>${i===12?'盲测对照与记录指标':'展开工程示例与复核要点'}</summary><p>${review}</p></details></div>
+ <div class="reference"><div class="eyebrow">已验证案例　/　555</div><h2>对照工程记录</h2><figure><a href="${path}" target="_blank" rel="noopener"><img src="${path}" alt="${alt}"></a><figcaption>${alt} · 本机导出</figcaption></figure><p>${evidence}</p>
+ <div class="refdata"><b>验证范围</b>已知电路原生重建。温湿度仪仍是待测新题，示例参数未冻结。</div></div></div>`;
+ const img=article.querySelector('img');img.onerror=()=>img.closest('figure').remove();
+ return article;
+}
+function show(){
+ const i=Math.max(0,steps.findIndex((_,j)=>'#'+id(j)===location.hash));
+ for(const [j,a] of [...toc.querySelectorAll('a')].entries()){if(j===i)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current')}
+ jump.value=id(i);document.title=steps[i][1]+' · 板语陌生板设计手册';
+ const nav=document.createElement('nav');nav.className='pager';nav.setAttribute('aria-label','前后章节');
+ nav.innerHTML=(i?`<a href="#${id(i-1)}"><small>上一步</small>${steps[i-1][1]}</a>`:'<a href="项目工作流程.html"><small>总览</small>工作流程图</a>')+(i+1<steps.length?`<a href="#${id(i+1)}"><small>下一步</small>${steps[i+1][1]}</a>`:'<a href="项目规划.html"><small>接下来</small>项目规划图</a>');
+ reader.replaceChildren(page(i),nav);window.scrollTo(0,0);
+}
+jump.onchange=()=>location.hash=jump.value;window.onhashchange=show;show();
+window.onbeforeprint=()=>{reader.replaceChildren(...steps.map((_,i)=>page(i)));reader.querySelectorAll('details').forEach(d=>d.open=true)};
+window.onafterprint=show;
+</script>
+</html>

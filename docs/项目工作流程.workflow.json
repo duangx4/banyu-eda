@@ -1,0 +1,337 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "板语 · 一块陌生板怎样从想法走到实物",
+    "locale": "zh-CN",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    },
+    "views": [
+      {
+        "id": "request",
+        "label": "先问什么",
+        "focus": [
+          "input",
+          "spec",
+          "missing"
+        ],
+        "note": "例题：桌面温湿度仪，USB-C 供电，显示读数、超温报警、按键设阈值。先问精度、环境与外壳，再确认可接受的替代方案。70 × 35 mm、30 元、每秒刷新一次都只是候选条件。"
+      },
+      {
+        "id": "decision",
+        "label": "选型与计算",
+        "focus": [
+          "spec",
+          "plan",
+          "source"
+        ],
+        "note": "比较独立 MCU、无线方案与成品模块。查手册版本、页码和实际料号；核算供电裕量与 I²C 上拉范围，计入模块已有电阻。用功能脚名表达意图，再映射到原生库脚号，不能照抄别的封装。"
+      },
+      {
+        "id": "implementation",
+        "label": "图与板",
+        "focus": [
+          "plan",
+          "execute",
+          "layout",
+          "mismatch"
+        ],
+        "note": "在嘉立创空工程分区绘图，电源朝上、地朝下，信号用普通标签或方向明确的端口。ERC 后逐脚核对，再同步 PCB。先定显示窗、按键和插口，按手册决定传感器避热与禁铺区，最后安排回流和走线。"
+      },
+      {
+        "id": "exceptions",
+        "label": "失败回到哪",
+        "focus": [
+          "mismatch",
+          "layout",
+          "verify",
+          "diagnostics"
+        ],
+        "note": "脚号错回选型，网表错回原理图，间距错回布局布线。保留失败副本，限次修复后重跑全部检查。555 首答曾出现两段细线，直接加宽又引发间距错误，说明不能只看原错误是否消失。"
+      },
+      {
+        "id": "hand-off",
+        "label": "实板与改版",
+        "focus": [
+          "verify",
+          "deliver",
+          "bench"
+        ],
+        "note": "工程师审查通过才打板。核对供电、下载、显示、报警与按键，再与参考仪器对照，比较息屏与亮屏时的温差。将现象、复现环境和板卡版本交回设计环节，下一版复测同一工况。"
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "normal",
+      "label": "设计与交付"
+    },
+    {
+      "id": "review",
+      "label": "工程检查"
+    },
+    {
+      "id": "exceptions",
+      "label": "异常与反馈",
+      "variant": "exception"
+    }
+  ],
+  "phases": [
+    {
+      "id": "understand",
+      "label": "明确要做什么",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "apply",
+      "label": "设计与原生绘制",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    },
+    {
+      "id": "check",
+      "label": "验证与交付",
+      "fromCol": 4,
+      "toCol": 5,
+      "variant": "security"
+    }
+  ],
+  "mainPath": [
+    "input",
+    "spec",
+    "plan",
+    "source",
+    "execute",
+    "layout",
+    "verify",
+    "deliver"
+  ],
+  "nodes": [
+    {
+      "id": "input",
+      "lane": "normal",
+      "col": 0,
+      "type": "frontend",
+      "label": "提出产品需求",
+      "sublabel": "温湿度显示与超温报警",
+      "width": 150,
+      "height": 78
+    },
+    {
+      "id": "spec",
+      "lane": "normal",
+      "col": 1,
+      "type": "cloud",
+      "label": "确认工程规格",
+      "sublabel": "精度、供电、尺寸与预算",
+      "width": 150,
+      "height": 78
+    },
+    {
+      "id": "plan",
+      "lane": "normal",
+      "col": 2,
+      "type": "backend",
+      "label": "选型与电路设计",
+      "sublabel": "比较方案，生成预期网表",
+      "width": 150,
+      "height": 78
+    },
+    {
+      "id": "execute",
+      "lane": "normal",
+      "col": 3,
+      "type": "messagebus",
+      "label": "绘制原理图",
+      "sublabel": "嘉立创原生器件与标识",
+      "width": 150,
+      "height": 78
+    },
+    {
+      "id": "verify",
+      "lane": "normal",
+      "col": 4,
+      "type": "security",
+      "label": "重开并独立验收",
+      "sublabel": "网表、DRC、BOM 与 3D",
+      "width": 150,
+      "height": 78
+    },
+    {
+      "id": "deliver",
+      "lane": "normal",
+      "col": 5,
+      "type": "database",
+      "label": "交付可编辑工程",
+      "sublabel": "同版制板包与测试计划",
+      "width": 150,
+      "height": 78
+    },
+    {
+      "id": "source",
+      "lane": "review",
+      "col": 2,
+      "type": "database",
+      "label": "核验设计依据",
+      "sublabel": "手册页码、脚号与裕量",
+      "width": 150,
+      "height": 78
+    },
+    {
+      "id": "layout",
+      "lane": "review",
+      "col": 3,
+      "type": "backend",
+      "label": "同步并布置 PCB",
+      "sublabel": "板框、布局、布线与铺铜",
+      "width": 150,
+      "height": 78
+    },
+    {
+      "id": "missing",
+      "lane": "exceptions",
+      "col": 1,
+      "type": "frontend",
+      "label": "追问关键条件",
+      "sublabel": "不把建议当成已确认值",
+      "width": 150,
+      "height": 78
+    },
+    {
+      "id": "mismatch",
+      "lane": "exceptions",
+      "col": 2,
+      "type": "security",
+      "label": "修订电气定义",
+      "sublabel": "核对数据手册与引脚功能",
+      "width": 150,
+      "height": 78
+    },
+    {
+      "id": "diagnostics",
+      "lane": "exceptions",
+      "col": 4,
+      "type": "security",
+      "label": "限次修复与复检",
+      "sublabel": "保留失败副本，超限停下",
+      "width": 150,
+      "height": 78
+    },
+    {
+      "id": "bench",
+      "lane": "exceptions",
+      "col": 5,
+      "type": "external",
+      "label": "打板与实测反馈",
+      "sublabel": "温漂、报警、装配与改版",
+      "width": 150,
+      "height": 78
+    }
+  ],
+  "edges": [
+    {
+      "id": "input-spec",
+      "from": "input",
+      "to": "spec"
+    },
+    {
+      "id": "spec-plan",
+      "from": "spec",
+      "to": "plan"
+    },
+    {
+      "id": "plan-source",
+      "from": "plan",
+      "to": "source"
+    },
+    {
+      "id": "source-execute",
+      "from": "source",
+      "to": "execute",
+      "variant": "emphasis"
+    },
+    {
+      "id": "execute-layout",
+      "from": "execute",
+      "to": "layout",
+      "label": "逐针核对通过"
+    },
+    {
+      "id": "layout-verify",
+      "from": "layout",
+      "to": "verify",
+      "variant": "emphasis",
+      "toSide": "left"
+    },
+    {
+      "id": "verify-deliver",
+      "from": "verify",
+      "to": "deliver"
+    },
+    {
+      "id": "spec-missing",
+      "from": "spec",
+      "to": "missing",
+      "role": "branch",
+      "variant": "security",
+      "label": "缺参"
+    },
+    {
+      "id": "source-mismatch",
+      "from": "source",
+      "to": "mismatch",
+      "role": "error",
+      "variant": "security",
+      "label": "引脚冲突"
+    },
+    {
+      "id": "verify-diagnostics",
+      "from": "verify",
+      "to": "diagnostics",
+      "role": "error",
+      "variant": "security",
+      "label": "验收失败"
+    },
+    {
+      "id": "deliver-bench",
+      "from": "deliver",
+      "to": "bench",
+      "role": "branch",
+      "variant": "dashed",
+      "label": "人工批准后"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "输入 · 陌生板盲测",
+      "items": [
+        "只给产品需求，不给原理图、器件表、布局坐标或成品答案。",
+        "允许查厂商资料与原生器件库，记录假设和用户确认项。",
+        "已有工程改版另走副本流程，冻结用户不允许改变的对象。"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "分工 · 谁做决定",
+      "items": [
+        "模型提出方案、解释取舍，工程程序计算数值并检查约束。",
+        "硬件设计表（IR）记录功能脚、实际脚号、网络和机械尺寸。",
+        "原生 CLI 执行，独立程序比对导出物，人工审查实物风险。"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "证据 · 555 已验证到哪",
+      "items": [
+        "原生重建：21 件、61 个逻辑脚、63 个焊盘，重开 ERC 与 DRC 均为 0。",
+        "双面地铜、7 个地过孔，21 件都有模型绑定。",
+        "沿用了已知电路与料号。陌生板自主设计和实物性能尚未验证。"
+      ]
+    }
+  ]
+}
