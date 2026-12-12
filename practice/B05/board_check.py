@@ -10,6 +10,7 @@ from shapely.ops import unary_union
 from x1 import OUT, PCB, PRJ, REV, REV_B, load
 from audit_c import fills, inspect
 from design import contract
+from paste_via import scan
 from simulation import bom as read_bom
 from verify import active, pins, require
 
@@ -86,7 +87,7 @@ def check():
                 power_width_mm={n: sorted(widths[n]) for n in power},
                 duplicate_centerline_mm=dict(duplicates),
                 outer_centerline_gap_mm={n: round(v, 3) for n, v in gaps.items()},
-                component_check=inspect(OUT, PCB))
+                paste_via=scan(OUT / 'Gerber.zip'), component_check=inspect(OUT, PCB))
 
 
 if __name__ == '__main__':

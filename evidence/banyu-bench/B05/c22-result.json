@@ -1,0 +1,48 @@
+{
+  "case": "B05-C.1",
+  "before": {
+    "apertures": {
+      "rect": 152,
+      "oval": 80,
+      "region": 94
+    },
+    "vias": 206,
+    "hits": [
+      {
+        "kind": "rect",
+        "via_mm": [
+          37.95,
+          24.6
+        ],
+        "diameter_mm": 0.3,
+        "opening_mm": [
+          37.55002,
+          23.73,
+          38.35002,
+          24.63
+        ],
+        "clearance_mm": -0.18
+      }
+    ]
+  },
+  "after": {
+    "apertures": {
+      "rect": 152,
+      "oval": 80,
+      "region": 94
+    },
+    "vias": 206,
+    "hits": []
+  },
+  "clearance_mm": 0.32,
+  "changed": [
+    "VCC_3V3 via",
+    "VCC_3V3 L1 line"
+  ],
+  "unchangedBOM": true,
+  "pins": 356,
+  "strictDrc": 0,
+  "erc": 0,
+  "hardwareTested": false,
+  "gerberSHA256": "fd0325bdad4e13645bea85f4d7dc9e588a2e834b30fb5c04eabbee4dd16688e6"
+}

@@ -8,6 +8,7 @@
 
 ## 当前状态
 
+- [B05 Rev C.1 过孔纠错](practice/B05/C22.md)：解压重开后复核 326 个钢网开口与 206 个过孔，C22 从交叠 0.180 mm 改为净距 0.320 mm，ERC、严格 DRC 均为零。[改版对照](evidence/banyu-bench/B05/c22-result.json) · 未打样。
 - 已完成嘉立创EDA官方 CLI 的工程打开、修改、保存、重开、BOM 和 Gerber 验证。
 - [B05 机器人记录仪改版对照](https://duangx4.github.io/banyu-eda/b05.html)：Rev C 已解压重开，修正五对模型投影重叠，IMU 下方没有过孔和铺铜。未放行打样。
 - 已完成 555 呼吸灯板 V1、V2 的工程和仿真。[原生 2 秒版 Rev B](practice/555-native/RevB.md) 已解压重开，非地过孔从 3 个减至 0 个，检查了 210 对模型和三个电压下的 LED 波形，尚未打样。

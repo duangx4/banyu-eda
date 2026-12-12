@@ -9,6 +9,29 @@ if(phase==='find'){
 if(phase==='inspect'){await open(page.uuid);return await parts()}
 if(phase==='board'){await open(board.pcb.uuid);return await pcbs()}
 const mm=1/.0254;
+if(phase==='moveC22Via'){
+    if(!input.revC || !input.copyOnly)throw Error('requires isolated Rev C copy');
+    await open(board.pcb.uuid);
+    const at=(x,y)=>Math.abs(x/mm-37.95)<.002 && Math.abs(-y/mm-24.60)<.002;
+    const vias=(await eda.pcb_PrimitiveVia.getAll()).filter(v=>at(v.getState_X(),v.getState_Y()));
+    const lines=(await eda.pcb_PrimitiveLine.getAll()).filter(l=>
+        at(l.getState_StartX(),l.getState_StartY())||at(l.getState_EndX(),l.getState_EndY()));
+    const v=vias[0],l=lines[0];
+    if(vias.length!==1||lines.length!==1||[v,l].some(a=>a.getState_Net()!=='VCC_3V3')||
+        l.getState_Layer()!==1||!at(l.getState_StartX(),l.getState_StartY())||
+        Math.abs(l.getState_EndX()/mm-37.95)>.002||Math.abs(-l.getState_EndY()/mm-24.18)>.002)
+        throw Error('C22 fanout differs from Rev C');
+    const via=v.getState_PrimitiveId(),line=l.getState_PrimitiveId(),y=-25.10*mm;
+    await guard(board.pcb.uuid);
+    if(!await eda.pcb_PrimitiveVia.modify(via,{y,holeDiameter:.30*mm,diameter:.52*mm}))throw Error('via');
+    if(!await eda.pcb_PrimitiveLine.modify(line,{startY:y}))throw Error('trace');
+    for(const z of await eda.pcb_PrimitivePour.getAll()){
+        if(!await z.rebuildCopperRegion())throw Error('rebuild');
+    }
+    await guard(board.pcb.uuid);
+    if(!await eda.pcb_Document.save())throw Error('save');
+    return {via,line,errors:await eda.pcb_Drc.check(true,false,true)};
+}
 function contour(m){return eda.pcb_MathPolygon.createPolygon([m,-m,'L',60*mm-m,-m,60*mm-m,-45*mm+m,m,-45*mm+m,m,-m]);}
 if(['pour','drc','final'].includes(phase)){
     await open(board.pcb.uuid);
