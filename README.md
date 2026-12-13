@@ -8,6 +8,7 @@
 
 ## 当前状态
 
+- [B05 Rev C.6 连续改版](practice/B05/CriticalResults.md)从冻结 C.2 依次完成 SDIO、CAN、降压和晶振调整。评审包已解压重开，99 个器件与模型、356 个逻辑脚、73 个网络，ERC 和严格 DRC 为零。SDIO 回流、板厂阻抗与实板性能待核，尚未放行打样。
 - [B05 Rev C.3 SDIO 改版](practice/B05/SDIO.md)已通过原生副本验收。四根数据主线各两孔，组内长度差从 6.174 mm 降到 3.668 mm，各数据线与时钟的最大差为 9.149 mm。单端阻抗和实板写卡待测。
 - [B05 Rev C.1 过孔纠错](practice/B05/C22.md)：解压重开后复核 326 个钢网开口与 206 个过孔，C22 从交叠 0.180 mm 改为净距 0.320 mm，ERC、严格 DRC 均为零。[改版对照](evidence/banyu-bench/B05/c22-result.json) · 未打样。
 - [B05 Rev C.2 TPS2116 输入旁路布局](practice/B05/PowerBypass.md)：从冻结 C.1 副本改版并重开复核；99 件、356 个逻辑脚、BOM 不变，ERC/严格 DRC 为 0，Gerber 钢网过孔重叠为 0。[结果摘要](evidence/banyu-bench/B05/power-bypass-result.json) · 未打样，性能仍待台架验证。
@@ -71,7 +72,7 @@ GitHub Pages 从 `main` 分支的 `docs/` 发布。只在该目录放置可公�
 
 [交互架构图](https://duangx4.github.io/banyu-eda/omp-base.html) · [源码研究与接入方案](experiments/omp-base/architecture.md) · [安装与复跑](experiments/omp-base/README.md) · [实验记录](evidence/omp/README.md)
 
-Oh My Pi 19.6.0 每个会话只开放一个工具。默认预览 555 周期，`--task x1` 只读审板，`--task pcb` 选择 [C22、输入旁路或 SDIO 改版](experiments/omp-base/PCB.md)。Astra 和 Sol 各通过四个 PCB 选项工况。真实编辑器另用模拟会话和测试确认，在三个独立副本上完成原生保存、重开和验收。[PCB 记录](evidence/omp/pcb.json)
+Oh My Pi 19.6.0 每个会话只开放一个工具。默认预览 555 周期，`--task x1` 只读审板，`--task pcb` 选择 [六项 PCB 局部改版](experiments/omp-base/PCB.md)。Astra 和 Sol 交替选择四项改版，本机逐次给出测试确认，实际编辑器在上一份验收通过的副本上继续生成新版本。两款模型各通过一次最终候选选版，板语在本机复测。[连续改版与交付包复验](evidence/omp/chain.json) · [早期分段测试](evidence/omp/pcb.json)
 
 2026-12-13，网关返回的 `gpt-6.3-astra` 和 `gpt-6.2-sol` 各通过三条 555 需求。两者都能在目标明确时调用工具，在缺少周期时追问。板语从嘉立创副本导出 BOM，核算候选并检查误差。4 秒方案停在待确认，10 秒方案因候选不足停止。[两组实测对照](evidence/omp/live.json)
 

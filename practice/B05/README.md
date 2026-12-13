@@ -4,7 +4,7 @@
 
 目标：交付 60 × 45 mm 原生可编辑工程目录和压缩包，四个 M2 孔，USB-C、外部 5V、RTC 后备、CAN、UART、SPI、I²C、双模拟输入、IMU、温湿度、存储、调试、按键灯。证据同运行目录：重开 ERC、严格 DRC、逐脚网表、模型、BOM、Gerber。设计审查和实板分开；外部 5V 优先、拔线连续性、2 kHz 实时采集写卡和掉电恢复要在实板验证。
 
-局部改版包括 [C.1 过孔纠错](C22.md)、[C.2 TPS2116 输入旁路](PowerBypass.md)和 [C.3 SDIO 走线](SDIO.md)。[OMP 入口](../../experiments/omp-base/README.md)按冻结基线选择对应预览，本机确认后创建新副本。三项均已通过保存重开、ERC、严格 DRC 与 Gerber 检查。电源性能、阻抗和实板装配待测。[C.2 原始验收摘要](../../evidence/banyu-bench/B05/power-bypass-result.json) · [三项副本验收记录](../../evidence/omp/pcb.json)
+[C.6 连续改版与待测项](CriticalResults.md)从已完成 [C.1 过孔纠错](C22.md)和 [C.2 TPS2116 输入旁路](PowerBypass.md)的基线开始。依次调整 [SDIO](SDIO.md)、[CAN 与终端](CanPair.md)、[降压回路](BuckLoop.md)和[晶振负载支线](CrystalLoop.md)。[OMP 入口](../../experiments/omp-base/README.md#连续改版)按冻结归档或已验收的前序任务预览，本机逐次确认后创建新副本。最终包已解压重开，电源性能、阻抗和实板装配待测。[连续改版记录](../../evidence/omp/chain.json) · [C.2 原始验收摘要](../../evidence/banyu-bench/B05/power-bypass-result.json) · [初次分段验证](../../evidence/omp/pcb.json)
 
 ## Rev A · 2026-12-12
 

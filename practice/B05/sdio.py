@@ -56,7 +56,7 @@ def edit():
         action(stage)
 
 
-def check_delta(diff, expected_lines, expected_vias):
+def check_delta(diff, expected_lines, expected_vias, *, line_signature=Counter):
     def mm(x):
         return round(x * .0254, 5)
 
@@ -71,8 +71,9 @@ def check_delta(diff, expected_lines, expected_vias):
             vias.append((d['netName'], mm(d['centerX']), -mm(d['centerY'])))
         else:
             raise ValueError('unexpected change: ' + kind)
-    require(Counter(lines) == Counter(expected_lines), 'saved SDIO line delta')
-    require(Counter(vias) == Counter(expected_vias), 'saved SDIO via delta')
+    require(line_signature(lines) == line_signature(expected_lines), 'saved line delta')
+    require(Counter(vias) == Counter(expected_vias), 'saved via delta')
+    return len(lines)
 
 
 def metrics(r):

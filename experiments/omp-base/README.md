@@ -68,15 +68,17 @@ python -I -B -X utf8 experiments/omp-base/live.py --profile gpt --model astra --
 
 2026-12-13。交付 [OMP 只读工具](x1.mjs)、[归档复核和中文建议](x1_review.py)、[四条通用题面](x1_cases.json) 和 [离线核对程序](compare_x1.py)。[验收记录](../../evidence/omp/README.md)和[脱敏摘要](../../evidence/omp/x1.json)分开记录模型调用与本机检查。
 
-使用本机 `native-replay/X1-B` 和 `native-replay/X1-C-2-power-20261213-095239-924276`，版本固定为 B 和 C.2。下列命令只用本机 Python，不需要凭据。省略 `--text` 输出含完整测量的 JSON，留在本机。
+内置 B、C.2 和 C.3 的本机归档摘要，目录见 [x1_review.py](x1_review.py)。下列命令只用本机 Python，不需要凭据。省略 `--text` 输出含完整测量的 JSON，留在本机。
 
 ```powershell
 python -I -B -X utf8 experiments/omp-base/x1_review.py B --text
 python -I -B -X utf8 experiments/omp-base/x1_review.py C.2 --text
 python -I -B -X utf8 experiments/omp-base/x1_review.py compare --text
+python -I -B -X utf8 experiments/omp-base/x1_review.py C.3 --text
+python -I -B -X utf8 experiments/omp-base/x1_review.py sdio_diff --text
 ```
 
-模型按 Astra、Sol 顺序分别跑全组。在 `--task x1` 后加 `--case b`、`c2`、`compare` 或 `clarify` 可单独运行一题。使用 `--request` 时请明确写出 B、C.2 或两版对照。自定义问题选择同一份固定检查表，暂不支持任意工程和自定义检查规则。
+模型按 Astra、Sol 顺序分别跑全组。在 `--task x1` 后加 `--case b`、`c2`、`compare` 或 `clarify` 可单独运行原四题。`--request` 也可点名 C.3，或对照 C.2 和 C.3。`compare` 保留原 B 与 C.2 的对照。自定义问题选择同一份固定检查表，暂不支持任意工程和自定义检查规则。
 
 ```powershell
 python -I -B -X utf8 experiments/omp-base/live.py --task x1 --profile gpt --model astra
@@ -123,9 +125,30 @@ $digest = Read-Host '核对后输入 sha256'
 python -I -B -X utf8 experiments/omp-base/pcb_review.py $task --confirm $digest
 ```
 
-拒绝时把 `--confirm` 改为 `--reject`。成功记录为 `result.json` 的 `stage=verified`，在 `native-replay/<candidate>/` 查看 `BanyuX1-RevC.*.zip`、`eco.json` 及原生工程。三项使用独立基线，前一项的输出不会自动成为后一项的输入。`--task x1` 仍只读 B 和冻结的 C.2。
+拒绝时把 `--confirm` 改为 `--reject`。成功记录为 `result.json` 的 `stage=verified`，在 `native-replay/<candidate>/` 查看 `BanyuX1-RevC.*.zip`、`eco.json` 及原生工程。联调使用 `--confirm-test` 和一次性的本机摘要，记录来源为 `agent-test`，与操作者的 `local-cli` 分开。两种来源均需完整复算方案，模型没有确认入口。
 
 完整测试可运行 `python -I -B -X utf8 experiments/omp-base/exercise_pcb.py`。可选 `--bun $bun` 和 `--case sdio`。脚本只确认刚创建的标准模拟样例，每项会在真实编辑器创建一个新副本，关闭重开验收并检查重复确认被拒绝。真实模型的四个工况使用 `live.py --profile gpt --model astra --task pcb` 和 `--model sol` 分别运行，均不写板。证据复核命令见[实测记录](../../evidence/omp/README.md)。
+
+## 连续改版
+
+以刚通过验收的 SDIO 任务目录 `$task` 为例。每次从上一项的 `directory` 读取确认、原生工程和导出物，另建新任务。只传任务目录给本机程序，避免把目录写进 `--request`。指定上一步时，需求中不要另指定固定版号。下列命令分别只读复核、在本机预览，或经模型选择再预览。两种预览会创建不同的独立任务。
+
+```powershell
+python -I -B -X utf8 experiments/omp-base/x1_review.py candidate --from-task $task --text
+python -I -B -X utf8 experiments/omp-base/pcb_review.py --preview can --from-task $task
+python -I -B -X utf8 experiments/omp-base/live.py --profile gpt --model sol --task pcb --request '继续预览 CAN 差分走线和终端支路优化。' --from-task $task
+```
+
+检查新 `review.json`，按上节单独确认或拒绝。成功后改用新目录继续下一项。`can`、`buck`、`crystal` 也可分别从冻结 C.3 启动，每项每条历史只执行一次。版次按步数递增，请同时核对操作名、任务与 PCB 摘要。`c22`、`bypass`、`sdio` 的基线分别固定为 C、C.1、C.2。旧版测试目录保留原状，缺少交接记录时请使用对应的冻结基线。缺少已授权的本机工程时无法复跑原生改版。
+
+```powershell
+python -I -B -X utf8 experiments/omp-base/live.py --profile gpt --model astra --task x1 --request '复核上一步候选。' --from-task $task
+python -I -B -X utf8 experiments/omp-base/compare_chain.py $task
+```
+
+最后一条用于每步均由真实模型选择的任务，沿父任务回查原始题面、单次工具调用、确认记录、工程、评审包和复测数据。默认不连接模型或编辑器。失败的任务保留诊断文件，不能接续。
+
+`compare_chain.py` 另有三个可选参数。`--reviews $astra $sol` 按顺序读取两次 `复核上一步候选。` 的模型运行目录，核对选版、调用、测量和答复。`--reopen` 调用真实编辑器，另建目录解压最终评审包并重新导出，检查原生工程、BOM、Gerber 绘图指令、钻孔和各步关键指标。`--output` 新建不含路径和坐标的 JSON 摘要。[本次完整命令与结果](../../evidence/omp/README.md#连续改版)。
 
 ## 555 本机确认
 

@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pcb_review as pcb
+import compare_chain as chain
 import review
 
 
@@ -19,6 +20,7 @@ class PCBReviewTest(unittest.TestCase):
         folder = self.enterContext(TemporaryDirectory(prefix='omp-preview-test-', dir=pcb.RUNS))
         self.folder = Path(folder) / 'c22'
         self.frozen = self.enterContext(patch.object(pcb, 'frozen', return_value=('pcb', 'gerber')))
+        self.measure = self.enterContext(patch.object(pcb, 'measure_run', return_value={'run': 'X1-C'}))
         self.worker = self.enterContext(patch.object(pcb, 'worker', side_effect=self.process))
         self.doctor = self.enterContext(patch.object(pcb.timing, 'cli', return_value={
             'connected': True, 'versionMatch': True, 'bridgeVersion': pcb.EDITOR}))
@@ -113,15 +115,122 @@ class PCBReviewTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     pcb.verify_candidate(plan)
 
+    def test_unapproved_parent_and_unrelated_directory_never_start_an_editor(self):
+        with self.assertRaises(FileNotFoundError):
+            pcb.prepare('can', '继续改 CAN', parent=self.folder)
+        with self.assertRaises(ValueError):
+            pcb.prepare('can', '继续改 CAN', parent=pcb.RUNS / 'X1-C')
+        pcb.decide(self.folder, self.token, approve=False)
+        with self.assertRaises(ValueError):
+            pcb.prepare('bypass', '继续改旁路', parent=self.folder)
+        self.doctor.assert_not_called()
+
+    def test_continuation_rejects_duplicates_wrong_order_and_parent_substitution(self):
+        previous = dict(operation='can', history=['sdio'], outputRevision='C.4', candidate='X1-C-4-can')
+        result = dict(candidateSha256='expected', comparison={'pcbSha256': 'pcb', 'gerberSha256': 'gerber'})
+        with patch.object(pcb, 'verified_history', return_value=[(self.folder, previous, result)]), \
+                patch.object(pcb, 'measure_run', return_value={'run': 'X1-C-4-can'}), \
+                patch.object(pcb, 'snapshot', return_value=('pcb', 'gerber')):
+            for op in ('can', 'sdio', 'bypass', 'c22'):
+                with self.assertRaises(ValueError):
+                    pcb.prepare(op, 'again', parent=self.folder)
+            folder = self.folder.with_name('next')
+            step = pcb.prepare('buck', '降压', folder, parent=self.folder)
+            self.assertEqual(step['preview']['baseline'], previous['candidate'])
+            self.assertEqual(step['preview']['history'], ['sdio', 'can'])
+            self.assertEqual(step['preview']['outputRevision'], 'C.5')
+            result['candidateSha256'] = 'changed'
+            blocked = pcb.decide(folder, step['reviewSha256'], approve=True)
+            self.assertFalse(blocked['passed'])
+            self.assertEqual(blocked['stage'], 'baseline_integrity')
+            self.doctor.assert_not_called()
+
+    def test_ancestry_rejects_cycles_changed_roots_and_substitutions(self):
+        plan = self.preview['preview']
+        result = dict(candidateSha256='snapshot', comparison={'pcbSha256': 'p', 'gerberSha256': 'g'})
+        next_folder = self.folder.with_name('next')
+        parent = dict(directory=self.folder.relative_to(pcb.RUNS).as_posix(), resultSha256=pcb.digest(result))
+        child = dict(parentTask=parent, operation='bypass', history=['c22'], revision='C.1', baseline=plan['candidate'],
+                     baselineSha256='snapshot', pcbSha256='p', gerberSha256='g')
+        with patch.object(pcb, 'verified_task', side_effect=lambda folder: (plan if folder == self.folder else child, result)):
+            self.assertEqual(len(pcb.verified_history(next_folder)), 2)
+            for target, key in ((parent, 'resultSha256'), (plan, 'baseline'), (child, 'gerberSha256'),
+                                (child, 'history'), (child, 'revision'), (child, 'pcbSha256')):
+                with patch.dict(target, {key: 'changed'}), self.assertRaises(ValueError):
+                    pcb.verified_history(next_folder)
+            parent['directory'] = next_folder.relative_to(pcb.RUNS).as_posix()
+            with self.assertRaisesRegex(ValueError, '循环'):
+                pcb.verified_history(next_folder)
+
+    def test_chain_selection_matches_local_review(self):
+        args = {'operation': 'c22'}
+        rnd = dict(modelReturned='astra', httpStatus=200, status='completed', tools=['banyu_preview_pcb'],
+                   reviewArgs=args, inputTokens=15, outputTokens=5)
+        plan = self.preview['preview']
+        trace = dict(which='c22', request='预览 C22', status='awaiting_confirmation', directory=str(self.folder),
+                     modelRequested='astra', passed=True, rounds=[rnd], reviewSha256=self.token, localEvidence=plan,
+                     calls=[dict(args=args, result=dict(status='queued', **args))])
+        record = dict(task='pcb', source='pcb-archive', omp='19.6.0', bun='1.4.5', results=[trace])
+        def select():
+            pcb.save(self.folder.parent / 'result.json', record)
+            return chain.selection(self.folder, plan, self.preview)
+        self.assertEqual(select()['model'], 'astra')
+        for target, key, value in ((rnd, 'reviewArgs', {'operation': 'buck'}), (rnd, 'inputTokens', 0),
+                                   (trace, 'reviewSha256', 'other'), (trace, 'request', 'other'), (rnd, 'resultReturned', True)):
+            with patch.dict(target, {key: value}), self.assertRaises(ValueError):
+                select()
+
+    def test_reopen_receives_each_operation_measurement(self):
+        records = []
+        for op in ('can', 'sdio'):
+            plan = dict(operation=op, revision='previous', outputRevision='current')
+            result = dict(comparison={'result': {'after': {'value': op}}}, source='agent-test', sessionsClosed=5,
+                          archiveSha256='hash', verification=dict.fromkeys(('components', 'models', 'pins', 'nets',
+                          'vias', 'erc', 'strictDrc', 'hardwareTested'), 0))
+            records.append((self.folder, plan, result))
+        with patch.object(chain, 'verified_history', return_value=records), patch.object(chain, 'selection', return_value={}), \
+                patch.object(chain, 'rereview', return_value={'local': {}}), patch.object(chain, 'reopen_package') as reopen:
+            chain.compare(self.folder, reopen=True)
+            reopen.assert_called_once_with(records, {'sdio': {'value': 'sdio'}, 'can': {'value': 'can'}})
+
+    def test_corrupt_or_missing_rereview_is_not_a_valid_parent(self):
+        plan = self.preview['preview']
+        plan['beforeAudit'] = {'run': 'X1-C'}
+        run = pcb.read_json(self.folder / 'review.json')['runId']
+        review = pcb.binding(self.folder, run, '预览 C22', plan)
+        token = pcb.digest(review)
+        decision = dict(reviewSha256=token, runId=run, approved=True, source='agent-test')
+        result = dict(**decision, candidate=plan['candidate'], operation='c22', stage='verified',
+                      passed=True, baselineUnchanged=True, candidateSha256='digest', auditSha256='invalid')
+        for name, data in [('plan', plan), ('review', dict(review, sha256=token)), ('decision', decision), ('result', result)]:
+            pcb.save(self.folder / (name + '.json'), data)
+        with patch.object(pcb, 'verify_candidate', return_value={}), patch.object(pcb, 'snapshot'):
+            with self.assertRaises(FileNotFoundError):
+                pcb.verified_task(self.folder)
+            pcb.save(self.folder / 'audit.json', {'local': {}})
+            with self.assertRaisesRegex(ValueError, '复审'):
+                pcb.verified_task(self.folder)
+
 
 @unittest.skipUnless(all((pcb.RUNS / spec[1] / 'verification.json').is_file() for spec in pcb.SPECS.values()),
                      'local X1 revision archives required')
 class FrozenTest(unittest.TestCase):
+    @unittest.skipUnless((pcb.RUNS / pcb.ARCHIVES['C.3'][0]).is_dir(), 'local C.3')
+    def test_refinement_scope_and_baseline(self):
+        for op, refs in [('can', {'R29'}), ('buck', {'C4', 'C5'}), ('crystal', {'C15'})]:
+            plan = pcb.build_plan(op, '0' * 32)
+            self.assertEqual(plan['beforeAudit']['pcb'], plan['pcbSha256'])
+            self.assertEqual(set(plan['changes']['moves']), refs)
+            self.assertEqual(plan['changes']['sdio']['outliers'], [])
+            self.assertIsNone(plan['parentTask'])
+            self.assertFalse((pcb.RUNS / plan['candidate']).exists())
+
     def test_plans_from_actual_archives_and_no_promotion(self):
         plans = [pcb.build_plan(op, '0' * 32) for op in pcb.SPECS]
         self.assertEqual([p['revision'] for p in plans], ['C', 'C.1', 'C.2'])
         for plan in plans:
             self.assertNotEqual(plan['baseline'], plan['candidate'])
+            self.assertEqual(plan['beforeAudit']['pcb'], plan['pcbSha256'])
             self.assertEqual(json.loads(json.dumps(plan)), plan)
         self.assertEqual(plans[0]['changes']['before']['clearance_mm'], -.18)
         self.assertEqual(plans[1]['changes']['before'], {'C1_to_U3_6': 14.61, 'C2_to_U3_3': 4.561})

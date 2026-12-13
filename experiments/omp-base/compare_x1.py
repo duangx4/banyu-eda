@@ -20,14 +20,14 @@ def check(condition, message):
         raise ValueError(message)
 
 
-def inspect_run(report, model, expected):
+def inspect_run(report, model, expected, cases=CASES):
     check((report['profile'], report['task'], report['source']) == ('gpt', 'x1', 'x1-archive'),
           '需要 GPT 配置的 X1 归档记录')
-    check([t['which'] for t in report['results']] == list(CASES), '工况数量或顺序不符')
+    check([t['which'] for t in report['results']] == list(cases), '工况数量或顺序不符')
     rows = []
     for trace in report['results']:
         case = trace['which']
-        request, target = CASES[case]
+        request, target = cases[case]
         check(trace['passed'] is True and trace['request'] == request and trace['modelRequested'] == model
               and 'editor' not in trace and 'error' not in trace, f'{case} 题面、模型或执行状态不符')
         rnd, = trace['rounds']

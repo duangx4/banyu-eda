@@ -54,14 +54,15 @@ function validateCase(trace, target, status) {
   }
 }
 
-export async function runCase(which, id, key, send, fresh = false, customRequest, task = "555") {
+export async function runCase(which, id, key, send, fresh = false, customRequest, task = "555", fromTask) {
   assert.ok(task === "555" || (["x1", "pcb"].includes(task) && !fresh));
   const x1 = task === "x1";
   const pcb = task === "pcb";
   const singleRound = x1 || pcb;
   const [request, target, expected] = which === "custom" ? [customRequest] : tasks[task][which];
   assert.ok(request?.trim());
-  const selection = x1 ? requestedRevision(request) : pcb ? requestedOperation(request) : undefined;
+  assert.ok(!fromTask || (singleRound && which === "custom"));
+  const selection = x1 ? requestedRevision(request, fromTask) : pcb ? requestedOperation(request, fromTask) : undefined;
   const trace = { which, request, modelRequested: id, rounds: [], calls: [], passed: false };
   const directory = fresh ? join(cwd, which) : undefined;
   const tool = x1 ? x1Review() : pcb ? pcbPreview() : timingPreview(request, directory);
@@ -101,8 +102,8 @@ export async function runCase(which, id, key, send, fresh = false, customRequest
     checkTransport(trace, singleRound);
     trace.status = trace.calls[0]?.result.status ?? "reply_only";
     const chosen = which === "custom" ? selection : target;
-    if (x1) finishX1(trace, chosen);
-    if (pcb) finishPCB(trace, chosen, join(cwd, which));
+    if (x1) finishX1(trace, chosen, fromTask);
+    if (pcb) finishPCB(trace, chosen, join(cwd, which), fromTask);
     if (!singleRound && which !== "custom") validateCase(trace, target, expected);
     if (!singleRound) trace.editor = editorEvidence(directory, trace.status);
     trace.passed = true;
@@ -118,14 +119,14 @@ export async function runCase(which, id, key, send, fresh = false, customRequest
 
 if (import.meta.main) {
   const [model, which, mode] = Bun.argv.slice(2);
-  const { key, request, profile, task = "555" } = JSON.parse(await Bun.stdin.text());
+  const { key, request, profile, task = "555", fromTask } = JSON.parse(await Bun.stdin.text());
   const fresh = mode === "fresh";
   const source = task !== "555" ? `${task}-archive` : fresh ? "editor-export" : "archived-bom";
   const report = { omp: version, bun: Bun.version, profile, task, source, results: [] };
   const file = join(cwd, "result.json");
   console.error("Evidence:", file);
   for (const name of which === "all" ? Object.keys(tasks[task]) : [which]) {
-    const trace = await runCase(name, model, key, undefined, fresh, request, task);
+    const trace = await runCase(name, model, key, undefined, fresh, request, task, fromTask);
     report.results.push(trace);
     writeFileSync(file, JSON.stringify(report, null, 2) + "\n");
     const { localEvidence, summary, ...display } = trace;

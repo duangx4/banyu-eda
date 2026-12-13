@@ -13,42 +13,49 @@ CHECKER = ROOT / 'practice/B05/critical_paths.py'
 ARCHIVES = {
     'B': ('X1-B', '947b86f51df4a023d7b0358151d58dc00c18d36cf7f5d14dec6c9902dfdf66c7'),
     'C.2': ('X1-C-2-power-20261213-095239-924276', '196a106aa7d9c6884dd7e7f3f83d67f0209ffb76a7fa79ad644f8ea092f1e74b'),
+    'C.3': ('X1-C-3-sdio-omp-807abf0020654455957e3d5848285d28', '36f57554d70a17c44ed0c67e0befada9ced10ba39ce6eb0e8e6e0467559f1498'),
 }
+COMPARISONS = {'compare': ('B', 'C.2'), 'sdio_diff': ('C.2', 'C.3')}
 EXPORTS = ('verification.json', 'electrical.json', 'final.json', 'BOM.csv', 'pcb.json', 'sch.json', 'Gerber.zip')
 
 
-def snapshot(folder, expected, exports=EXPORTS):
-    def digest(path):
-        return sha256(path.read_bytes()).hexdigest()
+def fingerprint(folder, exports):
+    hashes = [sha256((folder / name).read_bytes()).hexdigest() for name in exports]
+    return sha256(''.join(hashes).encode('ascii')).hexdigest()
 
-    fingerprints = {name: digest(folder / name) for name in exports}
-    if sha256(''.join(fingerprints.values()).encode('ascii')).hexdigest() != expected:
+
+def snapshot(folder, expected, exports=EXPORTS):
+    if fingerprint(folder, exports) != expected:
         raise ValueError('归档导出与冻结记录不符')
     files = json.loads((folder / 'verification.json').read_bytes())['files']
     project = folder / ('BanyuX1-' + folder.name.split('-')[1])
     for name, file_hash in files.items():
         matches = list(project.rglob(name))
-        if len(matches) != 1 or digest(matches[0]) != file_hash:
+        if len(matches) != 1 or sha256(matches[0].read_bytes()).hexdigest() != file_hash:
             raise ValueError('原生工程文件缺失、重复或摘要变化')
-    return files['PCB1.epcb2'], fingerprints['Gerber.zip']
+    return files['PCB1.epcb2'], sha256((folder / 'Gerber.zip').read_bytes()).hexdigest()
 
 
 def measure(revision):
+    return measure_run(*ARCHIVES[revision])
+
+
+def measure_run(run, expected, exports=EXPORTS):
     # x1.py binds its paths at import time. Isolate each revision in a fresh process.
-    run, expected = ARCHIVES[revision]
     folder = RUNS / run
-    before = snapshot(folder, expected)
-    env = dict(os.environ, BANYU_X1_REV=revision[0], BANYU_X1_RUN=run)
+    before = snapshot(folder, expected, exports)
+    env = dict(os.environ, BANYU_X1_REV=run.split('-')[1], BANYU_X1_RUN=run)
+    env.pop('BANYU_MODEL_API_KEY', None)
     proc = subprocess.run([sys.executable, '-E', '-s', '-B', '-X', 'utf8', str(CHECKER)],
                           env=env, cwd=ROOT, timeout=20, capture_output=True, check=True)
     report = json.loads(proc.stdout)
-    if (report['run'] != run or report['pins'] != 356 or before != snapshot(folder, expected)
+    if (report['run'] != run or report['pins'] != 356 or before != snapshot(folder, expected, exports)
             or before != (report['pcb'], report['gerber'])):
         raise ValueError('工程版本、针脚或检查前后摘要不一致')
     return report
 
 
-def findings(report):
+def findings(report, completed=()):
     paths, timing = report['main_paths'], report['sdio']
     data = [paths[f'SD_D{i} U1.{u}-J3.{j}'] for i, (u, j) in enumerate([(39, 7), (40, 8), (51, 1), (52, 2)])]
     flags = timing['at_least_10mm']
@@ -62,7 +69,7 @@ def findings(report):
         actions.append('重排 D0 扇出，让数据主线过孔数一致，复查换层回流。保留必要的地孔和供电孔。')
     if any('loop' in d for d in data):
         actions.append('检查数据线上拉支路与主线重复接入形成的小环。')
-    if paths['HSE_OUT Y1.3-C15.1']['mm'] > paths['HSE_IN Y1.1-C14.1']['mm']:
+    if 'crystal' not in completed and paths['HSE_OUT Y1.3-C15.1']['mm'] > paths['HSE_IN Y1.1-C14.1']['mm']:
         actions.append('主晶振输出侧负载电容走线较长，优先靠近晶振，核对寄生和起振裕量。')
     outliers = [i for i in range(4) if f'd{i}_ck' in flags]
     return {
@@ -84,10 +91,11 @@ def describe(summary, local):
     rows = []
     diff = summary.get('comparison')
     if diff:
-        b, c = local['B'], local['C.2']
+        first, last = local
+        b, c = local.values()
         spread = '缩小到' if diff['dataSpreadReduced'] else '变为'
         clock = '有变化' if diff['clockLengthChanged'] else '未变'
-        rows.append(f"X1-B 到 C.2 的 SDIO 数据组内长度差从 {b['sdio']['delta_mm']['data_range']:.3f} mm "
+        rows.append(f"X1-{first} 到 {last} 的 SDIO 数据组内长度差从 {b['sdio']['delta_mm']['data_range']:.3f} mm "
                     f"{spread} {c['sdio']['delta_mm']['data_range']:.3f} mm。"
                     f"CK 长度{clock}，全板过孔由 {b['vias']} 个变为 {c['vias']} 个。")
     for rev, report in local.items():
@@ -99,7 +107,7 @@ def describe(summary, local):
                         f"{delta[name.lower() + '_ck']:.3f} mm" for name in board['clockOutliers'])
         limit = '未通过' if board['dataSpreadOverLimit'] else '通过'
         via_counts = '、'.join(map(str, board['dataVias']))
-        rows.append(f"X1-{rev} 的 CK 为 {timing['clock_mm']:.3f} mm，{skew}。"
+        rows.append(f"X1-{rev} 的 CK 为 {timing['clock_mm']:.3f} mm，{skew or '各数据线和 CMD 与 CK 的长度差均小于 10 mm'}。"
                     f"数据组内差 {delta['data_range']:.3f} mm，{limit}组内差筛查（要求小于 10 mm）。"
                     f"D0 至 D3 主线过孔数依次为 {via_counts}。")
         if gaps:
@@ -108,30 +116,41 @@ def describe(summary, local):
             rows.append('、'.join(board['dataLoops']) + ' 上拉支路再次接入主线，形成小环。')
         rows.append(f"{rev} 主晶振输出主线的外层参考铜额外缺口为 "
                     f"{report['main_paths']['HSE_OUT U1.6-Y1.3']['outer_gap_mm']:.3f} mm。")
-    base = 'C.2' if diff else summary['revision']
+    base = next(reversed(local))
     board = summary['boards'][base]
     if not board['canMainVias'] and board['canTerminationVias']:
         rows.append(f'{base} 的 CAN_H 和 CAN_L 主线均无过孔，终端支路仍有换层。')
-    rows.append(f'以 {base} 为基础，建议按以下顺序改版。')
+    if summary['revision'] == 'candidate':
+        for rev, r in local.items():
+            paths = r['main_paths']
+            ground = r['ground_pad_to_pgnd_direct_mm']
+            rows.append(f"{rev} 的 CAN H/L 主线 {paths['CAN_H U9.7-J5.1']['mm']:.3f} / "
+                        f"{paths['CAN_L U9.6-J5.2']['mm']:.3f} mm，终端 {paths['TERM R29.2-SW3.1']['mm']:.3f} mm。"
+                        f"SYS_5V 线宽 {r['net_widths_mm']['SYS_5V']} mm，C4/C5 地端距 PGND "
+                        f"{ground['C4']:.3f} / {ground['C5']:.3f} mm，晶振 C15 支线 "
+                        f"{paths['HSE_OUT Y1.3-C15.1']['mm']:.3f} mm。")
+    rows.append(f'以 {base} 为基础，建议继续核对以下项目。')
     ordered = board['actions'] + summary['followUp']
     rows.extend(f'{i}. {action}' for i, action in enumerate(ordered, 1))
     rows.append(summary['scope'] + '。未修改工程。')
     return '\n'.join(rows)
 
 
-def review(revision):
-    if revision not in (*ARCHIVES, 'compare'):
-        raise ValueError('仅支持 B、C.2 或 compare')
-    selected = list(ARCHIVES) if revision == 'compare' else [revision]
-    local = {rev: measure(rev) for rev in selected}
+def summarize(revision, local, completed=()):
+    follow_up = []
+    if 'can' not in completed:
+        follow_up.append('CAN 总线同层成对走线，缩短可切换终端支路。')
+    if 'buck' not in completed:
+        follow_up.append('核算稳压输入主干铜宽，评估加宽或铺铜。同步降压由低侧开关续流，缩小电容与功率地回路，控制开关节点铜面积。')
+    if completed:
+        follow_up.append('按实际叠层复核阻抗与换层回流，打样后测试写卡、CAN 通信、电源阶跃和晶振起振。')
     summary = {
         'status': 'reviewed', 'revision': revision, 'scope': '只读归档几何复核，阻抗待核，未做实板验证',
-        'boards': {rev: findings(report) for rev, report in local.items()},
-        'followUp': ['CAN 总线同层成对走线，缩短可切换终端支路。',
-                     '核算稳压输入主干铜宽，评估加宽或铺铜。同步降压由低侧开关续流，缩小电容与功率地回路，控制开关节点铜面积。'],
+        'boards': {rev: findings(report, completed if rev == next(reversed(local)) else ()) for rev, report in local.items()},
+        'followUp': follow_up,
     }
-    if revision == 'compare':
-        b, c = local['B'], local['C.2']
+    if len(local) == 2:
+        b, c = local.values()
         summary['comparison'] = {
             'dataSpreadReduced': c['sdio']['delta_mm']['data_range'] < b['sdio']['delta_mm']['data_range'],
             'clockLengthChanged': c['sdio']['clock_mm'] != b['sdio']['clock_mm'],
@@ -140,13 +159,27 @@ def review(revision):
     return {'summary': summary, 'local': local, 'answer': describe(summary, local)}
 
 
+def review(revision):
+    if revision not in (*ARCHIVES, *COMPARISONS):
+        raise ValueError('不支持的 X1 归档')
+    return summarize(revision, {rev: measure(rev) for rev in COMPARISONS.get(revision, (revision,))})
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('revision', choices=[*ARCHIVES, 'compare'])
+    parser.add_argument('revision', choices=[*ARCHIVES, *COMPARISONS, 'candidate'])
+    parser.add_argument('--from-task', type=Path, help='已验收的 PCB 任务目录')
     parser.add_argument('--text', action='store_true', help='只打印本机中文报告')
     args = parser.parse_args()
     try:
-        result = review(args.revision)
+        if (args.revision == 'candidate') != bool(args.from_task):
+            parser.error('candidate 和 --from-task 必须一起使用')
+        if args.from_task:
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            from pcb_review import audit_task
+            result = audit_task(args.from_task)
+        else:
+            result = review(args.revision)
         print(result['answer'] if args.text else json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2))
     except (ValueError, KeyError, OSError, subprocess.SubprocessError) as error:
         parser.exit(1, f'无法复核 X1，检查本机归档与 Python 依赖 ({type(error).__name__})\n')

@@ -2,9 +2,32 @@
 
 2026-12-13，Windows x64。用 Bun 1.4.5 运行 Oh My Pi SDK，Python 3.12.7 读取 555 V1 存档 BOM，计算 R4 的标称值。依赖由 Node.js 24.15.0 附带的 npm 安装，禁用安装脚本。[工作单与命令](../../experiments/omp-base/README.md) · [架构与源码位置](../../experiments/omp-base/architecture.md) · [实跑 JSON](preview.json)
 
-## PCB 受控改版
+## 连续改版
 
-2026-12-13 在 Windows x64 上完成 [三项改版工作单](../../experiments/omp-base/PCB.md)。[验证摘要](pcb.json)分别记录模型选项与测试副本，省略工程路径、原始会话及审批信息。
+2026-12-13，Windows x64，嘉立创EDA专业版及 CLI `4.1.128.eafc08c8`。从冻结 C.2 生成新 C.3，再按任务交接至 C.6。每一步模型选择一个操作，网关单轮返回 HTTP 200 和 `completed`。本机执行固定几何方案，确认来源为 `agent-test`，用户未在这些试验中手动确认。前测、审批、工程文件与复测留在本机。[验证摘要](chain.json) · [工程结果与待测项](../../practice/B05/CriticalResults.md) · [命令说明](../../experiments/omp-base/README.md#连续改版)
+
+| 版次 | 模型 | 操作 | 本机任务目录，位于 `native-replay/` |
+| --- | --- | --- | --- |
+| C.3 | `gpt-6.3-astra` | SDIO | `omp-preview-aeH506/sdio` |
+| C.4 | `gpt-6.2-sol` | CAN 与终端 | `omp-preview-TFKaWa/custom` |
+| C.5 | `gpt-6.3-astra` | 降压输入及输出回流 | `omp-preview-AJiheS/custom` |
+| C.6 | `gpt-6.2-sol` | 晶振与地孔 | `omp-preview-gXKzU0/custom` |
+
+四次改版各关闭五个独立会话，四套输入保持不变。最终另用 Astra、Sol 各跑一次 `复核上一步候选。`，两者均只调用一次 `banyu_review_x1`，参数为 `candidate`。模型会话结束后，本机对照 C.5 与 C.6。两轮测量、摘要和答复与离线复算一致。该轮使用同一套几何算法。
+
+从赛项目录复核上述记录。省略 `--reopen` 时只读已有结果。加上该参数时需连接对应编辑器，在独立目录解压最终包并另开四个会话。`--output` 仅新建文件。
+
+```powershell
+python -I -B -X utf8 experiments/omp-base/compare_chain.py native-replay/omp-preview-gXKzU0/custom --reviews native-replay/omp-preview-Ioq9pd native-replay/omp-preview-epTcSy --reopen
+```
+
+完整复验记录位于 `native-replay/X1-C-unpacked-c8e94b5c6a2e43179ac00401d77f408b/reopen.json`。四个原生文件、逐件 BOM、13 份 Gerber 的绘图指令及三份钻孔文件一致。钢网开口与过孔钻孔重叠为零。解压后同时复算四步几何，保留历次成果。未打样。
+
+回归共 107 项通过，零跳过。OMP Python 44 项，B05 31 项，Bun 工具传输 27 项，555 模拟 5 项。包括前序摘要变化、循环引用、被替换的模型选择、光圈重编号、实际线宽与坐标变化。C、C.1、C.2 的前测均读取了 356 个逻辑脚。本次连续原生联调从 C.2 开始。
+
+## PCB 初次分段验证
+
+2026-12-13 在 Windows x64 上完成 [改版工作单](../../experiments/omp-base/PCB.md)的前三项。[验证摘要](pcb.json)分别记录模型选项与测试副本，省略工程路径、原始会话及审批信息。
 
 真实网关先跑 `gpt-6.3-astra`，再跑 `gpt-6.2-sol`。两者各通过四题，分别使用 690 / 125 和 742 / 104 个输入 / 输出 token。每题一轮，三项明确需求各调用一次 `banyu_preview_pcb`，均停在待确认。模糊需求直接追问。模型没有接收板图、检查结果或本机确认摘要，六个预览均未获批准。
 

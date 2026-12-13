@@ -14,6 +14,17 @@ import x1_review as x1
 
 
 class ArchiveTest(unittest.TestCase):
+    @unittest.skipUnless(all((x1.RUNS / x1.ARCHIVES[r][0]).is_dir() for r in ('C.2', 'C.3')), 'local C.3')
+    def test_sdio_diff_does_not_reuse_old_findings(self):
+        result = x1.review('sdio_diff')
+        self.assertEqual(list(result['local']), ['C.2', 'C.3'])
+        current = result['summary']['boards']['C.3']
+        self.assertEqual(current['clockOutliers'], [])
+        self.assertEqual(current['dataLoops'], [])
+        self.assertEqual(current['dataVias'], [2]*4)
+        self.assertIn('3.668', result['answer'])
+        self.assertIn('参考铜缺口', result['answer'])
+
     def test_unknown_versions_never_start_checker(self):
         with patch.object(x1, 'measure') as measure:
             for rev in ('C', 'C.1', '../X1-B', None):

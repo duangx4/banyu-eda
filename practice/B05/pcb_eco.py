@@ -9,6 +9,7 @@ import sys
 import c22
 import power_bypass as bypass
 import sdio
+import critical_eco
 from critical_paths import report, rounded
 from paste_via import scan
 from verify import require
@@ -25,6 +26,8 @@ def preview(operation):
         return dict(before=hits[0], net='VCC_3V3', moveViaMm=[37.95, 25.1], extendTopLineMm=.5,
                     minimumClearanceMm=.30)
     require(not hits, 'paste conflict in baseline')
+    if operation in critical_eco.MODULES:
+        return critical_eco.preview(operation)
     if operation == 'bypass':
         parts = load(OUT / 'final.json')['all']
         distances = {f'{ref}_to_U3_{pin}': round(math.dist(bypass.pad_xy(parts, ref, '1'),
@@ -41,14 +44,14 @@ def preview(operation):
 def apply(job):
     operation = job['operation']
     base = OUT.parent / job['baseline']
-    require(OUT.name == job['candidate'] and re.fullmatch(r'X1-C-(c22|2-power|3-sdio)-omp-[a-f0-9]{32}', OUT.name)
+    require(OUT.name == job['candidate'] and re.fullmatch(r'X1-C-(c22|2-power|3-sdio|[456]-(can|buck|crystal))-omp-[a-f0-9]{32}', OUT.name)
             and not OUT.exists() and base.resolve().parent == OUT.parent and base.name.startswith('X1-C'),
             'new isolated candidate required')
     if operation == 'c22':
         require(c22.prepare() == base, 'C22 baseline')
     elif operation == 'bypass':
-        require(bypass.BASE == base, 'power baseline')
-        bypass.prepare()
+        require(base.name.startswith('X1-C-c22-'), 'power baseline')
+        bypass.prepare(base)
     else:
         OUT.mkdir()
         copytree(base / NAME, PRJ, ignore=ignore_patterns('*.log'))
@@ -62,9 +65,12 @@ def apply(job):
         require(result['clearance_mm'] >= job['changes']['minimumClearanceMm'], 'clearance')
     elif operation == 'bypass':
         bypass.edit_and_reopen()
-        bypass.finish()
+        bypass.finish(base)
         result = load(OUT / 'power-bypass-result.json')
         c22.pack(load(OUT / 'verification.json'), 'C.2', 'power-bypass-result.json', 'PowerBypass.md')
+    elif operation in critical_eco.MODULES:
+        result = critical_eco.apply(base, job)
+        c22.pack(load(OUT / 'verification.json'), job['outputRevision'], 'critical-result.json', 'CriticalECO.md')
     else:
         sdio.edit()
         sdio.finish(base, job['changes']['before'])
@@ -80,7 +86,7 @@ def apply(job):
 
 if __name__ == '__main__':
     stage, operation = sys.argv[1:]
-    require(__debug__ and REV_C and operation in ('c22', 'bypass', 'sdio'), 'unsupported B05 operation')
+    require(__debug__ and REV_C and operation in ('c22', 'bypass', 'sdio', *critical_eco.MODULES), 'unsupported B05 operation')
     if stage == 'preview':
         print(json.dumps(preview(operation)))
     elif stage == 'apply':

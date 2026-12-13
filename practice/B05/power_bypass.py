@@ -25,11 +25,11 @@ from review import plane
 from shapely.geometry import Point
 
 
-def prepare():
+def prepare(base=BASE):
     require(__debug__, 'run with assertions enabled')
     require(REV_C and OUT.name.startswith('X1-C-2-power-') and not OUT.exists(), 'new isolated copy required')
-    source = BASE / NAME
-    verification = load(BASE / 'verification.json')
+    source = base / NAME
+    verification = load(base / 'verification.json')
     require(verification['rev'] == 'C' and verification['components'] == 99 and
             verification['pins'] == 356 and verification['erc'] == 0 and
             verification['strictDrc'] == 0, 'unexpected C.1 baseline verification')
@@ -76,15 +76,15 @@ def pad_xy(parts, ref, number):
     return (row[2] * .0254, -row[3] * .0254)
 
 
-def finish(*, publish=False):
+def finish(base=BASE, *, publish=False):
     verification = checks()
     accept()
     electrical = load(OUT / 'electrical.json')
 
-    before_parts = load(BASE / 'final.json')['all']
+    before_parts = load(base / 'final.json')['all']
     after_parts = load(OUT / 'final.json')['all']
     require(before_parts.keys() == after_parts.keys(), 'component set changed')
-    require(bom(BASE) == bom(OUT), 'BOM changed')
+    require(bom(base) == bom(OUT), 'BOM changed')
     for ref in before_parts:
         old, new = before_parts[ref], after_parts[ref]
         if ref not in ('C1', 'C2'):
@@ -94,7 +94,7 @@ def finish(*, publish=False):
             require(old[key] == new[key], ref + ' ' + key + ' changed')
         require(pad_map(old) == pad_map(new), ref + ' pad numbers or nets changed')
 
-    old_board, new_board = load(BASE / 'board.json'), load(OUT / 'board.json')
+    old_board, new_board = load(base / 'board.json'), load(OUT / 'board.json')
     require(old_board.keys() == new_board.keys(), 'PCB component map changed')
     for ref in old_board:
         if ref not in ('C1', 'C2'):
@@ -110,7 +110,7 @@ def finish(*, publish=False):
 
     # Compare saved board primitives. Only the four original capacitor feed
     # segments, five replacement segments, and two local ground vias may differ.
-    old_geo, new_geo = primitive_counts(BASE / NAME / 'pcb' / 'PCB1.epcb2'), primitive_counts(PCB)
+    old_geo, new_geo = primitive_counts(base / NAME / 'pcb' / 'PCB1.epcb2'), primitive_counts(PCB)
     kinds = set(old_geo) | set(new_geo)
     for kind in kinds - {'LINE', 'VIA', 'COMPONENT', 'ATTR'}:
         require(old_geo[kind] == new_geo[kind], 'unexpected PCB primitive change: ' + kind)
@@ -180,8 +180,8 @@ def finish(*, publish=False):
 
     summary = {
         'case': 'B05-C.2-power-bypass',
-        'baseline': 'native-replay/X1-C-c22-20261212-234813',
-        'baselinePcbSha256': load(BASE / 'verification.json')['files']['PCB1.epcb2'],
+        'baseline': 'native-replay/' + base.name,
+        'baselinePcbSha256': load(base / 'verification.json')['files']['PCB1.epcb2'],
         'candidatePcbSha256': sha256(PCB.read_bytes()).hexdigest(),
         'candidateGerberSha256': sha256((OUT / 'Gerber.zip').read_bytes()).hexdigest(),
         'components': verification['components'], 'models': verification['models'],

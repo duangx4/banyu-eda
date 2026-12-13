@@ -9,22 +9,24 @@ if(phase==='find'){
 if(phase==='inspect'){await open(page.uuid);return await parts()}
 if(phase==='board'){await open(board.pcb.uuid);return await pcbs()}
 const mm=1/.0254;
-if(phase==='routeSDIO'){
+if(phase==='routeSDIO'||phase==='routeCritical'){
     if(!input.revC||!input.copyOnly)throw Error('requires isolated Rev C copy');
     await open(board.pcb.uuid);
-    const allowed=new Set(['SD_D0','SD_D2','SD_D3','SD_CK']);
+    const critical=phase==='routeCritical';
+    const allowed=new Set(critical?{can:['CAN_H','CAN_L','TERM'],buck:['SYS_5V','VCC_3V3','GND'],
+        crystal:['HSE_OUT','GND']}[input.operation]:['SD_D0','SD_D2','SD_D3','SD_CK']);
     const near=(a,b)=>Math.abs(a/mm-b)<.0001;
     const line=eda.pcb_PrimitiveLine,via=eda.pcb_PrimitiveVia;
     const lines=await line.getAll(),vias=await via.getAll();
     const one=matches=>{
-        if(matches.length!==1)throw Error('SDIO geometry differs from C.2');
+        if(matches.length!==1)throw Error('expected exactly one matching primitive, found '+matches.length);
         return matches[0].getState_PrimitiveId();
     };
     for(const [net,layer] of [...input.remove,...input.add]){
-        if(!allowed.has(net)||![1,2].includes(layer))throw Error('unexpected SDIO line');
+        if(!allowed.has(net)||![1,2].includes(layer))throw Error('unexpected trace');
     }
     for(const [net] of [...input.oldVias,...input.newVias]){
-        if(!['SD_D0','SD_CK'].includes(net))throw Error('unexpected SDIO via');
+        if(critical?!allowed.has(net):!['SD_D0','SD_CK'].includes(net))throw Error('unexpected via');
     }
     const removeLines=input.remove.map(([n,l,x,y,a,b,w])=>one(lines.filter(t=>
         t.getState_Net()===n&&t.getState_Layer()===l&&near(t.getState_StartX(),x)&&
@@ -36,7 +38,21 @@ if(phase==='routeSDIO'){
         v.getState_Net()===n&&near(v.getState_X(),x)&&near(v.getState_Y(),-y)&&
         viaSize(v.getState_Diameter(),.52,20.4)&&viaSize(v.getState_HoleDiameter(),.30,11.8))));
     await guard(board.pcb.uuid);
-    if(!await line.delete(removeLines)||!await via.delete(removeVias))throw Error('remove SDIO copper');
+    if(!await line.delete(removeLines)||!await via.delete(removeVias))throw Error('remove copper');
+    if(critical){
+        const parts=eda.pcb_PrimitiveComponent;
+        const all=await parts.getAll();
+        for(const [ref,[x,y,rotation]] of Object.entries(input.moves)){
+            if(!['R29','C4','C5','C15'].includes(ref))throw Error('unexpected movement '+ref);
+            const id=one(all.filter(c=>c.getState_Designator()===ref));
+            await guard(board.pcb.uuid);
+            if(!await parts.modify(id,{x:x*mm,y:-y*mm,rotation}))throw Error('move '+ref);
+            const pins=await parts.getAllPinsByPrimitiveId(id);
+            if(pins.length!==2||pins.some(p=>input.padNets[ref][p.getState_PadNumber()]!==p.getState_Net()))
+                throw Error('pad map changed '+ref);
+        }
+    }
+    await guard(board.pcb.uuid);
     for(const [n,x,y] of input.newVias){
         if(!await via.create(n,x*mm,-y*mm,.30*mm,.52*mm))throw Error('create via '+n);
     }
@@ -45,8 +61,8 @@ if(phase==='routeSDIO'){
     }
     for(const z of await eda.pcb_PrimitivePour.getAll())if(!await z.rebuildCopperRegion())throw Error('rebuild');
     await guard(board.pcb.uuid);
-    if(!await eda.pcb_Document.save())throw Error('save SDIO');
-    return {removeLines,removeVias,errors:await eda.pcb_Drc.check(true,false,true)};
+    if(!await eda.pcb_Document.save())throw Error('save copper');
+    return {project:pid,pcb:board.pcb.uuid,removeLines,removeVias,errors:await eda.pcb_Drc.check(true,false,true)};
 }
 if(phase==='moveC22Via'){
     if(!input.revC || !input.copyOnly)throw Error('requires isolated Rev C copy');

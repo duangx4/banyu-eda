@@ -157,6 +157,33 @@ test("X1 accepts only one well-formed raw tool call", () => {
     [reviewCall(null, { path: "other" })]]) assert.equal(reviewArguments(calls), undefined);
 });
 
+test("C.3 and candidate are distinct, with no fallback from a named candidate", () => {
+  assert.equal(requestedRevision("复核 C.3 版"), "C.3");
+  assert.equal(requestedRevision("比较 C.3 与 C.2"), "sdio_diff");
+  assert.equal(requestedRevision("复核上一步候选"), null);
+  assert.equal(requestedRevision("复核上一步候选", "local"), "candidate");
+  assert.equal(requestedRevision("复核 C.3", "local"), null);
+  assert.equal(requestedRevision("复核 B、C.2、C.3"), null);
+  assert.equal(requestedOperation("继续改 CAN"), null);
+  assert.equal(requestedOperation("继续改 CAN", "local"), "can");
+  assert.equal(requestedOperation("预览 C.2 CAN"), null);
+  assert.equal(requestedOperation("预览 C.3 晶振", "local"), null);
+  assert.equal(requestedOperation("预览降压回路"), "buck");
+  assert.equal(requestedOperation("预览 C.3 的晶振改版"), "crystal");
+  assert.equal(requestedOperation("预览 CAN 和晶振"), null);
+});
+
+test("local task path is not a model input, and cannot be selected by the model", async () => {
+  let wire;
+  const trace = await runCase("custom", id, key, (_url, init) => {
+    wire = JSON.parse(init.body);
+    return stream(reviewCall("candidate", { directory: "wrong" }));
+  }, false, "复核上一步候选。", "x1", "native-replay/omp-preview-private/custom");
+  assert.equal(trace.passed, false);
+  assert.deepEqual(trace.calls, []);
+  assert.doesNotMatch(JSON.stringify(wire), /private|native-replay|directory|fromTask/);
+});
+
 test("X1 clarification exposes only the review tool and needs no archive", async () => {
   let wire;
   const trace = await runCase("clarify", id, key, (_url, init) => {
@@ -232,6 +259,29 @@ test("PCB selection binds one supported change to its baseline", () => {
   assert.deepEqual(pcbArguments([call]), { operation: "sdio" });
   for (const calls of [[call, call], [tool], [pcbCall("bypass", { approve: true })], [pcbCall("unknown")],
     [pcbCall(null, { path: "other" })], [{ ...call, arguments: "{" }]]) assert.equal(pcbArguments(calls), undefined);
+});
+
+test("review and edit bind board identifiers without consuming part numbers or signal names", () => {
+  for (const [request, expected] of [
+    ["审查 RevB 的 CAN H/L", "B"], ["复查 X1-C2 的 C15", "C.2"], ["看 C3 版和 C.2 版", "sdio_diff"],
+    ["检查 X1-B 的 USB-C 供电", "B"], ["核对 C.2 的 Type-C 5 V 1 A", "C.2"],
+    ["复核 Ｒｅｖ．Ｃ３ 的 5 V 降压", "C.3"], ["对比 B 和 D 两版", null], ["看 X1-C.3 和 RevD", null],
+    ["核对 C.2A 和 C.3", null], ["对比 X1-C2、X1-C3 和 D 版", null], ["检查 C1、C2、C15", null],
+  ]) assert.equal(requestedRevision(request), expected, request);
+  for (const [request, expected] of [
+    ["改 X1-C2 的 CAN", null], ["改 X1-C3 的 SDIO", null], ["改 RevB 的 CAN", null], ["C.2A 的 C22", null],
+    ["改 X1-C2 的 SDIO", "sdio"], ["预览 C.3 的 CAN-H 和 CAN-L", "can"], ["改 CAN H/L 间距", "can"],
+    ["改 5 V 转 3.3 V 降压回路", "buck"], ["预览 C1、C2 输入旁路", "bypass"], ["C3 版的晶振 C15", "crystal"],
+  ]) assert.equal(requestedOperation(request), expected, request);
+});
+
+test("an explicit archive cannot override the previous task", () => {
+  const task = "local-parent";
+  assert.equal(requestedRevision("看上一步候选的 CAN H/L", task), "candidate");
+  assert.equal(requestedRevision("看上一步候选的 RevB", task), null);
+  assert.equal(requestedOperation("上一步候选继续改 5 V 降压", task), "buck");
+  assert.equal(requestedOperation("上一步候选继续改 X1-C3 的降压", task), null);
+  assert.equal(requestedOperation("上一步候选继续改 CAN H/L"), null);
 });
 
 test("PCB rejects extra fields, wrong task, wrong operation and text-only success", async () => {
