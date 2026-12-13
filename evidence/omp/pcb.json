@@ -1,0 +1,134 @@
+{
+  "scope": "pcb-previews-and-separate-editor-fixtures",
+  "editorVersion": "4.1.128.eafc08c8",
+  "selectors": [
+    {
+      "model": "gpt-6.3-astra",
+      "omp": "19.6.0",
+      "bun": "1.4.5",
+      "reportSha256": "0d1a334624e4c9d0fc3b5c4ddf661f6b22e38fd2f3d33918d11b92eee41c5873",
+      "cases": [
+        {
+          "case": "c22",
+          "status": "awaiting_confirmation",
+          "calls": 1,
+          "inputTokens": 176,
+          "outputTokens": 22
+        },
+        {
+          "case": "bypass",
+          "status": "awaiting_confirmation",
+          "calls": 1,
+          "inputTokens": 178,
+          "outputTokens": 22
+        },
+        {
+          "case": "sdio",
+          "status": "awaiting_confirmation",
+          "calls": 1,
+          "inputTokens": 170,
+          "outputTokens": 22
+        },
+        {
+          "case": "clarify",
+          "status": "clarify",
+          "calls": 0,
+          "inputTokens": 166,
+          "outputTokens": 59
+        }
+      ]
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "omp": "19.6.0",
+      "bun": "1.4.5",
+      "reportSha256": "123350c7e66c70da0902016006dd1ec182cd82c6b53383c356a5a243935517ea",
+      "cases": [
+        {
+          "case": "c22",
+          "status": "awaiting_confirmation",
+          "calls": 1,
+          "inputTokens": 189,
+          "outputTokens": 22
+        },
+        {
+          "case": "bypass",
+          "status": "awaiting_confirmation",
+          "calls": 1,
+          "inputTokens": 191,
+          "outputTokens": 22
+        },
+        {
+          "case": "sdio",
+          "status": "awaiting_confirmation",
+          "calls": 1,
+          "inputTokens": 183,
+          "outputTokens": 22
+        },
+        {
+          "case": "clarify",
+          "status": "clarify",
+          "calls": 0,
+          "inputTokens": 179,
+          "outputTokens": 38
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "case": "c22",
+      "baseline": "C",
+      "archive": "BanyuX1-RevC.1.zip",
+      "archiveSha256": "298cfaa5d6482b19601f661a53ed30bf8913b237e50ffa09ba242161ea0a69b5",
+      "sessionsClosed": 5,
+      "pcbSha256": "2eab2cc3e1253bb1935be63059b22f99732fcfdc812511c3aa56ceda418b78d2",
+      "gerberSha256": "aa12e12654aec5186bee532b697fe25c00d0f5d0e403e2ec7747150b3d8aa603",
+      "groups": 8,
+      "components": 99,
+      "models": 99,
+      "pins": 356,
+      "nets": 73,
+      "vias": 206,
+      "erc": 0,
+      "strictDrc": 0,
+      "hardwareTested": false
+    },
+    {
+      "case": "bypass",
+      "baseline": "C.1",
+      "archive": "BanyuX1-RevC.2.zip",
+      "archiveSha256": "593becfa6dfc88a6218a2e733cb69e20026d12e4ca0e2c922ba761fec8544b10",
+      "sessionsClosed": 5,
+      "pcbSha256": "bc4a4fbd97225e0f0090785dc37256a8ae7c961cdc551c2ede35e435fe7e6fa6",
+      "gerberSha256": "79ab9067409f640eb43b3e278f91b22c97fa96454ac98b175754856e622f1024",
+      "groups": 8,
+      "components": 99,
+      "models": 99,
+      "pins": 356,
+      "nets": 73,
+      "vias": 208,
+      "erc": 0,
+      "strictDrc": 0,
+      "hardwareTested": false
+    },
+    {
+      "case": "sdio",
+      "baseline": "C.2",
+      "archive": "BanyuX1-RevC.3.zip",
+      "archiveSha256": "b9f434f073cbbaf0fbd0e7d832b40cfc8106e4adf627d330b517a0e43f737df3",
+      "sessionsClosed": 5,
+      "pcbSha256": "7242b101bee3e7fce78118e0918c914d029398e89e3464ac0f316d00f205bc03",
+      "gerberSha256": "b9b3ca25865814e10514c6ababe70507ae0685f27b61f2b5aee8f01ecc45e8d0",
+      "groups": 8,
+      "components": 99,
+      "models": 99,
+      "pins": 356,
+      "nets": 73,
+      "vias": 207,
+      "erc": 0,
+      "strictDrc": 0,
+      "hardwareTested": false
+    }
+  ]
+}

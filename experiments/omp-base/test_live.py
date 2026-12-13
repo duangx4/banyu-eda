@@ -80,6 +80,15 @@ class LiveTests(unittest.TestCase):
         self.assertEqual(json.loads(options["input"])["task"], "x1")
         self.assertNotIn(live.KEY_ENV, options["env"])
 
+    def test_pcb_cases_are_archive_only(self):
+        self.assertNotEqual(self.invoke('--model', 'astra', '--task', 'pcb', '--fresh')[0], 0)
+        self.assertNotEqual(self.invoke('--model', 'astra', '--task', 'pcb', '--case', 'b')[0], 0)
+        self.launch.assert_not_called()
+        self.assertEqual(self.invoke('--model', 'astra', '--task', 'pcb', '--case', 'sdio')[0], 0)
+        args, options = self.launch.call_args
+        self.assertEqual(args[0][-2:], ['sdio', 'archive'])
+        self.assertEqual(json.loads(options['input'])['task'], 'pcb')
+
     def test_missing_profile_never_falls_back(self):
         self.read.return_value = None
         self.assertNotEqual(self.invoke("--profile", "gpt", "--model", "sol")[0], 0)

@@ -5,6 +5,7 @@ import { test } from "bun:test";
 import { runCase } from "./live.mjs";
 import { root } from "./session.mjs";
 import { requestedRevision, reviewArguments } from "./x1.mjs";
+import { requestedOperation, pcbArguments } from "./pcb.mjs";
 
 const id = "gpt-6.2-astra";
 const key = "offline-fixture";
@@ -215,6 +216,67 @@ test("a null revision returns only a clarification", async () => {
 });
 
 const archives = ["X1-B", "X1-C-2-power-20261213-095239-924276"];
+
+function pcbCall(operation, extra = {}) {
+  return { ...tool, name: "banyu_preview_pcb", arguments: JSON.stringify({ operation, ...extra }) };
+}
+
+test("PCB selection binds one supported change to its baseline", () => {
+  for (const [request, expected] of [["C 版的 C22 过孔", "c22"], ["C.1 版输入旁路", "bypass"],
+    ["C.2 的 SD 卡优化", "sdio"], ["ＳＤＩＯ 布线", "sdio"], ["改 C220", null], ["X1-B 的 SDIO", null],
+    ["只读检查 SDIO", null], ["C.2.1 的 SDIO", null], ["改 C22 和旁路", null], ["处理电源", null],
+    ["直接写入 SDIO", null], ["改 CAN 和 SDIO", null], ["C.1 的 C22", null]]) {
+    assert.equal(requestedOperation(request), expected, request);
+  }
+  const call = pcbCall("sdio");
+  assert.deepEqual(pcbArguments([call]), { operation: "sdio" });
+  for (const calls of [[call, call], [tool], [pcbCall("bypass", { approve: true })], [pcbCall("unknown")],
+    [pcbCall(null, { path: "other" })], [{ ...call, arguments: "{" }]]) assert.equal(pcbArguments(calls), undefined);
+});
+
+test("PCB rejects extra fields, wrong task, wrong operation and text-only success", async () => {
+  for (const reply of [pcbCall("sdio", { confirm: true }), pcbCall("sdio", { path: "other" }),
+    pcbCall("sdio", { x: 0 }), pcbCall("c22"), reviewCall("B"), "已改好，请确认。"]) {
+    const trace = await runCase("sdio", id, key, () => stream(reply), false, undefined, "pcb");
+    assert.equal(trace.passed, false, JSON.stringify(trace));
+    assert.equal(trace.calls.length, 0);
+    assert.equal(trace.rounds.length, 1);
+    assert.equal(trace.reviewSha256, undefined);
+  }
+});
+
+test("PCB clarification reads no baseline and has no confirmation", async () => {
+  for (const reply of [pcbCall(null), "要预览哪个改版？"]) {
+    const trace = await runCase("clarify", id, key, () => stream(reply), false, undefined, "pcb");
+    assert.equal(trace.passed, true, trace.error);
+    assert.equal(trace.status, "clarify");
+    assert.equal(trace.localEvidence, undefined);
+    assert.equal(trace.directory, undefined);
+  }
+});
+
+test.skipIf(!["X1-C", "X1-C-c22-20261212-234813", archives[1]].every(run =>
+  existsSync(join(root, "native-replay", run, "verification.json"))))(
+  "PCB model receives only selection inputs, each local preview stops before a candidate exists", async () => {
+    for (const operation of ["c22", "bypass", "sdio"]) {
+      const wire = [];
+      const trace = await runCase(operation, id, key, (_url, init) => {
+        wire.push(JSON.parse(init.body));
+        return stream(pcbCall(operation));
+      }, false, undefined, "pcb");
+      assert.equal(trace.passed, true, trace.error);
+      assert.equal(wire.length, 1);
+      assert.deepEqual(wire[0].tools.map(t => t.name), ["banyu_preview_pcb"]);
+      assert.deepEqual(Object.keys(wire[0].tools[0].parameters.properties), ["operation"]);
+      assert.doesNotMatch(JSON.stringify(wire), /function_call_output|native-replay|\.epcb2|37\.95|reviewSha256|[a-f0-9]{64}/);
+      assert.equal(trace.localEvidence.operation, operation);
+      assert.equal(trace.status, "awaiting_confirmation");
+      assert.equal(existsSync(join(trace.directory, "review.json")), true);
+      assert.equal(existsSync(join(trace.directory, "decision.json")), false);
+      assert.equal(existsSync(join(root, "native-replay", trace.localEvidence.candidate)), false);
+    }
+  });
+
 test.skipIf(!archives.every(run => existsSync(join(root, "native-replay", run, "verification.json"))))(
   "X1 ends the model session before measuring either board and sends no findings", async () => {
     const wire = [];

@@ -53,18 +53,18 @@ def main():
     action.add_argument("--model", help="astra、sol 或 GPT 配置下的完整模型 ID")
     action.add_argument("--list-models", action="store_true", help="只列出网关声明的 GPT 模型")
     inputs = parser.add_mutually_exclusive_group()
-    parser.add_argument("--task", choices=("555", "x1"), help="555 周期预览或 X1 只读审板")
-    inputs.add_argument("--case", help="555 用 ready/clarify/outside，X1 用 b/c2/compare/clarify，默认 all")
-    inputs.add_argument("--request", help="一条自定义周期预览或审板需求")
+    parser.add_argument("--task", choices=("555", "x1", "pcb"), help="555 周期预览、X1 只读审板或 PCB 改版预览")
+    inputs.add_argument("--case", help="555 用 ready/clarify/outside，X1 用 b/c2/compare/clarify，PCB 用 c22/bypass/sdio/clarify，默认 all")
+    inputs.add_argument("--request", help="一条自定义需求，原文会发往网关")
     parser.add_argument("--fresh", action="store_true", help="从嘉立创工程副本重新导出 BOM")
     parser.add_argument("--bun", default="bun")
     args = parser.parse_args()
     if args.list_models and (args.task or args.fresh or args.case or args.request is not None):
         parser.error("查询模型目录时不能指定工程或需求")
     task = args.task or '555'
-    if task == 'x1' and args.fresh:
-        parser.error('X1 审板只读取冻结归档，不支持 --fresh')
-    cases = (json.loads((HERE / 'x1_cases.json').read_bytes()) if task == 'x1'
+    if task != '555' and args.fresh:
+        parser.error('只读取冻结归档，不支持 --fresh')
+    cases = (json.loads((HERE / f'{task}_cases.json').read_bytes()) if task != '555'
              else ('ready', 'clarify', 'outside'))
     if args.case is not None and args.case not in (*cases, 'all'):
         parser.error(f'{task} 工况应为 {", ".join(cases)} 或 all')

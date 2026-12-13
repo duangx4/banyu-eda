@@ -1,6 +1,6 @@
 # 板语的 OMP 基座实验
 
-板语使用 Oh My Pi 的 `createAgentSession()` 组装会话。每次只注册一个工具。默认任务用 `banyu_preview_555` 预览呼吸灯周期，`--task x1` 用 `banyu_review_x1` 选择只读审板任务。板语管理工程归档、副本、本机确认和验收。[架构研究](architecture.md) · [555 架构图](../../docs/omp-base.html) · [实测记录](../../evidence/omp/README.md)
+板语使用 Oh My Pi 的 `createAgentSession()` 组装会话。每次只注册一个工具。默认任务预览 555 呼吸灯周期，`--task x1` 只读审板，`--task pcb` 选择一项[受控 PCB 改版](PCB.md)。板语管理工程归档、副本、本机确认和验收。[架构研究](architecture.md) · [555 架构图](../../docs/omp-base.html) · [实测记录](../../evidence/omp/README.md)
 
 ## 复跑
 
@@ -104,6 +104,28 @@ $astra = Read-Host 'Astra 本次运行目录'
 $sol = Read-Host 'Sol 本次运行目录'
 python -I -B -X utf8 experiments/omp-base/compare_live.py $astra $sol
 ```
+
+## PCB 改版与本机确认
+
+可选择 C 基线的 `c22`、C.1 的 `bypass` 或 C.2 的 `sdio`。每项使用本地冻结归档，具体目录和摘要见 [pcb_review.py](pcb_review.py)。缺少对应原生工程或导出会停止。模型只选择一项预览，结束会话后才在本机生成具体计划。自定义需求原文会发往网关，私有资料请留在本机。下面两条命令分别演示离线和模型入口，每条生成独立任务。
+
+```powershell
+python -I -B -X utf8 experiments/omp-base/pcb_review.py --preview sdio
+python -I -B -X utf8 experiments/omp-base/live.py --profile gpt --model astra --task pcb --request '预览 C.2 的 SDIO 走线优化。'
+```
+
+核对输出 `directory` 下 `review.json` 的需求、版本、改动范围和候选目录。选择确认或拒绝。两者都会独占本次决定，超时或失败需重新预览。确认时需本机 `4.1.128.eafc08c8` 编辑器与 CLI 连接正常。
+
+```powershell
+$task = Read-Host '本次 PCB 预览的 directory'
+Get-Content -Encoding UTF8 (Join-Path $task 'review.json')
+$digest = Read-Host '核对后输入 sha256'
+python -I -B -X utf8 experiments/omp-base/pcb_review.py $task --confirm $digest
+```
+
+拒绝时把 `--confirm` 改为 `--reject`。成功记录为 `result.json` 的 `stage=verified`，在 `native-replay/<candidate>/` 查看 `BanyuX1-RevC.*.zip`、`eco.json` 及原生工程。三项使用独立基线，前一项的输出不会自动成为后一项的输入。`--task x1` 仍只读 B 和冻结的 C.2。
+
+完整测试可运行 `python -I -B -X utf8 experiments/omp-base/exercise_pcb.py`。可选 `--bun $bun` 和 `--case sdio`。脚本只确认刚创建的标准模拟样例，每项会在真实编辑器创建一个新副本，关闭重开验收并检查重复确认被拒绝。真实模型的四个工况使用 `live.py --profile gpt --model astra --task pcb` 和 `--model sol` 分别运行，均不写板。证据复核命令见[实测记录](../../evidence/omp/README.md)。
 
 ## 555 本机确认
 

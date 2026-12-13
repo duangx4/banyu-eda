@@ -74,8 +74,10 @@ def prepare(request, directory):
 
 def decide(directory, sha256, *, approve, source="local-cli"):
     output = run_path(directory)
-    report = read_json(output / "preview.json")
     review = read_json(output / "review.json")
+    if review.get("task") is not None:
+        raise ValueError("该方案不属于 555 周期改版")
+    report = read_json(output / "preview.json")
     if (report["stage"] != "awaiting_confirmation" or not report["baselineUnchanged"]
             or report["reviewSha256"] != sha256 or review.pop("sha256") != sha256
             or digest(review) != sha256 or review["runId"] != report["runId"]

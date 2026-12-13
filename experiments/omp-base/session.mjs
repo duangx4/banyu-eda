@@ -33,7 +33,7 @@ export async function withPreviewSession(model, tool, use) {
       cwd, agentDir: cwd, settings, modelRegistry, model,
       sessionManager: SessionManager.inMemory(cwd), deadline: Date.now() + 180_000,
       assertDispatchModel(active) {
-        assert.ok(++rounds <= 2, "Exceeded the two-round preview budget");
+        assert.ok(++rounds <= (tool.name === "banyu_preview_555" ? 2 : 1), "Exceeded the preview budget");
         for (const key of ["api", "provider", "baseUrl", "id"]) assert.equal(active[key], model[key]);
       },
       bindProcessState: false, disableModelFallback: true, disableServerSideFallback: true,
@@ -54,6 +54,8 @@ export async function withPreviewSession(model, tool, use) {
 
 export function promptFor(toolName) {
   switch (toolName) {
+    case "banyu_preview_pcb":
+      return "只选择本机的 PCB 改版预览。明确要求 C22 过孔、输入旁路、SDIO 走线中的一项时调用一次工具。目标不明确或有多项时直接用中文追问。禁止猜测结果、批准或写入工程。";
     case "banyu_preview_555":
       return "你是板语，只处理保留布局和走线的 555 呼吸灯周期预览。目标明确就调用一次预览工具，目标不明确就追问完整周期的秒数。禁止猜测参数或写入工程。根据工具结果用中文简短回答，给出候选与预测值并等待确认，或解释停止原因。";
     case "banyu_review_x1":

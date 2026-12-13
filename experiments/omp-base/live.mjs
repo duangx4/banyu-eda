@@ -5,6 +5,8 @@ import { cwd, readCase, version, withPreviewSession } from "./session.mjs";
 import { gatewayModel } from "./gateway.mjs";
 import { editorEvidence, timingPreview } from "./preview.mjs";
 import { finishX1, requestedRevision, x1Review } from "./x1.mjs";
+import { finishPCB, pcbPreview, requestedOperation } from "./pcb.mjs";
+import pcbCases from "./pcb_cases.json" with { type: "json" };
 import { TERMINAL_TOOL_RESULT_ABORT_REASON } from "@oh-my-pi/pi-agent-core";
 import x1Cases from "./x1_cases.json" with { type: "json" };
 
@@ -14,14 +16,16 @@ const cases = {
   outside: ["把周期改到 10 秒，保留走线。", 10, "blocked"],
 };
 
-function checkTransport(trace, x1) {
-  assert.equal(trace.rounds.length, x1 ? 1 : trace.calls.length + 1);
+const tasks = { "555": cases, x1: x1Cases, pcb: pcbCases };
+
+function checkTransport(trace, singleRound) {
+  assert.equal(trace.rounds.length, singleRound ? 1 : trace.calls.length + 1);
   for (const round of trace.rounds) {
     assert.equal(round.httpStatus, 200);
     assert.equal(round.status, "completed");
     assert.equal(round.modelReturned, trace.modelRequested);
   }
-  if (x1) return;
+  if (singleRound) return;
   assert.ok(trace.answer?.trim());
   if (trace.calls.length) {
     assert.equal(trace.calls.length, 1);
@@ -51,23 +55,25 @@ function validateCase(trace, target, status) {
 }
 
 export async function runCase(which, id, key, send, fresh = false, customRequest, task = "555") {
-  assert.ok(task === "555" || (task === "x1" && !fresh));
+  assert.ok(task === "555" || (["x1", "pcb"].includes(task) && !fresh));
   const x1 = task === "x1";
-  const [request, target, expected] = which === "custom" ? [customRequest] : (x1 ? x1Cases : cases)[which];
+  const pcb = task === "pcb";
+  const singleRound = x1 || pcb;
+  const [request, target, expected] = which === "custom" ? [customRequest] : tasks[task][which];
   assert.ok(request?.trim());
-  const revision = x1 ? requestedRevision(request) : undefined;
+  const selection = x1 ? requestedRevision(request) : pcb ? requestedOperation(request) : undefined;
   const trace = { which, request, modelRequested: id, rounds: [], calls: [], passed: false };
   const directory = fresh ? join(cwd, which) : undefined;
-  const tool = x1 ? x1Review() : timingPreview(request, directory);
+  const tool = x1 ? x1Review() : pcb ? pcbPreview() : timingPreview(request, directory);
   const model = gatewayModel(id, request, key, trace.rounds, tool.name, send);
   try {
     await withPreviewSession(model, { ...tool, async execute(callId, args, ...rest) {
       assert.equal(trace.calls.length, 0);
       assert.equal(trace.rounds[0].modelReturned, id);
       assert.equal(trace.rounds[0].status, "completed");
-      if (x1) {
+      if (singleRound) {
         assert.deepEqual(trace.rounds[0].reviewArgs, args);
-        assert.deepEqual(args, { revision });
+        assert.deepEqual(args, x1 ? { revision: selection } : { operation: selection });
       }
       const call = { args };
       trace.calls.push(call);
@@ -75,12 +81,12 @@ export async function runCase(which, id, key, send, fresh = false, customRequest
       call.result = output.details;
       return output;
     } }, async session => {
-      if (x1) session.subscribe(event => {
+      if (singleRound) session.subscribe(event => {
         if (event.type === "tool_execution_end") session.agent.abort(TERMINAL_TOOL_RESULT_ABORT_REASON);
       });
       await session.prompt(request);
       const last = session.state.messages.at(-1);
-      if (x1 && last?.role === "toolResult") {
+      if (singleRound && last?.role === "toolResult") {
         assert.ok(!last.isError && last.toolName === tool.name);
         assert.deepEqual(JSON.parse(last.content[0].text), trace.calls[0].result);
         return;
@@ -92,11 +98,13 @@ export async function runCase(which, id, key, send, fresh = false, customRequest
       }
       trace.answer = last.content.filter(item => item.type === "text").map(item => item.text).join("");
     });
-    checkTransport(trace, x1);
+    checkTransport(trace, singleRound);
     trace.status = trace.calls[0]?.result.status ?? "reply_only";
-    if (x1) finishX1(trace, which === "custom" ? revision : target);
-    if (!x1 && which !== "custom") validateCase(trace, target, expected);
-    if (!x1) trace.editor = editorEvidence(directory, trace.status);
+    const chosen = which === "custom" ? selection : target;
+    if (x1) finishX1(trace, chosen);
+    if (pcb) finishPCB(trace, chosen, join(cwd, which));
+    if (!singleRound && which !== "custom") validateCase(trace, target, expected);
+    if (!singleRound) trace.editor = editorEvidence(directory, trace.status);
     trace.passed = true;
   } catch (error) {
     trace.error = String(error.message).replaceAll(key, "[redacted]").slice(0, 300);
@@ -112,11 +120,11 @@ if (import.meta.main) {
   const [model, which, mode] = Bun.argv.slice(2);
   const { key, request, profile, task = "555" } = JSON.parse(await Bun.stdin.text());
   const fresh = mode === "fresh";
-  const source = task === "x1" ? "x1-archive" : fresh ? "editor-export" : "archived-bom";
+  const source = task !== "555" ? `${task}-archive` : fresh ? "editor-export" : "archived-bom";
   const report = { omp: version, bun: Bun.version, profile, task, source, results: [] };
   const file = join(cwd, "result.json");
   console.error("Evidence:", file);
-  for (const name of which === "all" ? Object.keys(task === "x1" ? x1Cases : cases) : [which]) {
+  for (const name of which === "all" ? Object.keys(tasks[task]) : [which]) {
     const trace = await runCase(name, model, key, undefined, fresh, request, task);
     report.results.push(trace);
     writeFileSync(file, JSON.stringify(report, null, 2) + "\n");

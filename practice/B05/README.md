@@ -4,6 +4,8 @@
 
 目标：交付 60 × 45 mm 原生可编辑工程目录和压缩包，四个 M2 孔，USB-C、外部 5V、RTC 后备、CAN、UART、SPI、I²C、双模拟输入、IMU、温湿度、存储、调试、按键灯。证据同运行目录：重开 ERC、严格 DRC、逐脚网表、模型、BOM、Gerber。设计审查和实板分开；外部 5V 优先、拔线连续性、2 kHz 实时采集写卡和掉电恢复要在实板验证。
 
+局部改版包括 [C.1 过孔纠错](C22.md)、[C.2 TPS2116 输入旁路](PowerBypass.md)和 [C.3 SDIO 走线](SDIO.md)。[OMP 入口](../../experiments/omp-base/README.md)按冻结基线选择对应预览，本机确认后创建新副本。三项均已通过保存重开、ERC、严格 DRC 与 Gerber 检查。电源性能、阻抗和实板装配待测。[C.2 原始验收摘要](../../evidence/banyu-bench/B05/power-bypass-result.json) · [三项副本验收记录](../../evidence/omp/pcb.json)
+
 ## Rev A · 2026-12-12
 
 解压后在嘉立创 EDA 专业版打开 `BanyuX1/BanyuX1.eprj3`，保留同级 sch、pcb 文件夹。`review/` 是同版导出物。桌面版 4.1.128 实测：99 件，99 个模型绑定，356 个逻辑针脚，73 个有效网。四层顺序为顶层、GND、3.3 V 加局部信号、底层；外层铺地，736 段非地走线，222 孔中 80 个地过孔，零 GND 导线。顶面按功能标识，底面逐针标记，顶层装配图 99 个位号。装配框是定位示意，不作实体碰撞判据。重开 ERC、严格 DRC、详细 8 组检查均为 0。格式验证两个文件各有 1 条 REF_UNVERIFIABLE 信息，错误和警告均为 0。Gerber 简化几何复核顶面丝印距开窗约 0.053 mm，底面约 0.74 mm，仍需板厂 DFM。

@@ -1,6 +1,30 @@
-# OMP 19.6.0、X1 只读审板与 555 改版验证
+# OMP 19.6.0、X1 审板与 PCB、555 改版验证
 
 2026-12-13，Windows x64。用 Bun 1.4.5 运行 Oh My Pi SDK，Python 3.12.7 读取 555 V1 存档 BOM，计算 R4 的标称值。依赖由 Node.js 24.15.0 附带的 npm 安装，禁用安装脚本。[工作单与命令](../../experiments/omp-base/README.md) · [架构与源码位置](../../experiments/omp-base/architecture.md) · [实跑 JSON](preview.json)
+
+## PCB 受控改版
+
+2026-12-13 在 Windows x64 上完成 [三项改版工作单](../../experiments/omp-base/PCB.md)。[验证摘要](pcb.json)分别记录模型选项与测试副本，省略工程路径、原始会话及审批信息。
+
+真实网关先跑 `gpt-6.3-astra`，再跑 `gpt-6.2-sol`。两者各通过四题，分别使用 690 / 125 和 742 / 104 个输入 / 输出 token。每题一轮，三项明确需求各调用一次 `banyu_preview_pcb`，均停在待确认。模糊需求直接追问。模型没有接收板图、检查结果或本机确认摘要，六个预览均未获批准。
+
+编辑器实测使用独立的 OMP 模拟会话和 `fixture` 测试确认。每个任务仅处理一份新副本，五个会话均独立关闭。三套基线摘要未变，99 个器件与模型、356 个逻辑脚、73 个网络、BOM 和原理图检查通过，ERC、严格 DRC 和八组明细全零。三次重复确认均被拒绝。已对照各评审包内的原生工程、Gerber 和磁盘文件。
+
+| 任务 | 基线 | 重开结果 |
+| --- | --- | --- |
+| [C22](../../practice/B05/C22.md) | C | 钻孔与钢网从交叠 0.180 mm 变为净距 0.320 mm |
+| [旁路](../../practice/B05/PowerBypass.md) | C.1 | 输入脚直距从 14.610 / 4.561 mm 降到 2.228 / 1.482 mm，新增两颗地孔 |
+| [SDIO](../../practice/B05/SDIO.md) | C.2 | 数据组内差 3.668 mm，四条主线各两孔，D3 小环消除，全板 207 孔 |
+
+首次 SDIO 试跑在识别旧孔时停止，未写入。4.1.128 的接口读数为外径 20.4 mil、孔径 11.8 mil，源文件为 20.4724 mil、11.811 mil。改用已核对的接口读数识别旧孔后，在全新副本复跑。验收仍按原生过孔与 Gerber 钻孔文件核对。未放行打样，未测阻抗、时序、实板电源或写卡可靠性。
+
+本机可按 Astra、Sol、C22、旁路、SDIO 顺序离线复查原始记录。程序按当前实现和归档重新计算预览，要求真实模型任务仍未处理。修改实现或基线后请使用新记录。原生副本及压缩包在每项 `result.json` 指向的 `native-replay/<candidate>/` 内。
+
+```powershell
+python -I -B -X utf8 experiments/omp-base/compare_pcb.py native-replay/omp-preview-JQjFAC native-replay/omp-preview-jttJGO native-replay/omp-preview-0CUpq4 native-replay/omp-preview-GjUE6z native-replay/omp-preview-g73T5B
+```
+
+离线回归共 80 项通过，零跳过。555 模拟五项，OMP 流式传输与选项 23 项，OMP Python 36 项，B05 几何与制造数据 16 项。
 
 ## X1 只读审板
 

@@ -17,11 +17,11 @@ ARCHIVES = {
 EXPORTS = ('verification.json', 'electrical.json', 'final.json', 'BOM.csv', 'pcb.json', 'sch.json', 'Gerber.zip')
 
 
-def snapshot(folder, expected):
+def snapshot(folder, expected, exports=EXPORTS):
     def digest(path):
         return sha256(path.read_bytes()).hexdigest()
 
-    fingerprints = {name: digest(folder / name) for name in EXPORTS}
+    fingerprints = {name: digest(folder / name) for name in exports}
     if sha256(''.join(fingerprints.values()).encode('ascii')).hexdigest() != expected:
         raise ValueError('归档导出与冻结记录不符')
     files = json.loads((folder / 'verification.json').read_bytes())['files']
