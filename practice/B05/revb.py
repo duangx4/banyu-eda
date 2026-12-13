@@ -3,6 +3,7 @@ import math
 import sys
 import json
 from x1 import OUT,PCB,load,save,REV_B,REV_C,REV
+from verify import active
 from copper import grid, xy, stamp, S
 
 FIXED={'USB_DP','USB_DM','SD_CLK','SD_CK','BUCK_SW','HSE_IN','HSE_OUT','LSE_IN','LSE_OUT'}
@@ -131,16 +132,21 @@ def accept():
             assert not nets[name]['void_layer_length_midpoint'],name
     assert nets['SD_CLK']['length_mm']<=1.6
     assert evidence['distances_mm']['U1.64-C25.1']<3
-    phys=[];doc=None;pair={}
+    phys=[];pair={};doc=None;current={}
+    # Replay primitive tombstones before auditing. PCB files include deletion
+    # records whose empty bodies are not JSON and must not be parsed as objects.
     for row in PCB.read_text('utf8').splitlines():
         if not row:continue
-        head,raw=row.split('||',1);meta=json.loads(head);kind=meta['type']
-        if kind=='DOCHEAD':doc=json.loads(raw.removesuffix('|'))['docType']
+        head,raw=row.removesuffix('|').split('||',1);meta=json.loads(head);kind=meta['type']
+        if kind=='DOCHEAD':doc=json.loads(raw)['docType']
         if doc!='PCB' or kind not in ('LINE','LAYER_PHYS'):continue
-        d=json.loads(raw.removesuffix('|'))
+        key=(kind,meta.get('id'))
+        if raw:current[key]=json.loads(raw)
+        else:current.pop(key,None)
+    for (kind,ident),d in current.items():
         if kind=='LAYER_PHYS' and 1000<=d['zIndex']<=9000:
-            phys.append((d['zIndex'],json.loads(meta['id'])[1],d['thickness']))
-        if kind=='LINE' and d['netName'] in ('USB_DP','USB_DM') and abs(d['startY']-d['endY'])*.0254>3.8 and -d['startY']*.0254>12:
+            phys.append((d['zIndex'],json.loads(ident)[1],d['thickness']))
+        if kind=='LINE' and d.get('netName') in ('USB_DP','USB_DM') and abs(d['startY']-d['endY'])*.0254>3.8 and -d['startY']*.0254>12:
             pair[d['netName']]=d['startX']*.0254
     assert abs(pair['USB_DM']-pair['USB_DP']-.49)<.001
     assert [(i,t) for _,i,t in sorted(phys)]==[(i,round(mm/.0254,3)) for i,mm,_ in LAYERS]

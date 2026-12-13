@@ -68,9 +68,16 @@ def finish(base):
     require(load(base / 'final.json')['all'] == load(OUT / 'final.json')['all'], 'component diff')
     require(bom(base) == bom(OUT), 'BOM diff')
     old, new = geometry(base / NAME / 'pcb/PCB1.epcb2'), geometry(PCB)
-    for diff in (old - new, new - old):
+    for diff, y in ((old - new, 24.6), (new - old, 25.1)):
         require(Counter(k for k, _ in diff.elements()) == {'VIA': 1, 'LINE': 1}, 'unexpected changes')
         require(all(json.loads(row)['netName'] == 'VCC_3V3' for _, row in diff), 'wrong net')
+        data = {kind: json.loads(row) for kind, row in diff}
+        line, via = data['LINE'], data['VIA']
+        require(line['layerId'] == 1 and round(line['startX'] * .0254, 3) == 37.95 and
+                round(-line['startY'] * .0254, 3) == y and round(line['endX'] * .0254, 3) == 37.95 and
+                round(-line['endY'] * .0254, 3) == 24.18, 'C22 line endpoints')
+        require(round(via['centerX'] * .0254, 3) == 37.95 and round(-via['centerY'] * .0254, 3) == y and
+                round(via['viaDiameter'] * .0254, 3) == .52, 'C22 via position or diameter')
     prev, now = drills(base), drills(OUT)
     require(prev - now == {(37.95, 24.6, .30): 1} and now - prev == {(37.95, 25.1, .30): 1},
             'unexpected drill diff')
@@ -84,21 +91,25 @@ def finish(base):
                    pins=report['pins'], strictDrc=report['strictDrc'], erc=report['erc'],
                    hardwareTested=False, gerberSHA256=sha256((OUT/'Gerber.zip').read_bytes()).hexdigest())
     save(OUT / 'c22-result.json', summary)
-    archive = OUT / 'BanyuX1-RevC.1.zip'
+    pack(report, 'C.1', 'c22-result.json', 'C22.md')
+
+
+def pack(report, revision, comparison, readme):
+    archive = OUT / f'BanyuX1-Rev{revision}.zip'
     with ZipFile(archive, 'x', compression=ZIP_DEFLATED) as z:
         for name in report['files']:
             path = next(PRJ.rglob(name))
             z.write(path, path.relative_to(OUT))
-        for name in ('BOM.csv', 'Gerber.zip', 'verification.json', 'c22-result.json', 'stackup.json',
+        for name in ('BOM.csv', 'Gerber.zip', 'verification.json', comparison, 'stackup.json',
                      'mechanical.json', 'component-audit.json', 'electrical.json', 'return-map.png'):
             z.write(OUT / name, 'review/' + name)
-        z.write(HERE / 'C22.md', 'README.md')
+        z.write(HERE / readme, 'README.md')
     with ZipFile(archive) as z:
         require(z.testzip() is None, 'archive CRC')
         for p in PRJ.rglob('*'):
             if p.name in report['files']:
                 require(z.read(p.relative_to(OUT).as_posix()) == p.read_bytes(), p.name)
-    print('Verified:', archive, summary, flush=True)
+    print('Verified:', archive, flush=True)
 
 
 if __name__ == '__main__':

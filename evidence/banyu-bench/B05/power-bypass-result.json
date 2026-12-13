@@ -1,0 +1,76 @@
+{
+  "case": "B05-C.2-power-bypass",
+  "baseline": "native-replay/X1-C-c22-20261212-234813",
+  "baselinePcbSha256": "fa00103fad9bf267303a0052cb7756646bc947443f6dcda667e5ff9ec08cc7aa",
+  "candidatePcbSha256": "803031888811fbc8188727f366c745f8527c49914c6c18aff94a369b892d5c01",
+  "candidateGerberSha256": "3b38b425f530713607a883a4c5be39962cb13866e52d6a9fab58b6455eeaa22a",
+  "components": 99,
+  "models": 99,
+  "logicPins": 356,
+  "bomUnchanged": true,
+  "erc": 0,
+  "strictDrc": 0,
+  "drcGroups": [
+    {
+      "name": "Clearance Error",
+      "count": 0
+    },
+    {
+      "name": "Clearance Error in the same footprint",
+      "count": 0
+    },
+    {
+      "name": "Physical Error",
+      "count": 0
+    },
+    {
+      "name": "Differential Pair Error",
+      "count": 0
+    },
+    {
+      "name": "Connection Error",
+      "count": 0
+    },
+    {
+      "name": "Netlist Error",
+      "count": 0
+    },
+    {
+      "name": "Panel Interference",
+      "count": 0
+    },
+    {
+      "name": "Creepage Error",
+      "count": 0
+    }
+  ],
+  "lineDelta": {
+    "removed": 4,
+    "added": 5
+  },
+  "viaDelta": {
+    "removed": 0,
+    "added": 2,
+    "net": "GND",
+    "coordinatesMm": [
+      [
+        19.45,
+        1.8
+      ],
+      [
+        20.35,
+        8.25
+      ]
+    ]
+  },
+  "distancesMm": {
+    "C1_to_U3_6": 2.2282460349790822,
+    "C2_to_U3_3": 1.482246157154743,
+    "C1_GND_to_localVia": 0.8189123254659173,
+    "C2_GND_to_localVia": 0.7996200040019015
+  },
+  "C3_1_to_U4_2_mm": 2.247,
+  "pasteViaOverlaps": 0,
+  "GND_inner_plane_area_mm2": 2270.361,
+  "hardwareTested": false
+}
