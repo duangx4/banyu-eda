@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Banyu X1 REV3 · 机器人记录仪 | 板语 B05</title>
-<meta name="description" content="用小车转弯抖动的例子介绍 Banyu X1 的接线和数据记录方式，附硬件模块和 Rev A 至 Rev C 改版记录。">
+<title>板语 X1 · 机器人记录仪 Rev C.6 | B05 改版对照</title>
+<meta name="description" content="对照板语 X1 从 C.2 到 C.6 的 SDIO、CAN、降压和晶振改版，查看原生工程复验结果、参考平面与打样前待测项。">
 <style>
 :root{color-scheme:light dark;--bg:#fff;--ink:#172827;--dim:#536565;--rule:#d7e0dd;--brand:#006854;--wash:#e8f6f0;--warn:#934616;--link:#2454a5}
 @media(prefers-color-scheme:dark){:root{--bg:#111819;--ink:#e8f1ee;--dim:#b0c3be;--rule:#364646;--brand:#81debb;--wash:#16362e;--warn:#ffc395;--link:#9fc2ff}}
@@ -15,29 +15,41 @@ section{padding-block:26px;border-bottom:1px solid var(--rule);scroll-margin-top
 .toggle{gap:0;border:1px solid var(--brand);border-radius:5px;font-size:14px;font-weight:600}.toggle label{position:relative;cursor:pointer}.toggle input{position:absolute;opacity:0}.toggle span{display:block;padding:7px 16px;color:var(--brand)}.toggle input:checked+span{background:var(--brand);color:var(--bg)}
 .graphs{display:grid;grid-template-columns:minmax(0,2.5fr) minmax(240px,1fr);gap:3%;align-items:start}img{display:block;width:100%;height:auto;border:1px solid var(--rule)}figcaption{font-size:13px;margin-top:7px}dl{margin:0}dt{font-size:14px;color:var(--dim)}dd{font-size:21px;font-weight:650;font-variant-numeric:tabular-nums;margin:0 0 12px}.result{color:var(--brand)}.notes{font-size:14px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--rule)}th:first-child,td:first-child{text-align:left}th{background:var(--wash)}td:nth-child(3){font-weight:650}tr:last-child td{border-bottom:0}ul{padding-left:1.25em}li{margin:8px 0}.links{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px}#maps:has(#a:checked) #rev-b,#maps:has(#b:checked) #rev-a{display:none}
 @media(max-width:820px){.graphs{display:block}dl{display:flex;gap:18px;flex-wrap:wrap;margin-top:15px}dd{margin:0;font-size:18px}.heading{gap:10px}section{padding-block:19px}header>div{gap:0;padding-block:8px 0}nav b{padding-block:8px}h1{font-size:26px}h2{font-size:19px}th,td{padding:10px 4px;font-size:14px}nav{gap:14px}footer{gap:10px}}
-@media(max-width:540px){nav{display:grid;grid-template-columns:auto 1fr;gap:0 22px}nav a{padding-block:8px}td:first-child{max-width:126px}dl{gap:12px 20px}.toggle span{padding:8px 13px}}
+@media(max-width:540px){header>div{display:block;padding:9px 5% 0}nav{justify-content:flex-start;gap:0 17px}nav a{padding-block:8px}td:first-child{max-width:126px}dl{gap:12px 20px}.toggle span{padding:8px 13px}}
 @media print{nav,.toggle,footer{display:none}#maps figure{display:block!important;break-inside:avoid}.graphs{display:block}img{max-width:570px}tr{break-inside:avoid}body{font-size:11pt}}
 #maps:has(#c:checked) :is(#rev-a,#rev-b),#maps:has(:is(#a,#b):checked) #rev-c{display:none}
-@media print{#maps #rev-a,#maps #rev-b,#maps #rev-c{display:block!important}}
+#maps:has(#c6:checked) :is(#rev-a,#rev-b,#rev-c),#maps:not(:has(#c6:checked)) #rev-c6{display:none}
 #scope dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:16px 0}
 #scope dt,#scope dd{font-size:16px;margin:0}#scope dt,summary{color:var(--brand);font-weight:650}#scope dd{font-weight:400}
 summary{cursor:pointer;width:fit-content}summary:focus-visible{outline:3px solid var(--link);outline-offset:3px}
 details ul{margin:8px 0 0}details li{margin:4px 0}
+#scope details{margin-top:12px}.compare{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,1fr);gap:4%;align-items:start}
+.metrics{border-top:1px solid var(--rule);font-variant-numeric:tabular-nums}.metrics label{cursor:pointer;position:relative;display:grid;grid-template-columns:176px minmax(0,1fr) 134px;align-items:center;gap:16px;padding:11px 14px;border-bottom:1px solid var(--rule);border-left:3px solid transparent;font-size:14px}
+.metrics input{position:absolute;width:1px;height:1px;opacity:0;scroll-margin-top:320px}.metrics label:has(:checked){background:var(--wash);border-left-color:var(--brand)}.metrics label:has(:focus-visible){outline:2px solid var(--link);outline-offset:-2px}.metrics label:hover{border-left-color:var(--brand)}
+.metrics b,.metrics small{display:block}.metrics b{font-size:15px}.metrics small{font-size:13px;font-weight:400;color:var(--dim)}.metrics strong{font-size:16px;color:var(--brand)}.reading{text-align:right;white-space:nowrap}
+.bars{display:grid;gap:5px}.bars:before,.bars:after{content:'';display:block;height:7px;background:var(--dim);opacity:.58}.bars:after{width:calc(100% * var(--after) / var(--before));background:var(--brand);opacity:1}
+.key{font-size:13px;color:var(--dim)}.key span{margin-right:16px;white-space:nowrap}.key span:before{display:inline-block;content:'';width:20px;height:7px;margin:0 6px 1px 0;background:var(--dim);opacity:.58}.key span+span:before{background:var(--brand);opacity:1}
+.finding{display:none;font-size:15px}.finding h3{margin:0;font-size:18px}.finding a{display:inline-block;margin-top:12px;font-size:14px}.finding p{margin-top:8px}
+#critical:has(#sdio:checked) #sdio-detail,#critical:has(#can:checked) #can-detail,#critical:has(#buck:checked) #buck-detail,#critical:has(#crystal:checked) #crystal-detail{display:block}
+@media(max-width:1000px){.compare{grid-template-columns:1fr;gap:18px}.finding{min-height:164px}}
+@media(max-width:600px){.metrics label{grid-template-columns:minmax(0,1fr) auto;gap:7px 4px;padding:9px}.bars{grid-row:2;grid-column:1/-1;gap:3px}.bars:before,.bars:after{height:4px}.metrics b,.metrics strong{font-size:14px}.metrics small,.reading{font-size:12px}.toggle span{padding:7px 10px}#scope dl{gap:6px 10px}#scope dt,#scope dd{font-size:14px}#scope .links{column-gap:14px}}
+@media print{#maps #rev-a,#maps #rev-b,#maps #rev-c,#maps #rev-c6,.finding,.compare{display:block!important}.metrics,.key{print-color-adjust:exact}.finding{break-inside:avoid;margin-top:14px;min-height:0}.finding a{display:none}}
 </style>
 </head>
 <body>
-<header><div><a class="brand" href="index.html">板语<span>BANYU</span></a><nav aria-label="项目资料"><a href="index.html">陌生板设计手册</a><b aria-current="page">B05 改版记录</b><a href="项目工作流程.html">工作流程图</a><a href="项目规划.html">项目规划图</a></nav></div></header>
+<header><div><a class="brand" href="index.html">板语<span>BANYU</span></a><nav aria-label="项目资料"><a href="index.html">陌生板设计手册</a><b aria-current="page">B05 改版记录</b><a href="omp-base.html">OMP 架构图</a><a href="项目工作流程.html">工作流程图</a><a href="项目规划.html">项目规划图</a></nav></div></header>
 <main>
 <section id="scope">
-<small>B05 · Rev C　/　60 × 45 mm · 四层　/　2026.12.12</small>
-<h1>Banyu X1 REV3 · 机器人记录仪</h1>
-<p>小车一转弯就抖，电机电流也跟着变了吗？把记录仪固定在底盘上，跑完一圈，再对照同一时刻的车身振动、电机电流和电池电压。</p>
+<small>B05 · Rev C.6　/　60 × 45 mm · 四层　/　2026.12.13</small>
+<h1>板语 X1 · 机器人记录仪</h1>
+<p>小车一转弯就抖，电机电流也跟着变了吗？X1 的设计目标是把车身振动、电机电流和电池电压记在同一条时间轴上，跑完一圈就能对照。</p>
+<p class="notes"><strong class="result">C.6 评审包已解压复验，四次改版结果全部保留。</strong> <strong class="warn">尚未放行打样。采集、写卡和 USB 实时查看均待实测。</strong></p>
+<details><summary>接线、硬件模块与采样目标</summary>
 <dl>
 <dt>怎么接</dt><dd>用车上的稳压 5 V 或 USB-C 供电。电流和电压要用外接传感器测，输出接 J4（0～3.0 V）。电池不能直接接 J4。</dd>
-<dt>记什么</dt><dd>板上测三轴加速度、三轴角速度和温湿度，同时记录两路外接信号。</dd>
-<dt>怎么看</dt><dd>数据带时间戳，存到 microSD 卡。接上电脑，还能通过 USB 实时查看。</dd>
+<dt>记什么</dt><dd>计划记录三轴加速度、三轴角速度、温湿度和两路外接信号。</dd>
+<dt>怎么看</dt><dd>计划给数据加时间戳，存入 microSD 卡，并通过 USB 实时查看。</dd>
 </dl>
-<details class="notes"><summary>硬件模块、接口和采样目标</summary>
 <ul>
 <li><b>采集：</b>ICM-42688-P 测运动，SHT40 测温湿度。两路模拟信号经 TLV9062 缓冲后送入主控。</li>
 <li><b>记录：</b>STM32F405 负责采集和写卡。CR1220 纽扣电池只给时钟供电，整板断电后停止采样。</li>
@@ -45,24 +57,76 @@ details ul{margin:8px 0 0}details li{margin:4px 0}
 <li><b>接口：</b>J3 插卡，J5 接 CAN，J6～J8 分别接 UART、I²C、SPI，J9 用于下载和调试。</li>
 <li><b>采样：</b>六轴数据按每秒 1,000 组验收，目标 2,000 组。两路模拟输入各每秒采 1,000 次，温湿度每秒更新一次。</li>
 </ul></details>
-<p class="notes warn"><strong>还没打样。</strong>采集、写卡和 USB 实时查看都还没在实板上验证。</p>
+<p class="links"><a href="#critical">四次改版</a><a href="#package">解压复验</a><a href="#maps">回流图</a><a href="#history">早期版本</a><a href="#next">台架计划</a></p>
+</section>
+<section id="critical">
+<div class="heading"><h2>从 C.2 到 C.6，哪些地方变了？</h2><div class="key"><span>改前</span><span>改后</span>单位 mm · 每行以改前为基准</div></div>
+<div class="compare">
+<div class="metrics" role="group" aria-label="四步改版的几何读数，单位毫米">
+<label><input type="radio" name="change" id="sdio" aria-controls="sdio-detail" checked><span><b>C.3　SDIO</b><small>四根数据主线的长度差</small></span><span class="bars" aria-hidden="true" style="--before:6.174;--after:3.668"></span><span class="reading">6.174 → <strong>3.668</strong></span></label>
+<label><input type="radio" name="change" id="can" aria-controls="can-detail"><span><b>C.4　CAN</b><small>H 与 L 主线的长度差</small></span><span class="bars" aria-hidden="true" style="--before:0.518;--after:0.021"></span><span class="reading">0.518 → <strong>0.021</strong></span></label>
+<label><input type="radio" name="change" id="buck" aria-controls="buck-detail"><span><b>C.5　同步降压</b><small>C5 地端到 PGND 的直距</small></span><span class="bars" aria-hidden="true" style="--before:10.311;--after:8.861"></span><span class="reading">10.311 → <strong>8.861</strong></span></label>
+<label><input type="radio" name="change" id="crystal" aria-controls="crystal-detail"><span><b>C.6　晶振</b><small>负载电容 C15 的支线长度</small></span><span class="bars" aria-hidden="true" style="--before:5.670;--after:2.830"></span><span class="reading">5.670 → <strong>2.830</strong></span></label>
+</div>
+<div aria-live="polite">
+<div class="finding" id="sdio-detail"><h3>从主控到卡座，四条数据线各过两孔</h3>
+<p>调整时钟换层点和 D0 扇出，补长 D2，去掉 D3 小环。数据线与时钟的最大长度差从 13.199 降到 9.149 mm，通过本项目的 10 mm 筛查。</p>
+<p class="warn">D2 到 R19 仍有 10.025 mm 支线。还需核对换层回流、单端阻抗和时序，实测连续写卡的 CRC 错误与超时。</p>
+<a href="https://github.com/duangx4/banyu-eda/blob/main/practice/B05/SDIO.md">查看各线与时钟的差值</a></div>
+<div class="finding" id="can-detail"><h3>两条主线留在顶层，均无过孔</h3>
+<p>H 和 L 分别长 7.112、7.133 mm。同向平行区长 2.970 mm，中心距 0.495 mm。移动 R29 后，通往终端开关的两条支路合计从两孔减到一孔。</p>
+<p class="warn">两端仍有扇出，参考铜缺口分别为 1.158、1.154 mm。差分阻抗与终端两种状态下的通信错误数待核。</p>
+<a href="https://github.com/duangx4/banyu-eda/blob/main/practice/B05/CanPair.md">查看 CAN 主线和终端支路</a></div>
+<div class="finding" id="buck-detail"><h3>5 V 主干分段加宽，调整输出回流</h3>
+<p>顶层 3.123 mm 和底层 2.900 mm 的主干宽度达到 0.50 mm 以上。移动 C4、C5 和地孔，取样线到最近负载孔的中心距增至 1.200 mm。</p>
+<p class="warn">VIN 路径由 4.192 增至 4.485 mm，焊盘出口仍有 0.30 mm 窄段。地端直距只反映位置，压降、纹波、温升和阶跃响应待测。</p>
+<a href="https://github.com/duangx4/banyu-eda/blob/main/practice/B05/BuckLoop.md">查看 5 V 转 3.3 V 回路</a></div>
+<div class="finding" id="crystal-detail"><h3>缩短电容支线，保留两条晶振主线</h3>
+<p>移动 C15 和两颗地孔，负载电容值不变。主控到 Y1 的两条主线仍长 5.042、3.508 mm。Y1 和 C15 地端距地孔分别为 1.050、0.850 mm。</p>
+<p class="warn">顶层和内层地铜检查通过。寄生参数仍需复核，冷启动、起振时间和频偏要在实板上测量。</p>
+<a href="https://github.com/duangx4/banyu-eda/blob/main/practice/B05/CrystalLoop.md">查看晶振负载与接地</a></div>
+</div></div>
+</section>
+<section id="package"><h2>C.6 解压后，四步结果还能复现吗？</h2>
+<p>在嘉立创 EDA 专业版 4.1.128 中，Astra 选择 SDIO 和降压，Sol 选择 CAN 和晶振。每次由本机联调程序确认，板语按固定方案修改上一份已验收工程的副本。原理图和 BOM 保持不变。</p>
+<p>在新目录重开评审包，四步几何读数全部复现。4 个原生文件的摘要、逐件 BOM、13 份 Gerber 的绘图指令和 3 份钻孔文件均一致。ERC、严格 DRC 和八组明细均为零，钢网开口与过孔钻孔无交叠。</p>
+<p class="notes">99 个器件与 99 个模型 · 356 个逻辑脚 · 73 个网络 · 781 段走线 · 206 个过孔（含 77 个地孔）· 模型最小投影净距 0.300 mm</p>
+<p class="links"><a href="omp-base.html">OMP 如何调用改板工具</a><a href="https://github.com/duangx4/banyu-eda/blob/main/practice/B05/CriticalResults.md">四步复验与失败记录</a><a href="https://github.com/duangx4/banyu-eda/blob/main/evidence/omp/chain.json">模型与文件摘要</a></p>
 </section>
 <section id="history">
-<h2>改版记录 · Rev A 至 Rev C</h2>
-<p>Rev A 的 USB 线下有三处参考铜缺口。Rev B 修复后，用户发现排针压到了电阻。B.1 修正五对模型投影重叠，Rev C 又把过孔和无关走线移出 IMU 下方。Rev C 已解压重开，尚未放行打样。</p>
+<h2>早期改版 · Rev A 至 Rev C.2</h2>
+<p>Rev A 的 USB 线下有三处参考铜缺口。Rev B 修复后，用户发现排针压到了电阻。B.1 修正五对模型投影重叠，Rev C 又把过孔和无关走线移出 IMU 下方。<a href="https://github.com/duangx4/banyu-eda/blob/main/practice/B05/C22.md">C.1 移动 C22 附近的过孔</a>，消除钻孔与钢网开口的交叠。C.2 调整两路输入旁路，作为后续四次改版的基线。</p>
+</section>
+<section id="power">
+<div class="heading"><h2>Rev C.2：把输入旁路电容移近 TPS2116</h2><small>原生工程重开复核 · 2026.12.13</small></div>
+<p>针对 USB-C 与外部 5 V 两路输入，移动 C1、C2 并调整短支路，给各自的 GND 焊盘增加局部过孔。C3 与降压器 U4 的输入回路保持原样。</p>
+<table aria-label="输入旁路改版前后对比"><thead><tr><th scope="col">检查项</th><th scope="col">C.1 基线</th><th scope="col">C.2 候选</th></tr></thead><tbody>
+<tr><td>C1.1 → U3.6 中心距</td><td>14.610 mm</td><td>2.228 mm</td></tr>
+<tr><td>C2.1 → U3.3 中心距</td><td>4.561 mm</td><td>1.482 mm</td></tr>
+<tr><td>C3.1 → U4.2 中心距</td><td>2.247 mm</td><td>2.247 mm（未变）</td></tr>
+<tr><td>新增局部 GND 过孔与电容 GND 焊盘距离</td><td>—</td><td>C1：0.819 mm；C2：0.800 mm</td></tr>
+<tr><td>ERC / 严格 DRC</td><td>0 / 0</td><td>0 / 0</td></tr>
+<tr><td>器件 / 逻辑脚 / BOM</td><td>99 / 356 / 基线</td><td>99 / 356 / 不变</td></tr>
+<tr><td>Gerber 钢网与过孔重叠</td><td>—</td><td>0</td></tr>
+</tbody></table>
+<p>本次删除 4 段旧支路，新增 5 段支路和 2 颗 GND 过孔；其他器件、板框及非目标 PCB 图元保持不变。距离是焊盘中心的几何读数，不能单独代表回路电感或电源性能。候选尚未打样，浪涌、压降、纹波、温升和热插拔仍待台架或实板测量。</p>
+<p class="links"><a href="https://github.com/duangx4/banyu-eda/blob/main/practice/B05/PowerBypass.md">C.2 工作单与测量条件</a><a href="https://github.com/duangx4/banyu-eda/blob/main/evidence/banyu-bench/B05/power-bypass-result.json">验收摘要与文件哈希</a></p>
 </section>
 <section id="maps">
-<div class="heading"><h2>USB 与 SD 时钟的参考平面</h2><div class="toggle" role="group" aria-label="回流图版本"><label><input type="radio" name="revision" id="a"><span>Rev A</span></label><label><input type="radio" name="revision" id="b"><span>Rev B</span></label><label><input type="radio" name="revision" id="c" checked><span>Rev C</span></label></div></div>
+<div class="heading"><h2>USB 与 SD 时钟的参考平面</h2><div class="toggle" role="group" aria-label="回流图版本"><label><input type="radio" name="revision" id="a"><span>Rev A</span></label><label><input type="radio" name="revision" id="b"><span>Rev B</span></label><label><input type="radio" name="revision" id="c"><span>Rev C</span></label><label><input type="radio" name="revision" id="c6" checked><span>C.6</span></label></div></div>
 <div class="graphs"><div aria-live="polite">
+<figure id="rev-c6"><a href="b05-c6.png"><img src="b05-c6.png" width="1800" height="1100" alt="C.6 工程复验，USB 线下地铜连续，SD 时钟换层点移近卡座"></a><figcaption>C.6 复验导出 · 图内沿用工程名 Rev C。红色包含时钟换层孔自身的避空。<a href="b05-c6.png">原图</a></figcaption></figure>
 <figure id="rev-c"><a href="b05-c.png"><img src="b05-c.png" width="1800" height="1100" alt="Rev C：USB 线下地铜连续，底层 SD 时钟仅在自身换层处避空"></a><figcaption>Rev C · 红色表示走线中心下方缺少参考铜。<a href="b05-c.png">原图</a></figcaption></figure>
 <figure id="rev-a"><a href="b05-a.png"><img src="b05-a.png" width="1800" height="1100" alt="Rev A：左图 USB 线跨过三处避空，右图 SD 时钟有一段 4.434 mm 的参考铜缺口"></a><figcaption>Rev A · 红色标出走线中心下方缺少参考铜的位置。<a href="b05-a.png">原图</a></figcaption></figure>
 <figure id="rev-b"><a href="b05-b.png"><img src="b05-b.png" width="1800" height="1100" alt="Rev B：左图 USB 数据线下方地铜连续，右图 SD 时钟两端仍有换层孔避空"></a><figcaption>Rev B · SD 时钟换层孔附近仍有约 2.46 mm 自身避空。<a href="b05-b.png">原图</a></figcaption></figure>
 </div><div><dl>
 <div><dt>USB 下方缺口 · A → C</dt><dd class="result">3 处 → 0 处</dd></div>
-<div><dt>主控到 R23 的时钟线长</dt><dd>16.917 → 1.500 mm</dd></div>
-<div><dt>SD 时钟额外缺口</dt><dd>8.335 → 0 mm</dd></div>
-<div><dt>SD_D0 额外缺口 · B → C</dt><dd>7.751 → 2.163 mm</dd></div>
+<div><dt>主控到 R23 的时钟线长 · A → C</dt><dd>16.917 → 1.500 mm</dd></div>
+<div><dt>SD 时钟额外缺口 · A → C</dt><dd>8.335 → 0 mm</dd></div>
+<div><dt>时钟主线总长 · C.2 → C.6</dt><dd>32.056 → 30.512 mm</dd></div>
+<div><dt>D0 主线额外缺口 · C.2 → C.6</dt><dd>2.163 → 1.955 mm</dd></div>
 </dl><p class="notes">左图把顶层数据线投影到 L2 地铜，右图把底层时钟线投影到 L3 电源铜。额外缺口不计同网过孔中心 0.65 mm 半径内的部分。这是几何检查，不能用来推断真实电流分布或丢帧率。</p></div></div>
+<p class="notes">C.6 的时钟主线没有额外缺口。D0 至 D3 的主线仍分别有 1.955、3.136、0.721 和 1.824 mm 的缺口，CMD 为 1.914 mm。这里按<a href="https://github.com/duangx4/banyu-eda/blob/main/practice/B05/CriticalPaths.md">主路径</a>计量，早期全网统计还包含支路。</p>
 </section>
 <section id="mechanical"><h2>从 B.1 到 C：把器件本体纳入验收</h2>
 <p>Rev B 的 99 件模型都有绑定，仍有五对投影重叠：J7/R9、BT1/C25、J5/J9、BT1/SW3、C22/R10。B.1 移动七件器件，三个排针位置有变化。Rev C 解压后重导 OBJ，4,851 对模型最小投影净距为 0.300 mm。没有核实线束、螺钉和插拔行程。</p>
@@ -72,7 +136,7 @@ details ul{margin:8px 0 0}details li{margin:4px 0}
 <tr><td>右半板地 / 电源 / 其他孔</td><td>38 / 31 / 48</td><td>38 / 30 / 46</td></tr>
 <tr><td>SD_CMD 换层孔</td><td>6</td><td>4</td></tr>
 <tr><td>IMU 四线 SPI 换层孔</td><td>8</td><td>8</td></tr>
-<tr><td>SD_D3 额外缺口</td><td>2.093 mm</td><td class="warn">3.205 mm</td></tr></tbody></table>
+<tr><td>SD_D3 全网额外缺口</td><td>2.093 mm</td><td class="warn">3.205 mm</td></tr></tbody></table>
 <p>U5 下方四层铺铜面积均为零，保留必要焊盘和向外引线。晶振区增加四个地孔，USB 输入局部加铜。全板从 204 孔增至 206 孔；右半板从 117 孔降至 114 孔。仍需优化 SPI 换层并复核晶振寄生参数。</p>
 <p class="links"><a href="https://github.com/duangx4/banyu-eda/blob/main/practice/B05/ECO.md">结构纠错记录</a><a href="https://github.com/duangx4/banyu-eda/blob/main/evidence/banyu-bench/B05/component-audit-C.json">器件级数据</a><a href="https://github.com/duangx4/banyu-eda/blob/main/evidence/banyu-bench/B05/revC.json">Rev C 验收</a></p></section>
 <section id="changes">
@@ -94,9 +158,18 @@ details ul{margin:8px 0 0}details li{margin:4px 0}
 <p>这两个数是同一候选叠构下的截面对比，不是整条 USB 的实测阻抗。连接器分叉、同面地铜、保护器件和实际压合参数仍要单独复核。</p>
 <p class="links"><a href="https://tools.jlc.com/jlcTools/index.html#/impedanceCalculatenew">嘉立创阻抗计算器</a><a href="https://www.jlc.com/portal/server_guide_37381.html">官方使用说明</a></p></section>
 <section id="next"><h2>还需要哪些证据？</h2>
-<ul><li>复核 SD 数据线、IMU 时钟和晶振寄生，确认同面铜距、制造公差与阻抗测试条件。</li><li>核对 DMA、ADC 触发链、固件引脚和内存分配，再编译固件。工程师批准后才进入打样和台架测试。</li><li>在线和脱机各记录 30 分钟，按序号检查缺帧与重复，另测拔线和意外掉电。</li></ul>
+<ul><li>打样前复核 SDIO 和 CAN 的参考平面、板厂叠层与阻抗，检查 IMU 时钟、晶振寄生、装配和插拔空间。</li><li>核对 DMA、ADC 触发链、固件引脚和内存分配，再编译固件。工程师批准后才进入打样和台架测试。</li><li>上板测电源纹波与温升、晶振冷启动与频偏、两种终端状态的 CAN 错误计数。在线和脱机各记录 30 分钟，回读校验并检查缺帧、重复、拔线与意外掉电。</li></ul>
+<p><strong>实物展示设想</strong>　让小车依次直行、转弯、停车，在视频和记录里标出同一段转弯，对照角速度、车身振动和电机电流。待取得同一圈实测数据后，再判断抖动和电流变化是否同时出现。</p>
 <p>首轮无工具追问覆盖 5/8 项，统一条件后的候选方案由另一轮请求给出。两次调用都超过请求的输出上限。后续原生建板包含人工布局决策和程序复验，不计为模型独立交付，也不算第三个正式赛事案例。</p>
 <p class="links"><a href="https://github.com/duangx4/banyu-eda/blob/main/evidence/banyu-bench/B05/README.md">首测记录</a><a href="https://github.com/duangx4/banyu-eda/blob/main/evidence/banyu-bench/B05/电气复审.md">Rev A 复审</a><a href="https://github.com/duangx4/banyu-eda/blob/main/practice/B05/RevB.md">Rev B 复跑说明</a><a href="https://github.com/duangx4/banyu-eda/blob/main/evidence/banyu-bench/B05/revB.json">验收数据</a></p></section>
 </main>
 <footer><span>板语 · 嘉立创 EDA 原生设计研究</span><a href="index.html#step-10">返回第 10 步 · 布线与地铜</a></footer>
+<script>
+function showLinkedChange(){
+ const target=document.getElementById(location.hash.slice(1));
+ if(target?.matches('input[name="change"]'))target.checked=true;
+}
+window.addEventListener('hashchange',showLinkedChange);
+showLinkedChange();
+</script>
 </body></html>

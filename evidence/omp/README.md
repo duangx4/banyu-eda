@@ -140,6 +140,42 @@ $bun = './native-replay/omp-research-19.6.0/node_modules/@oven/bun-windows-x64/b
 
 ## 图形交付记录
 
+### 2026-12-13 · C.6 配套网页复验
+
+交付[设计手册](../../docs/index.html)、[X1 改版对照](../../docs/b05.html)、[OMP 架构](../../docs/omp-base.html)、[工作流程](../../docs/项目工作流程.html)和[项目规划](../../docs/项目规划.html)。读数来自[四步工程复验](../../practice/B05/CriticalResults.md)与[联调摘要](chain.json)。[C.6 回流图](../../docs/b05-c6.png)取自同一候选工程的 `return-map.png`，图内保留工程名 Rev C。页面检查未运行编辑器或实物测试。
+
+Windows x64、Node.js 24.15.0、Playwright 1.62.1 与本机 Chrome。在赛项目录运行 `node tools/check-site.cjs`，已安装的 `playwright` 需在 Node 模块搜索路径内。1440 × 900 浅色与 390 × 900 深色均通过。逐章打开 13 章，核对旧入口和晶振直达链接、四组条形图与数值的比例、四版回流图、打印展开、三张交互图共 15 个视图。无页面脚本异常或横向溢出。截图在本机 `native-replay/site-check/`。
+
+两张流程图用 Archify 2.17.0-dev.1，架构图用 2.16.0-dev.0。`visual-check` 在 1440 × 900、1600 × 1000、1920 × 1080、2048 × 1320 四种桌面尺寸均通过。另查看浅色预览和最大尺寸深色截图，节点、连线与结论可见。浏览器记录和截图在本机 `docs/*.visual-check.*`。下列摘要对应生成时的原始字节，工作流程规格当时为 CRLF，仓库中 LF 版本的 SHA-256 为 `8480b7a6c5202f89561fe3a0d224ed8d795c0c436700e61eb7a660e2c91cda40`。
+
+```text
+diagram_type: architecture
+output: docs/omp-base.html
+specification_sha256: 5a4b0ba42ac56fcf7f0df79e795d9a60be565e8c7a4c112276a1b206e1db29ae
+artifact_sha256: 8bd924d35896a9ace22d811fbbe6097c736d3ade002026e8502a66a976fd15dc
+validation: 9/9 showcase, 0 errors, 0 warnings
+visual_review: passed
+correction_rounds: 1
+
+diagram_type: workflow
+output: docs/项目工作流程.html
+specification_sha256: 74688dacbf7cd56d411b8d1694e110fa37d65e850c4e89c1ba50eea50edbda2b
+artifact_sha256: 033ca2b0158bc31aa4246f92bda9e8b59a2efb9ab55f4c315ebc56420d1251d4
+validation: 9/9 showcase, 0 errors, 0 warnings
+visual_review: passed
+correction_rounds: 0
+
+diagram_type: workflow
+output: docs/项目规划.html
+specification_sha256: d7d7b804b1e34f6d84094c0a32293013a91ce763a029ace03fae807bfb8cc694
+artifact_sha256: 6d27d4316227ae8d874b29baf40b9acf34b96da947e500cf9c721e81eedd967b
+validation: 9/9 showcase, 0 errors, 0 warnings
+visual_review: passed
+correction_rounds: 0
+```
+
+### 此前的 555 架构图
+
 [架构图](../../docs/omp-base.html)和[可编辑规格](../../docs/omp-base.architecture.json)由 Archify 2.16 校验。Chrome 对 1440×900、1600×1000、1920×1080、2048×1320 四种桌面尺寸的容纳检查均通过。另在 1440 和 390 像素宽度核对 12 个节点文字和 4 个视图切换，无横向溢出。目视检查 1440×900 浅色和 2048×1320 深色截图，节点文字、连线及结论均可见。
 
 ```text

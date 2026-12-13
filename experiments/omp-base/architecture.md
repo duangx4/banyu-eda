@@ -1,6 +1,6 @@
 # 板语如何建立在 Oh My Pi 上
 
-2026-12-13 · OMP 会话、555 副本改版与 X1 本机审板 · [555 架构图](../../docs/omp-base.html) · [试验复跑](README.md) · [结果](../../evidence/omp/README.md)
+2026-12-13 · OMP 会话、555 副本改版与 X1 本机审板 · [OMP 改板架构图](../../docs/omp-base.html) · [试验复跑](README.md) · [结果](../../evidence/omp/README.md)
 
 **首版用 Bun 加载 OMP SDK，由板语创建受限的 `AgentSession`。** OMP 负责模型、上下文、工具调用和事件流。板语负责提供哪些硬件操作、哪些事实来自工程、哪一份计划获准执行，以及工程是否通过独立验收。保持上游包原样，每次升级先复跑固定工况。
 

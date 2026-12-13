@@ -8,76 +8,75 @@
     "legend": {"mode":"hidden"},
     "views": [
       {
-        "id":"pi-pilot", "label":"Pi 首版", "focus":["edit","pi-core","pi-r4","verify"],
-        "note":"用户选嘉立创工程，说『把呼吸灯从 2 秒改成 4 秒』。Pi AI 接模型，Pi Agent Core 调度 Python 和官方 CLI：读 BOM 算阻值，预览并等用户确认，只改副本，最后独立重开。Codex 只修工具、补测试，失败后由 Pi 重跑。"
+        "id":"pi-pilot", "label":"OMP 首版", "focus":["pi-core","tools","pi-r4","verify"],
+        "note":"Oh My Pi 19.6.0 已接入 Astra 和 Sol。每个会话只开放一个工具，模型选择操作，板语在本机计算和验收。555 的真实模型提案停在待确认，另用模拟会话验证写入。X1 在本机逐次测试确认，连续完成四次 PCB 改版。MCP、Skills 读取和子代理仍待接入。"
       },
       {
-        "id":"first-run", "label":"三项改版", "focus":["baseline","j2","third","compare","rehearsal"],
-        "note":"① 555：Astra、Sol 各通过 4 秒改版、缺参追问、10 秒无合适料号时停止。后两种不写板。② J2：正常替换、反极性、外壳干涉均已用构造输入验证，实际线束和外壳待核对。③ 另选接口或供电改版，验证规则建议、失败拦截和修复后复测。"
+        "id":"first-run", "label":"三项改版", "focus":["baseline","j2","verify","omp-j2","third","validate-cases"],
+        "note":"01 两款模型各通过 555 的 4 秒提案、缺参追问和 10 秒候选不足三项测试。02 J2 原生脚本已通过正常替换、反极性和外壳干涉三项构造测试。接下来用 OMP 复跑，另验实际线束与外壳。03 独立案例待选，B05 用于复杂板复核。"
       },
       {
-        "id":"native", "label":"工程与实测", "focus":["native","b05","review","bench"],
-        "note":"555 Rev B 的非地过孔从 3 减至 0，三档电压仿真约 2.08 秒。B05 Rev C 修复 5 对模型重叠，重开 ERC、DRC 为零。请战队电路组复核 SPI 的 8 个换层孔、晶振保护环与寄生电容、SDIO 回流和叠层。获批后打样，验证固件、采样、写卡和掉电恢复。"
+        "id":"gui", "label":"实时画板", "focus":["tools","pi-r4","gui","verify"],
+        "note":"优先适配现成开源 GUI，参考华秋 EDA 和 DSH 的交互。用户用自然语言提需求，查看方案、确认修改，在嘉立创 EDA 画布跟踪原理图和 PCB 的变化。界面显示进度和验收报告，支持定位、暂停、继续、停止。后续可增加逐步演示模式。"
       },
       {
-        "id":"video", "label":"B 站与抖音", "focus":["short","demo","field"],
-        "note":"第一期用 B05 三维画面开场，实录 555 改版，说明 Codex 参与和已知不足。第二期等 Pi 独立跑通，展示成功和拒绝改板。第三期等实板上电，再对照仿真和实测。抖音竖屏 30～60 秒，B 站横屏 3～5 分钟。宣传片和参赛演示分开制作。"
+        "id":"native", "label":"工程与实测", "focus":["native","b05","review","bypass","bench"],
+        "note":"X1 从 C.2 依次调整 SDIO、CAN、降压回流和晶振支线。C.6 解压重开后四步结果均复现，ERC、严格 DRC、钢网与过孔交叠均为零。待复核回流、阻抗、固件和装配。实物展示可先比较两块 555 的明暗周期。双轴自稳台只是另一项候选，可比较底座倾角和台面偏差。"
       },
       {
-        "id":"race-submit", "label":"参赛交付", "focus":["compare","rehearsal","race","submit"],
-        "note":"确认报名和审核。公开仓库保留连续提交、中文 README、验收表和三案的输入、命令、预期、模型版本、日志及结果。演示目标用户、真实操作、异常、限制与复现。README 和视频带 #嘉立创EDA AI生态热身赛。核对授权和链接，只发布可公开材料。"
+        "id":"race-submit", "label":"视频与参赛", "focus":["short","demo","field","compare","submit"],
+        "note":"先确认立项审核。B 站横屏 3～5 分钟，抖音竖屏 30～60 秒。首期说明 Codex 参与，第二期展示 OMP 成功与拒绝改板，第三期实板上电后再录。参赛视频单独展示真实操作、异常、限制与复现。README 和视频带 #嘉立创EDA AI生态热身赛。"
       }
     ]
   },
   "lanes": [
-    {"id":"product","label":"产品开发"},
-    {"id":"cases","label":"参赛案例"},
+    {"id":"product","label":"开发顺序"},
+    {"id":"cases","label":"案例与验收"},
     {"id":"hardware","label":"硬件复核"},
     {"id":"media","label":"视频计划"}
   ],
   "phases": [
-    {"id":"scope","label":"原型与工程验证","fromCol":0,"toCol":1},
-    {"id":"develop","label":"下一步 · Pi 独立改版","fromCol":2,"toCol":3,"variant":"emphasis"},
-    {"id":"scale","label":"复测与参赛交付","fromCol":4,"toCol":5,"variant":"security"}
+    {"id":"scope","label":"已接入 · OMP 与原生工程工具","fromCol":0,"toCol":1,"variant":"emphasis"},
+    {"id":"develop","label":"副本改版 · 555 已复验，J2 待接入","fromCol":2,"toCol":3},
+    {"id":"scale","label":"实时绘图、复测与交付","fromCol":4,"toCol":5,"variant":"security"}
   ],
-  "mainPath":["edit","tools","pi-core","pi-r4","verify","submit"],
+  "mainPath":["pi-core","tools","pi-r4","omp-j2","gui","validate-cases","submit"],
   "nodes":[
-    {"id":"edit","lane":"product","col":0,"type":"frontend","label":"原生工程读写","sublabel":"已完成 · 嘉立创 CLI 保存重开","width":160,"height":58},
-    {"id":"tools","lane":"product","col":1,"type":"backend","label":"专用改版工具","sublabel":"已完成 · 读料、计算、修改副本","width":160,"height":58},
-    {"id":"pi-core","lane":"product","col":2,"type":"cloud","label":"接入 Pi Agent","sublabel":"未完成 · 统一入口与工具调用","width":160,"height":58},
-    {"id":"pi-r4","lane":"product","col":3,"type":"frontend","label":"Pi 独立改 555","sublabel":"未完成 · 预览、确认、改副本","width":160,"height":58},
-    {"id":"verify","lane":"product","col":4,"type":"security","label":"Pi 结果验收","sublabel":"未完成 · 独立读回与差异报告","width":160,"height":58},
-    {"id":"submit","lane":"product","col":5,"type":"database","label":"提交比赛版本","sublabel":"未完成 · 仓库、验收表与视频","width":160,"height":58},
-    {"id":"baseline","lane":"cases","col":0,"type":"backend","label":"01 · 555 周期","sublabel":"已完成 · 双模型各过三种工况","width":160,"height":58},
-    {"id":"j2","lane":"cases","col":1,"type":"security","label":"02 · J2 接口","sublabel":"部分完成 · 测试已过，待试装","width":160,"height":58},
-    {"id":"third","lane":"cases","col":2,"type":"external","label":"03 · 选定新题","sublabel":"未完成 · 接口或供电改版","width":160,"height":58},
-    {"id":"compare","lane":"cases","col":3,"type":"backend","label":"三案接入 Pi","sublabel":"未完成 · 异常拦截、手工对照","width":160,"height":58},
-    {"id":"rehearsal","lane":"cases","col":4,"type":"security","label":"新环境复跑","sublabel":"未完成 · 同一版本、三份记录","width":160,"height":58},
-    {"id":"race","lane":"cases","col":5,"type":"external","label":"参赛演示","sublabel":"未完成 · 实录操作和异常处理","width":160,"height":58},
-    {"id":"native","lane":"hardware","col":0,"type":"backend","label":"555 原生重建","sublabel":"已完成 · Rev B · 21 件，已仿真","width":160,"height":58},
-    {"id":"b05","lane":"hardware","col":1,"type":"backend","label":"B05 工程复验","sublabel":"已完成 · Rev C · 四层，99 件","width":160,"height":58},
-    {"id":"review","lane":"hardware","col":2,"type":"security","label":"战队电路组评审","sublabel":"未完成 · 换层孔、晶振与回流","width":160,"height":58},
-    {"id":"bench","lane":"hardware","col":4,"type":"external","label":"打样与台架测试","sublabel":"未完成 · 装配、固件与上电","width":160,"height":58},
-    {"id":"short","lane":"media","col":1,"type":"external","label":"第一期 · 原型","sublabel":"未完成 · B05 特写与改版实录","width":160,"height":58},
-    {"id":"demo","lane":"media","col":3,"type":"external","label":"第二期 · Pi","sublabel":"未完成 · 独立跑通 555 后录制","width":160,"height":58},
-    {"id":"field","lane":"media","col":4,"type":"external","label":"第三期 · 实板","sublabel":"未完成 · 对照仿真和实测","width":160,"height":58}
+    {"id":"pi-core","lane":"product","col":0,"type":"cloud","label":"P0 · OMP 会话","sublabel":"已接入 · Astra 与 Sol","width":160,"height":58},
+    {"id":"tools","lane":"product","col":1,"type":"backend","label":"P1 · 嘉立创 EDA","sublabel":"已验证 · CLI 保存与重开","width":160,"height":58},
+    {"id":"pi-r4","lane":"product","col":2,"type":"frontend","label":"P2 · 555 改版","sublabel":"双模型预览 · 另测写入","width":160,"height":58},
+    {"id":"omp-j2","lane":"product","col":3,"type":"security","label":"P3 · 接入 J2","sublabel":"待验证 · 替换与错误拦截","width":160,"height":58},
+    {"id":"gui","lane":"product","col":4,"type":"frontend","label":"P4 · 实时绘图 GUI","sublabel":"待选型 · 看进度、随时暂停","width":160,"height":58},
+    {"id":"validate-cases","lane":"product","col":5,"type":"backend","label":"P5 · 03 与 B05","sublabel":"待测 · 新案例与复杂板复核","width":160,"height":58},
+    {"id":"baseline","lane":"cases","col":0,"type":"backend","label":"01 · 555 周期","sublabel":"已验证 · 双模型各过三工况","width":160,"height":58},
+    {"id":"j2","lane":"cases","col":1,"type":"backend","label":"02 · J2 电池接口","sublabel":"已验证 · 三项构造工况通过","width":160,"height":58},
+    {"id":"verify","lane":"cases","col":2,"type":"security","label":"555 独立验收","sublabel":"已重开 · 仅 R4 改变","width":160,"height":58},
+    {"id":"third","lane":"cases","col":3,"type":"external","label":"03 · 独立案例待选","sublabel":"按前两案暴露的问题选题","width":160,"height":58},
+    {"id":"compare","lane":"cases","col":4,"type":"security","label":"三案复跑与对照","sublabel":"待做 · 记录耗时与返工次数","width":160,"height":58},
+    {"id":"submit","lane":"cases","col":5,"type":"database","label":"P6 · 参赛交付","sublabel":"待交付 · 仓库、验收表、视频","width":160,"height":58},
+    {"id":"native","lane":"hardware","col":0,"type":"backend","label":"555 原生重建","sublabel":"已仿真 · Rev B · 21 件","width":160,"height":58},
+    {"id":"b05","lane":"hardware","col":1,"type":"backend","label":"B05 Rev C 工程复验","sublabel":"已完成 · 四层板，99 件","width":160,"height":58},
+    {"id":"review","lane":"hardware","col":2,"type":"security","label":"战队电路组初审","sublabel":"已完成 · 已收到审板意见","width":160,"height":58},
+    {"id":"bypass","lane":"hardware","col":3,"type":"backend","label":"X1 · C.2 → C.6","sublabel":"已复验 · 四步连续改版","width":160,"height":58},
+    {"id":"bench","lane":"hardware","col":4,"type":"external","label":"打样与台架测试","sublabel":"待放行 · 先核回流与阻抗","width":160,"height":58},
+    {"id":"short","lane":"media","col":1,"type":"external","label":"第一期 · 原型","sublabel":"待录 · B05 特写与 555 改版","width":160,"height":58},
+    {"id":"demo","lane":"media","col":3,"type":"external","label":"第二期 · OMP","sublabel":"待录 · 副本改版与异常拦截","width":160,"height":58},
+    {"id":"field","lane":"media","col":4,"type":"external","label":"第三期 · 实板","sublabel":"待上电 · 对照仿真与实测","width":160,"height":58}
   ],
   "edges":[
-    {"from":"edit","to":"tools"}, {"from":"tools","to":"pi-core"}, {"from":"pi-core","to":"pi-r4"},
-    {"from":"pi-r4","to":"verify"}, {"from":"verify","to":"submit","label":"验收通过"},
-    {"from":"edit","to":"baseline","role":"branch"}, {"from":"tools","to":"j2","role":"branch"},
-    {"from":"baseline","to":"j2","variant":"dashed"}, {"from":"j2","to":"third","variant":"dashed"},
-    {"from":"third","to":"compare"}, {"from":"pi-r4","to":"compare","role":"branch"},
-    {"from":"compare","to":"rehearsal"}, {"from":"rehearsal","to":"verify","variant":"security"},
-    {"from":"rehearsal","to":"race"}, {"from":"race","to":"submit"},
+    {"from":"pi-core","to":"tools"}, {"from":"tools","to":"pi-r4"}, {"from":"pi-r4","to":"omp-j2"},
+    {"from":"omp-j2","to":"gui"}, {"from":"gui","to":"validate-cases"}, {"from":"validate-cases","to":"submit"},
+    {"from":"baseline","to":"j2","variant":"dashed"}, {"from":"j2","to":"tools","variant":"dashed"},
+    {"from":"pi-r4","to":"verify","role":"branch"}, {"from":"verify","to":"third","variant":"dashed"},
+    {"from":"omp-j2","to":"third","role":"branch"}, {"from":"third","to":"compare"}, {"from":"compare","to":"submit","variant":"security"},
     {"from":"baseline","to":"native","variant":"dashed","role":"branch"}, {"from":"native","to":"b05","variant":"dashed"},
-    {"from":"b05","to":"review"}, {"from":"review","to":"bench","label":"工程师批准","variant":"security"},
+    {"from":"b05","to":"review"}, {"from":"review","to":"bypass"}, {"from":"bypass","to":"bench","label":"批准后","variant":"security"},
     {"from":"b05","to":"short","role":"branch"}, {"from":"short","to":"demo","variant":"dashed"},
     {"from":"demo","to":"field","variant":"dashed"}, {"from":"bench","to":"field"}
   ],
   "cards":[
-    {"dot":"emerald","title":"已完成 · 截至 2026.12.12","items":["555 的 R4 从 1.5 MΩ 换成 3.0 MΩ，预计周期 4.159 秒。原有 134 段走线、15 个过孔不变。","两块原生板都没做实测。B05 属于研发评测，不算第三个参赛案例。"]},
-    {"dot":"cyan","title":"下一步 · 不靠 Codex 接手","items":["12/15 至 01/04：封装读料、改板和验收工具。让 Pi 把呼吸灯从 2 秒改成 4 秒。","01/05 至 01/23：接入三案，对比手工耗时和返工次数。缺参数就追问，没合适的料就停。"]},
-    {"dot":"amber","title":"待交付 · 目标 2027.02.12","items":["先确认立项审核。01/24 至 02/02：换台电脑复跑，录参赛演示。02/03 起锁定版本、核对授权并提交。","B 站、抖音按实际进展分三期发布。实板测试单独安排，不影响软件复跑。"]}
+    {"dot":"cyan","title":"555 · 把呼吸周期从 2 秒改到 4 秒","items":["两款模型都提出将 R4 从 1.5 MΩ 改为 3 MΩ，预测周期 4.159 秒。另用模拟确认写入副本，134 段走线与 15 个过孔不变。","V1、V2 在 3.7 V 下的仿真周期为 2.080 秒和 4.160 秒。实板可并排点亮，用同一秒表核对明暗周期，尚未实测。"]},
+    {"dot":"emerald","title":"X1 · 四次改版保留了哪些结果","items":["截至 2026.12.13，C.6 评审包解压复验通过。四个原生文件、BOM、13 份 Gerber 绘图指令和 3 份钻孔文件一致。","模型选操作，本机程序改副本。确认来自联调测试，仍待工程师放行。后续计划用 Bridge 展示画布变化，Computer Use 按需授权。"]},
+    {"dot":"amber","title":"参赛计划 · 目标 2027.02.12","items":["下一步让 OMP 复跑 J2 三种工况，再选第三案。B05 用于复杂工程复核。双轴自稳台仅是实物展示候选，尚未立项。","换台电脑复跑同一版本的三个案例，公开输入、命令、模型版本、预期结果和日志。核对授权与链接后提交。"]}
   ]
 }

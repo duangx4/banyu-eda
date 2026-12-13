@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>板语 · 陌生板设计手册</title>
-<meta name="description" content="板语的嘉立创 EDA 原生设计手册。跟随 13 步温湿度仪设计示例，对照 B05 机器人记录仪 Rev C 与 555 的工程记录。">
+<meta name="description" content="跟随 13 步温湿度仪设计示例，对照板语 X1 机器人记录仪 Rev C.6 的连续改版、OMP 工具调用和 555 原生工程记录。">
 <style>
 :root{color-scheme:light dark;--bg:#fff;--ink:#172827;--dim:#536565;--rule:#d7e0dd;--brand:#006854;--wash:#e8f6f0;--warn:#934616;--tint:#f6f8f7;--link:#2454a5}
 @media(prefers-color-scheme:dark){:root{--bg:#111819;--ink:#e8f1ee;--dim:#a3b9b5;--rule:#364646;--brand:#81debb;--wash:#16362e;--warn:#fbb57c;--tint:#172122;--link:#9fc2ff}}
@@ -14,10 +14,10 @@ main{display:grid;grid-template-columns:218px minmax(0,1fr);gap:4%;padding-top:3
 @media print{header nav,aside,select,.pager,footer,figure{display:none}main{display:block}article{break-before:page}article:first-child{break-before:auto}.cols{display:block}.reference{border:0;padding:0}details:not([open])>*{display:block}body{font-size:11pt}.meta{color:#034}}
 .metrics{margin:14px 0;padding:6px 0;border-block:1px solid var(--rule)}.metrics div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:6px 0}.metrics dt{font-size:14px;font-weight:400;color:var(--dim)}.metrics dd{margin:0;font:600 17px/1.5 Consolas,monospace;color:var(--brand);white-space:nowrap}.reference .source{display:block;margin-top:10px}header nav{flex-wrap:wrap;row-gap:0}
 .reference details{margin-top:16px}.reference details .source{font-size:13px}.reference strong{color:var(--ink)}
-@media(max-width:540px){header nav{display:grid;grid-template-columns:auto 1fr;gap:0 22px}header nav>*{padding-block:8px}}
+@media(max-width:540px){header nav{gap:0 17px}header nav>*{padding-block:8px}}
 </style>
-<header><div><a href="#step-01" class="brand">板语<span>BANYU</span></a><nav aria-label="项目资料"><b>陌生板设计手册</b><a href="b05.html">B05 改版记录</a><a href="项目工作流程.html">工作流程图</a><a href="项目规划.html">项目规划图</a></nav></div></header>
-<main><aside aria-label="章节目录"><nav id="toc"></nav></aside><section><select id="jump" aria-label="选择设计阶段"></select><div id="reader"></div><footer>板语 · 嘉立创 EDA 原生设计研究　/　2026.12.12　/　<a href="#step-13">盲测与交付标准</a>　/　<a href="https://github.com/duangx4/banyu-eda">GitHub 仓库</a>　/　<a href="Archify-LICENSE.txt">Archify 许可</a></footer></section></main>
+<header><div><a href="#step-01" class="brand">板语<span>BANYU</span></a><nav aria-label="项目资料"><b aria-current="page">陌生板设计手册</b><a href="b05.html">B05 改版记录</a><a href="omp-base.html">OMP 架构图</a><a href="项目工作流程.html">工作流程图</a><a href="项目规划.html">项目规划图</a></nav></div></header>
+<main><aside aria-label="章节目录"><nav id="toc"></nav></aside><section><select id="jump" aria-label="选择设计阶段"></select><div id="reader"></div><footer>板语 · 嘉立创 EDA 原生设计研究　/　2026.12.13　/　<a href="#step-13">盲测与交付标准</a>　/　<a href="https://github.com/duangx4/banyu-eda">GitHub 仓库</a>　/　<a href="Archify-LICENSE.txt">Archify 许可</a></footer></section></main>
 <noscript>请查看同目录的项目工作流程和项目规划两张图。</noscript>
 <script>
 const groups=['需求与方案','电气设计','原生工程','验证与交付'];
@@ -137,11 +137,11 @@ const x1=[
  ['子单元也要入图','9 个功能区','STM32 电源脚和双运放第二通道是独立子单元。分别落图后，按物理器件合并核对，不能多算一颗芯片。','scope'],
  ['逐针一致还缺什么？','356 脚','原理图和 PCB 都与连接表一致。另按按键符号检查 1、2 脚和 3、4 脚的常通关系，防止把复位信号永久拉低。','scope'],
  ['先锁定机械接口','60 × 45 mm','B.1 保留四角 M2 孔和针序，但 J5、J7、J9 的坐标已变。USB-C 与卡座向板边插拔，实际线束、螺钉和外壳仍需试装。','mechanical'],
- ['靠近哪一个焊盘？','2.511 mm','把 C25 从板边移到主控旁，到最近 VDD 焊盘的直线距离由 23.698 mm 缩至 2.511 mm。直距不能代替回路电感测量。','changes'],
- ['USB 下方还有地铜吗？','3 处 → 0 处','Rev A 的四个非数据过孔形成三处缺口。Rev B 调整过孔后，Gerber 复核两条数据线都没有跨过 L2 缺口。','maps'],
- ['时钟改善，数据线呢？','D3 仍待改','从 B 到 C，D0 的额外缺口从 7.751 缩至 2.163 mm，但 D3 从 2.093 增至 3.205 mm。改版后要对照整组网络。','mechanical'],
- ['模型齐全仍会穿模','4,851 对','Rev B 的 99 件模型都已绑定，但有五对投影重叠。B.1 调整了七件位置，Rev C 重导模型后最小投影净距为 0.300 mm。','mechanical'],
- ['工程可打开，硬件待测','8 组 DRC','压缩包解压到新目录，重新打开后 ERC 和严格 DRC 均为零。连续写卡、拔线和断电恢复仍待实板验证。','next']
+ ['电容靠近哪一个焊盘？','14.610 → 2.228 mm','C.2 把 C1 移到电源选择器 U3 的输入脚旁，给两颗旁路电容各加一颗地孔。C.5 又调整了降压回路，C5 地端到 PGND 的直距降至 8.861 mm。纹波仍待实测。','power'],
+ ['等长和回流分开查','6.174 → 3.668 mm','C.3 缩小 SDIO 数据主线的组内长度差，去掉 D3 小环，四根主线各两孔。D3 仍有 1.824 mm 的参考铜缺口。C.4 的 CAN 主线长度差降至 0.021 mm，阻抗待核。','critical'],
+ ['晶振支线缩短后复查什么？','5.670 → 2.830 mm','C.6 移动 C15 和两颗地孔，负载电容值和两条晶振主线长度不变。复查地铜后，还要在实板上测冷启动、起振时间和频偏。','crystal'],
+ ['模型齐全仍会穿模','4,851 对','Rev B 已绑定 99 件模型，仍有五对投影重叠。B.1 调整七件位置，C.6 复验时最小投影净距为 0.300 mm。还需试装线束和外壳。','mechanical'],
+ ['前几次改版还保留着吗？','四步结果全部复现','C.6 评审包解压到新目录后，四个原生文件、逐件 BOM、13 份 Gerber 的绘图指令和三份钻孔文件一致。ERC 和严格 DRC 均为零，写卡与掉电恢复待测。','package']
 ];
 const pictures=[['schematic-preview.png','原生 555 原理图'],['layers.png','555 顶层丝印与装配图'],['models.png','555 零件网格俯视图']];
 // Snapshot: evidence/555-native/verification.json. Raw project outputs stay local.
@@ -171,13 +171,13 @@ function page(i){
  <h1 tabindex="-1">${title}</h1><p class="lead">${question}</p><div class="cols"><div>
  <blockquote>${example}</blockquote><dl><dt>模型判断</dt><dd>${model}</dd><dt>板语执行</dt><dd>${program}</dd><dt>交付与验收</dt><dd>${output}</dd><dt class="stop">何时停下或返回</dt><dd>${failure}</dd></dl>
  <details><summary>${i===12?'盲测对照与记录指标':'展开工程示例与复核要点'}</summary><p>${review}</p></details></div>
- <div class="reference"><div class="eyebrow">B05　/　机器人记录仪 · Rev C</div><h2>${caseTitle}</h2>
+ <div class="reference"><div class="eyebrow">B05　/　板语 X1 · Rev C.6 改版记录</div><h2>${caseTitle}</h2>
  <p><strong>${metric}</strong>。${observation}</p>
  <a class="source" href="b05.html#${anchor}">查看 B05 改版记录 →</a>
- ${i>=8?'<figure><a href="b05.html#maps"><img src="b05-c.png" alt="Rev C 的 USB 与 SD 时钟参考平面"><figcaption>Rev C · 参考平面投影</figcaption></a></figure>':'<figure><a href="项目工作流程.html"><img src="workflow-preview.png" alt="板语工作流程图预览"><figcaption>完整工作流程图</figcaption></a></figure>'}
+ ${i>=8?'<figure><a href="b05.html#maps"><img src="b05-c6.png" alt="C.6 复验的 USB 与 SD 时钟参考平面"><figcaption>C.6 复验 · 对照四版参考平面</figcaption></a></figure>':'<figure><a href="项目工作流程.html"><img src="workflow-preview.png" alt="板语工作流程图预览"><figcaption>完整工作流程图</figcaption></a></figure>'}
  <details><summary>555 原生重建对照</summary>${proof(pic)}<p>${evidence}</p>
  <a class="source" href="https://github.com/duangx4/banyu-eda/blob/main/evidence/555-native/verification.json">查看 555 验收数据</a></details>
- <div class="refdata"><b>验证范围</b>B04 是教学示例。B05 已完成工程复验，尚未进行实板测试。</div></div></div>`;
+ <div class="refdata"><b>验证范围</b>B04 是教学示例。X1 由模型选操作，本机逐步测试确认后改副本，尚未打样。<a class="source" href="omp-base.html">查看 OMP 预览、确认与验收流程</a></div></div></div>`;
  const img=article.querySelector('details img');
  if(img)img.onerror=()=>img.closest('figure').replaceWith(article.querySelector('template').content.cloneNode(true));
  return article;

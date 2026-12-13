@@ -7,19 +7,20 @@
     "quality_profile": "showcase",
     "legend": {"mode":"hidden"},
     "views": [
-      {"id":"session","label":"OMP 会话","focus":["request","host","loop","model"],"note":"板语为每项需求创建独立会话。Astra 与 Sol 分别决定是否调用预览工具。OMP 把工具结果带回下一轮，板语核对两轮的模型标识。"},
-      {"id":"preview","label":"555 工程预览","focus":["loop","preview","bom","gate"],"note":"嘉立创从基准副本导出 BOM。板语核对 21 件物料并计算候选阻值。缺参时追问，目标误差超出范围时停止。"},
-      {"id":"approval","label":"确认与执行","focus":["gate","executor","board"],"note":"两个模型的 4 秒方案都停在待确认。用户在本机确认后，板语复核工程版本、需求和料号，仅在新副本上修改 R4。写入测试单独使用模拟确认。"},
-      {"id":"evidence","label":"独立验收","focus":["board","verify","proof","review"],"note":"板语在独立会话中重开工程，逐项比对原理图、PCB 和 BOM。此次副本通过编辑器检查，尚未打样或测量实物。"}
+      {"id":"session","label":"OMP 会话","focus":["request","host","loop","model"],"note":"每次会话只开放一个工具。模型按需求选择预览、选版或追问。555 最多请求两轮，X1 审板与 PCB 改版各请求一轮。模型没有工程写入和批准权限。"},
+      {"id":"preview","label":"555 周期预览","focus":["loop","preview","bom","gate"],"note":"板语从嘉立创副本导出 BOM，核对 21 件物料，计算阻值和周期。工具结果可回传模型。两款模型的 4 秒提案都停在待确认，缺参时追问，10 秒目标因候选不足停止。副本写入另用模拟会话测试。"},
+      {"id":"x1","label":"X1 只读审板","focus":["model","loop","preview","bom"],"note":"Astra 和 Sol 分别选择复核上一步候选。模型会话结束后，板语在本机对照 C.5 与 C.6。工程几何和检查结果留在本机，只读审板到此结束。"},
+      {"id":"approval","label":"PCB 确认与执行","focus":["preview","gate","executor","board"],"note":"模型从 C22、输入旁路、SDIO、CAN、降压和晶振六项操作中选一项。本机核对基线、需求和方案摘要。C.2 至 C.6 的四次执行均使用一次性联调测试确认。每次只写新副本，验收通过才能交给下一步。"},
+      {"id":"evidence","label":"独立验收","focus":["board","verify","proof","review"],"note":"另开会话核对原生工程、BOM 和目标几何。C.6 评审包解压后，四个原生文件、13 份 Gerber 的绘图指令及三份钻孔文件均一致。工程师仍需复核回流与阻抗，尚未打样。"}
     ]
   },
   "components": [
-    {"id":"request","type":"frontend","label":"用户需求","sublabel":"周期改到 4 秒，保留走线","pos":[42,54],"size":[184,68]},
+    {"id":"request","type":"frontend","label":"用户需求","sublabel":"改周期、审板或调走线","pos":[42,54],"size":[184,68]},
     {"id":"host","type":"backend","label":"OMP 会话","sublabel":"SDK · 工具清单与上下文","pos":[328,54],"size":[184,68]},
-    {"id":"loop","type":"messagebus","label":"Agent Core","sublabel":"调用工具并回传结果","pos":[614,54],"size":[184,68]},
+    {"id":"loop","type":"messagebus","label":"Agent Core","sublabel":"每个会话仅开放一个工具","pos":[614,54],"size":[184,68]},
     {"id":"model","type":"cloud","label":"pi-ai 模型接口","sublabel":"Astra 与 Sol 实测","pos":[900,54],"size":[184,68]},
-    {"id":"bom","type":"database","label":"555 基准数据","sublabel":"V1 副本导出的 BOM","pos":[900,230],"size":[184,68]},
-    {"id":"preview","type":"backend","label":"板语只读预览","sublabel":"Python 核算阻值与误差","pos":[614,230],"size":[184,68]},
+    {"id":"bom","type":"database","label":"本机工程基线","sublabel":"555 物料表或 X1 副本","pos":[900,230],"size":[184,68]},
+    {"id":"preview","type":"backend","label":"板语只读工具","sublabel":"审板或生成改版提案","pos":[614,230],"size":[184,68]},
     {"id":"gate","type":"security","label":"本机确认方案","sublabel":"绑定版本、规格和方案摘要","pos":[328,230],"size":[184,68]},
     {"id":"executor","type":"backend","label":"板语改版执行器","sublabel":"每次确认仅可执行一次","pos":[42,230],"size":[184,68]},
     {"id":"board","type":"external","label":"嘉立创 EDA","sublabel":"仅保存原生工程副本","pos":[42,406],"size":[184,68]},
@@ -41,8 +42,8 @@
     {"from":"proof","to":"review","label":"提交审查"}
   ],
   "cards": [
-    {"dot":"cyan","title":"真实模型 · 只读预览","items":["4 秒目标选中 3 MΩ 的 R4，预计周期 4.159 秒。","缺少周期时直接追问。10 秒目标超出候选范围。"]},
-    {"dot":"amber","title":"测试确认 · 只改副本","items":["执行器复查原工程与预览副本，核对位号和料号。","拒绝、重复提交或保存超时后，原确认均失效。"]},
-    {"dot":"emerald","title":"保存重开 · 独立验收","items":["核对 60 个针脚、21 个封装、134 段走线和 15 个过孔。","仅 R4 变化。ERC 和严格 DRC 均为零，尚未打样。"]}
+    {"dot":"cyan","title":"555 · 预览与写入分开验证","items":["双模型预览选中 3 MΩ 的 R4，预测周期 4.159 秒。","模拟确认后重开副本，仅 R4 改变。60 脚、134 段走线和 15 个过孔保持不变。"]},
+    {"dot":"amber","title":"X1 · 按顺序连续改版","items":["Astra 选择 SDIO 和降压，Sol 选择 CAN 和晶振。","逐次测试确认，本机程序执行固定方案。每次重开验收通过后才继续。"]},
+    {"dot":"emerald","title":"C.6 · 解压复验","items":["四步结果均复现。99 个器件、356 个逻辑脚、73 个网络，ERC 与严格 DRC 均为零。","尚未放行打样，写卡和起振等实物表现待测。"]}
   ]
 }

@@ -17,32 +17,74 @@ fs.mkdirSync(out, {recursive: true});
         await p.evaluate(()=>Promise.all([...document.images].filter(i=>i.offsetWidth).map(i=>i.decode())));
         assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),p.url());
       };
+      await p.goto(new URL('陌生板设计手册.html#step-11',base).href);
+      await p.locator('#toc a[href="#step-11"][aria-current]').waitFor({state:'attached'});
+      await p.locator('.reference a[href="b05.html#crystal"]').click();
+      await p.locator('#crystal-detail').waitFor();
       await p.goto(new URL('index.html',base).href);
       assert.equal(await p.locator('#toc a').count(),13);
+      const anchors = new Set();
       for(let i=1;i<=13;i++){
         const id=`step-${String(i).padStart(2,'0')}`;
         if(width===390)await p.selectOption('#jump',id);
         else await p.locator(`#toc a[href="#${id}"]`).click();
         await p.locator(`#toc a[aria-current][href="#${id}"]`).waitFor({state:'attached'});
-        assert.match(await p.locator('.eyebrow').innerText(),/Rev C/);
+        assert.match(await p.locator('.eyebrow').innerText(),/Rev C\.6/);
+        for(const hash of await p.locator('.reference a[href^="b05.html#"]').evaluateAll(links=>links.map(a=>a.hash)))anchors.add(hash);
         await check();
       }
+      await p.screenshot({path:`${out}/manual-${width}.png`});
       await p.locator('.reference summary').click();
       await check();
+      await p.evaluate(()=>window.dispatchEvent(new Event('beforeprint')));
+      assert.equal(await p.locator('#reader article').count(),13);
+      await p.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
+      assert.equal(await p.locator('#reader article').count(),1);
       await p.locator('nav a[href="b05.html"]').click();
-      await p.locator('#rev-c').waitFor({timeout:10000});
+      await p.locator('#rev-c6').waitFor({timeout:10000});
+      for(const hash of anchors)assert.equal(await p.locator(hash).count(),1,hash);
+      assert(await p.locator('#sdio-detail').isVisible());
       await check();
       await p.screenshot({path:`${out}/b05-${width}.png`});
-      for (const rev of ['a','b','c']) {
+      for (const change of ['can','buck','crystal','sdio']) {
+        await p.locator(`label:has(#${change})`).click();
+        assert.equal(await p.locator('.finding:visible').count(),1);
+        assert(await p.locator(`#${change}-detail`).isVisible());
+        const {before,after,ratio}=await p.locator(`label:has(#${change})`).evaluate(label=>{
+          const bars=label.querySelector('.bars');
+          const [before,after]=label.querySelector('.reading').textContent.split(' → ').map(Number);
+          return {before,after,ratio:parseFloat(getComputedStyle(bars,'::after').width)/bars.offsetWidth};
+        });
+        assert(Math.abs(ratio-after/before)<0.01,change);
+        await check();
+      }
+      await p.locator('#scope summary').click();
+      await check();
+      for (const rev of ['a','b','c','c6']) {
         await p.locator(`label:has(#${rev})`).click();
         assert.equal(await p.locator('figure:visible').count(),1);
         assert(await p.locator(`#rev-${rev}`).isVisible());
         await check();
       }
       await p.emulateMedia({media:'print'});
-      assert.equal(await p.locator('figure:visible').count(),3);
+      assert.equal(await p.locator('figure:visible').count(),4);
+      assert.equal(await p.locator('.finding:visible').count(),4);
+      await p.emulateMedia({media:'screen'});
+      for (const name of ['omp-base','项目工作流程','项目规划']) {
+        const file=`${name}.html`;
+        await p.goto(new URL('b05.html',base).href);
+        await p.locator(`nav a[href="${file}"]`).click();
+        const buttons=p.locator('[data-guided-view-id]');
+        await buttons.first().waitFor({state:'attached'});
+        assert.equal(await buttons.count(),5,file);
+        for (const button of await buttons.all()) {
+          await button.click({timeout:5000});
+          assert.equal(await button.getAttribute('aria-pressed'),'true',file);
+          await check();
+        }
+      }
       assert.deepEqual(errors,[]);
-      console.log(width, '13 chapters, 3 figures, print OK');
+      console.log(width, '13 chapters, deep links, 4 comparisons, 4 maps, print, 15 diagram views OK');
       await p.close();
     }
   } finally {await browser.close();}
