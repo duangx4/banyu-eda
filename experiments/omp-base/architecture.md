@@ -1,0 +1,51 @@
+# 板语如何建立在 Oh My Pi 上
+
+2026-12-13 · 架构调查与 P0 离线试验 · [架构图](../../docs/omp-base.html) · [试验复跑](README.md) · [结果](../../evidence/omp/README.md)
+
+**首版用 Bun 加载 OMP SDK，由板语创建受限的 `AgentSession`。** OMP 负责模型、上下文、工具调用和事件流。板语负责提供哪些硬件操作、哪些事实来自工程、哪一份计划获准执行，以及工程是否通过独立验收。保持上游包原样，每次升级先复跑固定工况。
+
+这个分工解决了 555 现有流程中的一个具体问题。[自然语言入口](../../practice/555-breathing/tools/timing_agent.py)的预览只到目标周期和保留约束。[执行脚本](../../practice/555-breathing/tools/revise_timing.py)从新导出的 BOM 计算 R4，保存 `plan.json` 后紧接着修改副本。用户应该能在这两步之间看到 R4 的前后值、料号、预测周期和误差，再决定是否执行。本轮已把计算单独接入会话，使用存档 BOM，停在待确认。
+
+## 一次工具调用怎样完成
+
+核对对象为 [Oh My Pi 上游](https://github.com/can1357/oh-my-pi)发布在 npm 的 [pi-coding-agent](https://www.npmjs.com/package/@oh-my-pi/pi-coding-agent/v/19.6.0)、[pi-agent-core](https://www.npmjs.com/package/@oh-my-pi/pi-agent-core/v/19.6.0) 和 [pi-ai](https://www.npmjs.com/package/@oh-my-pi/pi-ai/v/19.6.0) 19.6.0。版本、下载来源与完整性摘要见 [package-lock.json](package-lock.json)。下表行号对应安装后 `node_modules/@oh-my-pi/` 下的包内源码，按该版本复核。
+
+| 环节 | 上游实现与定位 | 板语接法 |
+| --- | --- | --- |
+| 会话组装 | `pi-coding-agent/src/sdk.ts` 的 `createAgentSession`（2056）、工具选择（4348、5043）和 Agent 初始化（约 5545） | 每项任务传入工作目录、模型、设置、会话存储和工具。启动时核对注册表、活动工具和发给模型的工具。 |
+| 模型请求 | `pi-ai/src/stream.ts` 的 `streamSimple`（878）统一流式响应。`pi-ai/src/providers/mock.ts` 的 `registerMockApi`（279）可接入本地测试模型。 | 本轮用预置响应驱动真实 SDK，比较时固定提供方、请求模型和预算，记录返回模型与用量。 |
+| 工具调度 | `pi-agent-core/src/agent.ts`（2236）进入 `agentLoop`。`agent-loop.ts`（3451、3612、4041）处理调用、执行工具并回填结果。 | 工具定义声明参数和审批等级。模型传结构化值，板语决定调用哪个本地程序。每次工具执行结束可能先于有序写入对话历史，用 `toolCallId` 关联。 |
+| 会话事件 | `pi-coding-agent/src/session/agent-session.ts` 的 `subscribe`（7369）、`prompt`（10414）、`abort`（14490）、`setModel`（15140） | 后续界面订阅事件报告进度。终止推理后单独检查 EDA 作业状态，防止重复写入。 |
+| 记忆与恢复 | `pi-coding-agent/src/session/session-manager.ts` 的 `appendMessage`（4582）、`buildSessionContext`（5049）、`branch`（5146）、`inMemory`（5866） | 测试每项用独立内存会话。产品保存会话及其对应的工程版本。切换分支或压缩上下文后，重新读取当前工程和批准记录。 |
+
+## 接入选择
+
+| 方式 | 适用情况 | 首版处理 |
+| --- | --- | --- |
+| 完整 SDK 会话 | 可以显式传入模型、工具、技能和存储，保留上游会话管理。需 Bun 和匹配的原生依赖。 | 已跑通。作为本机入口，保留现有 Python 和 EDA JavaScript。 |
+| CLI 与 RPC | 适合独立进程和已有前端。`pi-coding-agent/src/modes/rpc/rpc-mode.ts`（2159、2405、2453、2699）提供事件、输入、中止和状态查询。 | GUI 阶段复核。先将会话事件映射为用户能理解的改板进度。 |
+| 直接使用 Agent Core | 提供消息循环和工具调用。宿主需自行接好技能发现、历史、上下文管理等能力。 | 暂不另建宿主，保留作运行环境受限时的备选。 |
+
+### 配置中容易遗漏的三点
+
+1. **显式工具清单。** `toolNames` 选择活动工具。SDK 的 `restrictToolNames: true` 配合 `allowRestrictedCustomTools: true`，才能在受限会话中启用列名的 `customTools`。本轮只注册 `banyu_preview_555`。参数仅含秒数或 `null`，以及必须为真的 `preserveRouting`。`approval: "read"` 是工具声明，实际读写边界由工具实现和进程权限决定。
+2. **MCP 与子代理。** 该版 `sdk.ts`（3252、4352）在受限模式下关闭 MCP 管理器及传入的 `mcpTools`。即便配置 `enableMCP: true` 也受前者约束。`task/executor.ts`（6007、6069、6159）对子会话也处理权限范围。首版通过明确注册的板语工具调用 CLI。后续要用 MCP 时，可让板语在工具内部调用固定服务和方法。先验证只读能力，限制同一副本同时只有一个写入者。
+3. **Skills 的可见性。** `system-prompt.ts`（475、1075）生成默认列表时检查活动工具能否读取 `skill://`。下一阶段用 `skills` 显式指定 [赛项布局 Skill](../../.agents/skills/easyeda-pcb-layout/SKILL.md) 与本机 EasyEDA API 资料，提供只读、限定资源列表的 `readsSkillUris` 工具。通过检查模型输入和实际读取记录验证可见性。技能说明、完整文档与工具权限分开管理。
+
+MCP、技能读取、子代理和 GUI 部分目前是源码调查与设计。当前五项试验关闭了这些入口。研发时让 OMP 编写、调试 Python 和 JavaScript 的环境，应使用独立目录与测试副本。用于验收的会话只接收已审查的工具，保留原始验证程序和答案，便于比较两种运行条件。
+
+## 下一项可验收的开发
+
+| 步骤 | 要改动的接口与验收条件 |
+| --- | --- |
+| P0 真实模型 | 将 [probe.mjs](probe.mjs) 的模拟端替换为网关模型，保留相同的受限工具。按 [模型工作单](../../evidence/model/README.md) 先 Astra 再 Sol。只发自然语言，不给工具调用答案。模型要自主选择预览或追问。记录请求和返回的标识、工具参数、用量与重试。 |
+| P1 读取工程 | 把固定 BOM 替换为只读基准副本的新导出。复用 `build_native.export`、`verify_native.bom`，记录基准文件哈希、EDA 版本和导出摘要。版本不匹配、缺少 C3 或 R4 时停止。 |
+| P2 确认与改版 | 从 `revise_timing.run` 拆出独立的计划与执行入口，保留原命令做回归。确认记录绑定 `runId`、基准哈希、规格、方案摘要和允许变更的位号。宿主收到用户确认后复查并只消费一次。模拟旧版本、拒绝、重复提交和保存超时，均不得重复写入。 |
+| P2 独立验收 | 从新会话重开工程，复用 `verify_native.verify` 和 `check_readback`。按 [555 验收表](../../cases/555-r4/README.md) 核对原理图、PCB、BOM、针脚、几何、ERC、严格 DRC 及基准哈希。结果来自读回文件。验收失败时保留副本与失败项。 |
+| P3 可迁移性 | 用 [J2](../../cases/j2-connector/README.md) 验证同一审批与证据流程，只换器件工具与检查条件。正常替换、反极性、壳体干涉分别判定。实际线束与装配另测。 |
+
+要区分两类成绩。本次实测覆盖调用链和程序约束。后续模型即使会调用 `banyu_preview_555`，仍然只是使用已有算法与候选清单。验证独立选料和计算时，只给模型真实题面、基准事实、可核验的物料资料及通用工具，将专用脚本与预期答案留给外部验收。两类结果分开登记。
+
+## 来源与发布范围
+
+项目按 [当届规则摘要](../../rules/赛事规则.md) 保留原创工具、测试、来源和执行记录。上述 OMP 包声明 MIT。这里通过依赖引用，仓库只收录板语的代码、试验资料和锁文件。若后续分发依赖或打包可执行文件，随包核对并保留相应 `LICENSE`、`THIRD-PARTY-NOTICES` 和各依赖要求的声明。[图形查看器许可](../../docs/Archify-LICENSE.txt)随图提供。

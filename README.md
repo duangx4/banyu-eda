@@ -65,6 +65,12 @@ GitHub Pages 从 `main` 分支的 `docs/` 发布。只在该目录放置可公�
 
 555 工程的离线检查和仿真命令见 [练习说明](practice/555-breathing/README.md)。命令会根据本机安装位置和工具版本执行，结果写入新的本地证据目录。
 
+## OMP 基座实验
+
+[交互架构图](https://duangx4.github.io/banyu-eda/omp-base.html) · [源码研究与接入方案](experiments/omp-base/architecture.md) · [安装与复跑](experiments/omp-base/README.md) · [实验记录](evidence/omp/README.md)
+
+Oh My Pi 19.6.0 的 SDK 会话已能调用板语的 555 只读工具。预置模拟回复驱动五项离线检查，覆盖周期预览、缺参追问、料号不足、请求写入和走线约束冲突。真实模型自主调用、确认后改副本和独立重开仍待联调。
+
 ## 赛事案例
 
 1. [555 R4 改版](cases/555-r4/README.md)，验证结构化变更、电气计算、工程读回和同版 BOM。

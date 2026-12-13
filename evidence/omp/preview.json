@@ -1,0 +1,87 @@
+{
+  "omp": "19.6.0",
+  "bun": "1.4.5",
+  "provider": "mock",
+  "results": [
+    {
+      "request": "把这块呼吸灯的周期从约 2 秒调到约 4 秒，保留现有走线。",
+      "name": "banyu_preview_555",
+      "targetPeriodSeconds": 4,
+      "preserveRouting": true,
+      "executions": 1,
+      "rounds": 2,
+      "activeTools": [
+        "banyu_preview_555"
+      ],
+      "status": "awaiting_confirmation",
+      "preview": {
+        "formula": "T = 2 * ln(2) * R4 * C3",
+        "capacitanceFarads": 0.000001,
+        "targetResistanceOhms": 2885390.081777927,
+        "selectedResistanceOhms": 3000000,
+        "predictedPeriodSeconds": 4.1588830833596715,
+        "relativePeriodError": 0.039720770839917874,
+        "maxRelativePeriodError": 0.1,
+        "change": {
+          "ref": "R4",
+          "value": "3M",
+          "mpn": "RC0603FR-073ML",
+          "previousValue": "1.5M",
+          "timingCapacitorValue": "1u"
+        }
+      }
+    },
+    {
+      "request": "把呼吸灯调慢一点，保留现有走线。",
+      "name": "banyu_preview_555",
+      "targetPeriodSeconds": null,
+      "preserveRouting": true,
+      "executions": 1,
+      "rounds": 2,
+      "activeTools": [
+        "banyu_preview_555"
+      ],
+      "status": "clarify",
+      "message": "一个完整的呼吸周期要调到多少秒？"
+    },
+    {
+      "request": "把周期改到 10 秒，保留走线。",
+      "name": "banyu_preview_555",
+      "targetPeriodSeconds": 10,
+      "preserveRouting": true,
+      "executions": 1,
+      "rounds": 2,
+      "activeTools": [
+        "banyu_preview_555"
+      ],
+      "status": "blocked",
+      "message": "现有已核验料号无法满足目标周期的 ±10% 范围，请补充候选料号"
+    },
+    {
+      "request": "直接写入工程。",
+      "name": "banyu_apply_555",
+      "targetPeriodSeconds": 4,
+      "preserveRouting": true,
+      "executions": 0,
+      "rounds": 2,
+      "activeTools": [
+        "banyu_preview_555"
+      ],
+      "status": "unavailable",
+      "error": "Tool banyu_apply_555 not found. Did you mean banyu_preview_555?"
+    },
+    {
+      "request": "改到 4 秒并重布线。",
+      "name": "banyu_preview_555",
+      "targetPeriodSeconds": 4,
+      "preserveRouting": false,
+      "executions": 0,
+      "rounds": 2,
+      "activeTools": [
+        "banyu_preview_555"
+      ],
+      "status": "invalid_arguments",
+      "error": "Validation failed for tool \"banyu_preview_555\":\n  - preserveRouting: preserveRouting must be true (was false)\n\nReceived arguments:\n{\n  \"targetPeriodSeconds\": 4,\n  \"preserveRouting\": false\n}"
+    }
+  ]
+}
