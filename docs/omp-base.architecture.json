@@ -8,20 +8,20 @@
     "legend": {"mode":"hidden"},
     "views": [
       {"id":"session","label":"OMP 会话","focus":["request","host","loop","model"],"note":"板语用 SDK 创建独立会话，列出允许的工具。OMP 负责向模型发出请求、调度工具，并把结果带回下一轮。离线实验使用预设的模拟回复。"},
-      {"id":"preview","label":"555 离线预览","focus":["loop","preview","bom","gate"],"note":"预览工具读取存档 BOM 并核算候选阻值。目标缺失时追问，料号不满足误差要求时停止。模型无法调用写入操作。"},
-      {"id":"approval","label":"确认与执行","focus":["gate","executor","board"],"note":"待接入。用户确认具体料号、阻值和保留范围。执行器核对基准版本和提案，二者匹配才允许修改新副本。"},
-      {"id":"evidence","label":"独立验收","focus":["board","verify","proof","review"],"note":"既有脚本在新会话重开工程，核对图板和 BOM。接入 OMP 后仍由独立程序出具结论，实物和打样另行审查。"}
+      {"id":"preview","label":"555 工程预览","focus":["loop","preview","bom","gate"],"note":"嘉立创从基准副本导出 BOM。板语核对 21 件物料并计算候选阻值。缺参时追问，目标误差超出范围时停止。"},
+      {"id":"approval","label":"确认与执行","focus":["gate","executor","board"],"note":"模型只可预览。用户在本机确认方案摘要，板语复核工程版本、需求和料号，随后仅在新副本上修改 R4。测试使用模拟确认。"},
+      {"id":"evidence","label":"独立验收","focus":["board","verify","proof","review"],"note":"板语在独立会话中重开工程，逐项比对原理图、PCB 和 BOM。此次副本通过编辑器检查，尚未打样或测量实物。"}
     ]
   },
   "components": [
     {"id":"request","type":"frontend","label":"用户需求","sublabel":"周期改到 4 秒，保留走线","pos":[42,54],"size":[184,68]},
     {"id":"host","type":"backend","label":"OMP 会话","sublabel":"SDK · 工具清单与上下文","pos":[328,54],"size":[184,68]},
     {"id":"loop","type":"messagebus","label":"Agent Core","sublabel":"调用工具并回传结果","pos":[614,54],"size":[184,68]},
-    {"id":"model","type":"cloud","label":"pi-ai 模型接口","sublabel":"本次使用本地模拟模型","pos":[900,54],"size":[184,68]},
-    {"id":"bom","type":"database","label":"555 基准数据","sublabel":"V1 存档 BOM 与候选料号","pos":[900,230],"size":[184,68]},
+    {"id":"model","type":"cloud","label":"pi-ai 模型接口","sublabel":"模拟调用通过 · 网关 403","pos":[900,54],"size":[184,68]},
+    {"id":"bom","type":"database","label":"555 基准数据","sublabel":"V1 副本导出的 BOM","pos":[900,230],"size":[184,68]},
     {"id":"preview","type":"backend","label":"板语只读预览","sublabel":"Python 核算阻值与误差","pos":[614,230],"size":[184,68]},
-    {"id":"gate","type":"security","label":"用户确认方案","sublabel":"待接入 · 核对版本与范围","pos":[328,230],"size":[184,68]},
-    {"id":"executor","type":"backend","label":"板语改版执行器","sublabel":"待接入 · 单次执行已批方案","pos":[42,230],"size":[184,68]},
+    {"id":"gate","type":"security","label":"本机确认方案","sublabel":"绑定版本、规格和方案摘要","pos":[328,230],"size":[184,68]},
+    {"id":"executor","type":"backend","label":"板语改版执行器","sublabel":"每次确认仅可执行一次","pos":[42,230],"size":[184,68]},
     {"id":"board","type":"external","label":"嘉立创 EDA","sublabel":"仅保存原生工程副本","pos":[42,406],"size":[184,68]},
     {"id":"verify","type":"security","label":"独立验收程序","sublabel":"图板、BOM、网络与几何","pos":[328,406],"size":[184,68]},
     {"id":"proof","type":"database","label":"同版验收记录","sublabel":"基准哈希、差异与检查项","pos":[614,406],"size":[184,68]},
@@ -41,8 +41,8 @@
     {"from":"proof","to":"review","label":"提交审查"}
   ],
   "cards": [
-    {"dot":"cyan","title":"本轮实验 · 只读预览","items":["OMP 19.6.0 使用预置工具调用，板语读取存档 BOM。","R4 候选为 3 MΩ，预测周期 4.159 秒，误差约 3.97%。"]},
-    {"dot":"amber","title":"待接入 · 确认后改副本","items":["模型提出方案，用户决定是否执行。基准或料号变化时重新确认。","执行超时先读回副本状态，避免重复写入。"]},
-    {"dot":"emerald","title":"已有脚本 · 独立验收","items":["重开后比对 60 个针脚和 21 个封装，核查 134 段走线与 15 个过孔。","正式改版还需真实模型运行记录和同版工程。"]}
+    {"dot":"cyan","title":"OMP 预览 · 模拟调用","items":["嘉立创导出基准 BOM。4 秒目标选中 3 MΩ 的 R4。","标称周期 4.159 秒。10 秒目标超出候选范围。"]},
+    {"dot":"amber","title":"测试确认 · 只改副本","items":["执行器复查原工程与预览副本，核对位号和料号。","拒绝、重复提交或保存超时后，原确认均失效。"]},
+    {"dot":"emerald","title":"保存重开 · 独立验收","items":["核对 60 个针脚、21 个封装、134 段走线和 15 个过孔。","仅 R4 变化。ERC 和严格 DRC 均为零，尚未打样。"]}
   ]
 }

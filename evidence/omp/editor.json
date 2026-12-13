@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-13",
+  "omp": "19.6.0",
+  "bun": "1.4.5",
+  "python": "3.12.7",
+  "editor": "4.1.128.eafc08c8",
+  "provider": "mock",
+  "decisionSource": "fixture",
+  "independentRuns": 2,
+  "ready": {
+    "sessionsPerRun": 3,
+    "baselineUnchanged": true,
+    "repeatedDecisionRejected": true,
+    "changedRefs": ["R4"],
+    "previous": {"value": "1.5M", "mpn": "RC0603FR-071M5L"},
+    "selected": {"value": "3M", "mpn": "RC0603FR-073ML"},
+    "predictedPeriodSeconds": 4.1588830833596715,
+    "schematicPins": 60,
+    "pcbPins": 60,
+    "parts": 21,
+    "lines": 134,
+    "vias": 15,
+    "geometrySha256": "d8ee110cb316a9f363069d216a78223233c8460c8851b08236d30b447b8779d5",
+    "erc": 0,
+    "strictDrc": 0,
+    "gerberCrcPassed": true
+  },
+  "clarify": {"editorSessions": 0},
+  "blocked": {"targetPeriodSeconds": 10, "editorSessions": 1, "revisionCreated": false},
+  "hardwareTested": false,
+  "gatewayChecks": [
+    {"modelRequested": "gpt-6.2-astra", "modelReturned": null, "httpStatus": 403, "toolCalls": 0},
+    {"modelRequested": "gpt-6.2-sol", "modelReturned": null, "httpStatus": 403, "toolCalls": 0}
+  ]
+}

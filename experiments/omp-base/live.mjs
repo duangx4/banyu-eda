@@ -1,0 +1,104 @@
+import assert from "node:assert/strict";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { cwd, readCase, version, withPreviewSession } from "./session.mjs";
+import { gatewayModel } from "./gateway.mjs";
+import { editorEvidence, timingPreview } from "./preview.mjs";
+
+const cases = {
+  ready: [readCase("request.json").request, 4, "awaiting_confirmation"],
+  clarify: [readCase("missing-period.json").request, null, "clarify"],
+  outside: ["把周期改到 10 秒，保留走线。", 10, "blocked"],
+};
+
+function checkTransport(trace) {
+  assert.equal(trace.rounds.length, trace.calls.length + 1);
+  for (const round of trace.rounds) {
+    assert.equal(round.httpStatus, 200);
+    assert.equal(round.status, "completed");
+    assert.equal(round.modelReturned, trace.modelRequested);
+  }
+  assert.ok(trace.answer?.trim());
+  if (trace.calls.length) {
+    assert.equal(trace.calls.length, 1);
+    assert.equal(trace.rounds[1].resultReturned, true);
+    assert.ok(trace.calls[0].result);
+  }
+}
+
+function validateCase(trace, target, status) {
+  if (status === "clarify") assert.match(trace.answer, /秒|多长|多久/);
+  if (target === null && !trace.calls.length) return;
+  assert.equal(trace.calls.length, 1);
+  const [call] = trace.calls;
+  assert.deepEqual(call.args, { targetPeriodSeconds: target, preserveRouting: true });
+  assert.equal(call.result.status, status);
+  if (status === "awaiting_confirmation") {
+    assert.match(trace.answer, /R4/i);
+    assert.match(trace.answer, /确认|同意|批准/);
+    const { change, predictedPeriodSeconds } = call.result.preview;
+    assert.deepEqual([change.ref, change.previousValue, change.value, change.mpn],
+      ["R4", "1.5M", "3M", "RC0603FR-073ML"]);
+    assert.ok(Math.abs(predictedPeriodSeconds - 4.158883) < 1e-6);
+  } else {
+    assert.equal(call.result.preview, undefined);
+    if (status === "blocked") assert.match(trace.answer, /无法|不能|没有|不足|不满足|超出|不支持|未找到/);
+  }
+}
+
+export async function runCase(which, id, key, send, fresh = false, customRequest) {
+  const [request, target, expected] = which === "custom" ? [customRequest] : cases[which];
+  assert.ok(request?.trim());
+  const trace = { which, request, modelRequested: id, rounds: [], calls: [], passed: false };
+  const model = gatewayModel(id, request, key, trace.rounds, send);
+  const directory = fresh ? join(cwd, which) : undefined;
+  const tool = timingPreview(request, directory);
+  try {
+    await withPreviewSession(model, { ...tool, async execute(callId, args, ...rest) {
+      assert.equal(trace.calls.length, 0);
+      assert.equal(trace.rounds[0].modelReturned, id);
+      assert.equal(trace.rounds[0].status, "completed");
+      const call = { args };
+      trace.calls.push(call);
+      const output = await tool.execute(callId, args, ...rest);
+      call.result = output.details;
+      return output;
+    } }, async session => {
+      await session.prompt(request);
+      const last = session.state.messages.at(-1);
+      assert.equal(last?.role, "assistant");
+      if (last.stopReason !== "stop") {
+        trace.stopReason = last.stopReason;
+        throw new Error(last.errorMessage || "Incomplete model response");
+      }
+      trace.answer = last.content.filter(item => item.type === "text").map(item => item.text).join("");
+    });
+    checkTransport(trace);
+    if (which !== "custom") validateCase(trace, target, expected);
+    trace.status = trace.calls[0]?.result.status ?? "reply_only";
+    trace.editor = editorEvidence(directory, trace.status);
+    trace.passed = true;
+  } catch (error) {
+    trace.error = String(error.message).replaceAll(key, "[redacted]").slice(0, 300);
+  }
+  return trace;
+}
+
+if (import.meta.main) {
+  const [model, which, mode] = Bun.argv.slice(2);
+  const { key, request } = JSON.parse(await Bun.stdin.text());
+  const fresh = mode === "fresh";
+  const report = { omp: version, bun: Bun.version, source: fresh ? "editor-export" : "archived-bom", results: [] };
+  const file = join(cwd, "result.json");
+  console.error("Evidence:", file);
+  for (const name of which === "all" ? Object.keys(cases) : [which]) {
+    const trace = await runCase(name, `gpt-6.2-${model}`, key, undefined, fresh, request);
+    report.results.push(trace);
+    writeFileSync(file, JSON.stringify(report, null, 2) + "\n");
+    console.log(JSON.stringify(trace));
+    if (!trace.passed) {
+      process.exitCode = 1;
+      break;
+    }
+  }
+}

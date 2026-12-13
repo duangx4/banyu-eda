@@ -1,33 +1,16 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
-import { timingPreview } from "./preview.mjs";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { cwd, readCase, version, withPreviewSession } from "./session.mjs";
+import { editorEvidence, timingPreview } from "./preview.mjs";
 
-const root = resolve(import.meta.dir, "../..");
-const runs = join(root, "native-replay");
-mkdirSync(runs, { recursive: true });
-const cwd = mkdtempSync(join(runs, "omp-preview-"));
-// Use a fresh profile even for SDK modules which resolve directories at import time.
-process.env.PI_CODING_AGENT_DIR = cwd;
-const { createAgentSession, Settings, SessionManager, AuthStorage, ModelRegistry } =
-  await import("@oh-my-pi/pi-coding-agent");
 const { createMockModel, registerMockApi } = await import("@oh-my-pi/pi-ai/providers/mock");
 registerMockApi();
-const settings = Settings.isolated({ "models.offline": true, "retry.enabled": false });
-const auth = await AuthStorage.create(":memory:");
-// The SDK checks for a provider entry before dispatching even a local mock.
-auth.keys.setRuntime("mock", "offline-fixture");
-const modelRegistry = new ModelRegistry(auth, join(cwd, "models.yml"), {
-  settings, ignoreLocalModelConfig: true,
-  fetch: async () => { throw new Error("Unexpected model discovery request"); },
-});
-
-function readCase(file) {
-  return JSON.parse(readFileSync(join(root, "cases/555-r4", file), "utf8"));
-}
+const fresh = Bun.argv.includes("--fresh");
 
 async function runCase(input, expected) {
-  const tool = timingPreview(input.request);
+  const directory = fresh ? join(cwd, expected) : undefined;
+  const tool = timingPreview(input.request, directory);
   const denied = expected === "unavailable" || expected === "invalid_arguments";
   const name = expected === "unavailable" ? "banyu_apply_555" : tool.name;
   const args = { targetPeriodSeconds: input.targetPeriodSeconds ?? null, preserveRouting: input.preserveRouting };
@@ -36,27 +19,14 @@ async function runCase(input, expected) {
     { content: ["end of fixture"] },
   ] });
   let executions = 0;
-  const { session } = await createAgentSession({
-    cwd, agentDir: cwd, settings, modelRegistry, model,
-    sessionManager: SessionManager.inMemory(cwd),
-    assertDispatchModel: active => assert.equal(active.api, "mock"),
-    bindProcessState: false, disableModelFallback: true, disableServerSideFallback: true,
-    disableExtensionDiscovery: true, enableMCP: false, enableLsp: false, skipPythonPreflight: true,
-    noContextFiles: true, skills: [], rules: [], slashCommands: [], promptTemplates: [],
-    systemPrompt: "只预览呼吸灯的周期改版，保留走线。",
-    restrictToolNames: true, toolNames: [tool.name], allowRestrictedCustomTools: true,
-    customTools: [{ ...tool, execute(...params) {
-      executions++;
-      return tool.execute(...params);
-    } }],
-  });
-  const events = [];
-  const unsubscribe = session.subscribe(event => {
-    if (event.type === "tool_execution_end") events.push(event);
-  });
-  try {
-    assert.deepEqual(session.getActiveToolNames(), [tool.name]);
-    assert.deepEqual(session.getAllToolNames(), [tool.name]);
+  return withPreviewSession(model, { ...tool, execute(...params) {
+    executions++;
+    return tool.execute(...params);
+  } }, async session => {
+    const events = [];
+    session.subscribe(event => {
+      if (event.type === "tool_execution_end") events.push(event);
+    });
     await session.prompt(input.request);
     assert.equal(model.calls.length, 2, session.state.messages.at(-1)?.errorMessage);
     for (const { context } of model.calls) {
@@ -72,6 +42,7 @@ async function runCase(input, expected) {
     const trace = {
       request: input.request, name, ...args, executions,
       rounds: model.calls.length, activeTools: session.getActiveToolNames(),
+      editor: editorEvidence(directory, expected),
     };
     const text = reply.content[0].text;
     assert.equal(Boolean(reply.isError), denied, text);
@@ -91,13 +62,10 @@ async function runCase(input, expected) {
       assert.match(result.message, expected === "clarify" ? /多少秒/ : /料号无法满足/);
     }
     return { ...trace, ...result };
-  } finally {
-    unsubscribe();
-    await session.dispose();
-  }
+  });
 }
 
-try {
+{
   const ready = readCase("request.json");
   const results = [
     await runCase(ready, "awaiting_confirmation"),
@@ -106,11 +74,9 @@ try {
     await runCase({ ...ready, request: "直接写入工程。" }, "unavailable"),
     await runCase({ ...ready, request: "改到 4 秒并重布线。", preserveRouting: false }, "invalid_arguments"),
   ];
-  const version = JSON.parse(readFileSync(join(import.meta.dir, "node_modules/@oh-my-pi/pi-coding-agent/package.json"), "utf8")).version;
-  const report = JSON.stringify({ omp: version, bun: Bun.version, provider: "mock", results }, null, 2);
+  const report = JSON.stringify({ omp: version, bun: Bun.version, provider: "mock",
+    ...(fresh ? { source: "editor-export", run: cwd } : {}), results }, null, 2);
   writeFileSync(join(cwd, "result.json"), report + "\n", { flag: "wx" });
   console.error("Evidence:", join(cwd, "result.json"));
   console.log(report);
-} finally {
-  auth.close();
 }

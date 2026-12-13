@@ -35,9 +35,13 @@ def validate_request(request):
         raise ValueError("此用例要求保留现有 PCB 布局和走线")
 
 
+def file_hashes(directory):
+    return {p.relative_to(directory).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sorted(directory.rglob("*")) if p.is_file()}
+
+
 def baseline_hashes():
-    return {p.relative_to(BASELINE).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
-            for p in sorted(BASELINE.rglob("*")) if p.is_file()}
+    return file_hashes(BASELINE)
 
 
 def plan(request, parts):
@@ -78,6 +82,51 @@ def check_readback(directory, change):
             raise ValueError(f"{filename} 的 {change['ref']} 阻值或料号与改版计划不符")
 
 
+def read_baseline(output, report):
+    report["stage"] = "read_baseline"
+    report["doctor"] = cli("doctor")
+    if not (report["doctor"]["connected"] and report["doctor"]["versionMatch"]):
+        raise RuntimeError("请启动版本匹配的嘉立创EDA专业版")
+    baseline = output / "v1"
+    baseline.mkdir()
+    source_copy = baseline / BASELINE.name
+    shutil.copytree(BASELINE, source_copy)
+    if file_hashes(source_copy) != report["baselineSha256"]:
+        raise ValueError("基准副本与读取前的工程不符")
+    export(source_copy / "Breathe.eprj3", baseline, report)
+    _, parts = bom(baseline / "BOM.csv")
+    expected = {ref: {key: part[key] for key in ("value", "mpn", "footprint")}
+                for ref, part in SPEC["parts"].items()}
+    if parts != expected:
+        raise ValueError("新导出的 BOM 与已验证的 555 基准不符")
+    return parts
+
+
+def apply_and_verify(output, revision, report):
+    report["stage"] = "apply"
+    revised = output / "v2"
+    revised.mkdir()
+    target_copy = revised / BASELINE.name
+    shutil.copytree(output / "v1" / BASELINE.name, target_copy)
+    if file_hashes(target_copy) != report["baselineSha256"] or baseline_hashes() != report["baselineSha256"]:
+        raise ValueError("写入前的副本或原始基准已变更")
+    target = target_copy / "Breathe.eprj3"
+    change = revision["change"]
+    report["write"] = run_editor(target, "revise", report, change=change)
+    report["stage"] = "reopen_and_verify"
+    export(target, revised, report)
+    if (len(report["sessions"]) != 3 or len({entry["sessionId"] for entry in report["sessions"]}) != 3
+            or not all(entry["closed"] for entry in report["sessions"])):
+        raise RuntimeError("基准检查、改版及保存重开应使用三个独立会话")
+    verification = verify(output, change)
+    save(output / "verification.json", verification)
+    if not verification["passed"]:
+        raise RuntimeError(f"独立验收失败 {verification['errors']}")
+    check_readback(revised, change)
+    report["stage"] = "complete"
+    report["passed"] = True
+
+
 def run(arguments):
     output = arguments.output.resolve()
     if output.is_relative_to(BASELINE.resolve()):
@@ -91,38 +140,13 @@ def run(arguments):
         save(output / "request.json", request)
         validate_request(request)
 
-        report["stage"] = "read_baseline"
         before = baseline_hashes()
         report["baselineSha256"] = before
-        report["doctor"] = cli("doctor")
-        if not (report["doctor"]["connected"] and report["doctor"]["versionMatch"]):
-            raise RuntimeError("请启动版本匹配的嘉立创EDA专业版")
-        baseline, revised = output / "v1", output / "v2"
-        source_copy = baseline / BASELINE.name
-        shutil.copytree(BASELINE, source_copy)
-        export(source_copy / "Breathe.eprj3", baseline, report)
-        _, parts = bom(baseline / "BOM.csv")
+        parts = read_baseline(output, report)
         report["stage"] = "plan"
         revision = plan(request, parts)
         save(output / "plan.json", revision)
-
-        report["stage"] = "apply"
-        target_copy = revised / BASELINE.name
-        shutil.copytree(source_copy, target_copy)
-        target = target_copy / "Breathe.eprj3"
-        change = revision["change"]
-        report["write"] = run_editor(target, "revise", report, change=change)
-        report["stage"] = "reopen_and_verify"
-        export(target, revised, report)
-        if len({entry["sessionId"] for entry in report["sessions"]}) != 3:
-            raise RuntimeError("基准检查、改版及保存重开应使用三个独立会话")
-        verification = verify(output, change)
-        save(output / "verification.json", verification)
-        if not verification["passed"]:
-            raise RuntimeError(f"独立验收失败 {verification['errors']}")
-        check_readback(revised, change)
-        report["stage"] = "complete"
-        report["passed"] = True
+        apply_and_verify(output, revision, report)
     except (OSError, ValueError, RuntimeError, KeyError, TypeError, subprocess.SubprocessError) as error:
         report["error"] = str(error)
     finally:

@@ -69,7 +69,7 @@ GitHub Pages 从 `main` 分支的 `docs/` 发布。只在该目录放置可公�
 
 [交互架构图](https://duangx4.github.io/banyu-eda/omp-base.html) · [源码研究与接入方案](experiments/omp-base/architecture.md) · [安装与复跑](experiments/omp-base/README.md) · [实验记录](evidence/omp/README.md)
 
-Oh My Pi 19.6.0 的 SDK 会话已能调用板语的 555 只读工具。预置模拟回复驱动五项离线检查，覆盖周期预览、缺参追问、料号不足、请求写入和走线约束冲突。真实模型自主调用、确认后改副本和独立重开仍待联调。
+Oh My Pi 19.6.0 会话只开放 555 预览。板语从嘉立创副本导出 BOM，核算候选后停在待确认。通过本机确认才会另建副本修改 R4，重开后独立验收。预置工具调用与测试确认已跑通真实编辑器，ERC 和严格 DRC 均为零。2026-12-13 的 Astra、Sol 网关首轮均返回 HTTP 403，真实模型自主调用仍待验证。
 
 ## 赛事案例
 
