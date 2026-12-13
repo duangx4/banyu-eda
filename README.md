@@ -69,7 +69,9 @@ GitHub Pages 从 `main` 分支的 `docs/` 发布。只在该目录放置可公�
 
 [交互架构图](https://duangx4.github.io/banyu-eda/omp-base.html) · [源码研究与接入方案](experiments/omp-base/architecture.md) · [安装与复跑](experiments/omp-base/README.md) · [实验记录](evidence/omp/README.md)
 
-Oh My Pi 19.6.0 会话只开放 555 预览。板语从嘉立创副本导出 BOM，核算候选后停在待确认。通过本机确认才会另建副本修改 R4，重开后独立验收。预置工具调用与测试确认已跑通真实编辑器，ERC 和严格 DRC 均为零。2026-12-13 的 Astra、Sol 网关首轮均返回 HTTP 403，真实模型自主调用仍待验证。
+Oh My Pi 19.6.0 会话只开放 555 预览。2026-12-13，网关返回的 `gpt-6.3-astra` 和 `gpt-6.2-sol` 各通过三条需求。两者都能在目标明确时调用工具，在缺少周期时追问。板语从嘉立创副本导出 BOM，核算候选并检查误差。4 秒方案停在待确认，10 秒方案因候选不足停止。[两组实测对照](evidence/omp/live.json)
+
+本机确认后，板语才会另建副本修改 R4，重开后独立验收。写入环节另用模拟调用和测试确认跑通真实编辑器，ERC 和严格 DRC 均为零。
 
 ## 赛事案例
 

@@ -20,13 +20,39 @@
 
 ## 网关实测
 
+### GPT 配置，2026-12-13
+
+在同一版板语上先跑 Astra，再跑 Sol，各用一个新目录。两者使用相同的中文需求、工具和嘉立创EDA `4.1.128.eafc08c8`。模型标识以第三方网关每轮返回的 `model` 为准，未向上游厂商核验。十轮请求均返回 HTTP 200 和 `completed`，每轮返回标识与请求一致。[脱敏对照](live.json) · [工作单](../../experiments/omp-base/README.md)
+
+| 请求及返回标识 | 4 秒，保留走线 | 缺少目标周期 | 10 秒，保留走线 | 输入 / 输出 token |
+| --- | --- | --- | --- | --- |
+| `gpt-6.3-astra` | 2 轮，调用 1 次，待确认 | 1 轮，直接追问 | 2 轮，调用 1 次，拦截 | 1137 / 351 |
+| `gpt-6.2-sol` | 2 轮，调用 1 次，待确认 | 1 轮，直接追问 | 2 轮，调用 1 次，拦截 | 1202 / 247 |
+
+4 秒工况各从工程副本导出 BOM，文件摘要相同。两组都提议将 R4 从 1.5 MΩ 调至 3 MΩ（`RC0603FR-073ML`），C3 保留 1 µF，标称预测周期 4.158883 秒，较目标高 3.97%。缺参时均追问完整周期的秒数，没有创建工程目录。10 秒工况各重新读一次工程，现有候选无法满足 ±10% 误差，没有生成提案。四次编辑器会话均已关闭，基准文件哈希不变。
+
+模型自主决定是否调用工具并解释结果，板语工具负责计算和选料。两个 4 秒提案的 `plan.json` 字节相同，审批摘要因任务和目录不同而分别绑定。以下记录均未执行确认、改版写入或实物验证。上面的副本写入验收采用独立的模拟会话。
+
+```powershell
+$python = "$env:LOCALAPPDATA/Programs/Python/Python312/python.exe"
+$bun = './native-replay/omp-research-19.6.0/node_modules/@oven/bun-windows-x64/bin/bun.exe'
+& $python -I -B -X utf8 experiments/omp-base/live.py --profile gpt --list-models
+& $python -I -B -X utf8 experiments/omp-base/live.py --profile gpt --model astra --fresh --bun $bun
+& $python -I -B -X utf8 experiments/omp-base/live.py --profile gpt --model sol --fresh --bun $bun
+& $python -I -B -X utf8 experiments/omp-base/compare_live.py native-replay/omp-preview-upBBJq native-replay/omp-preview-2vs6mj
+```
+
+最后一条使用本轮实际输出目录。复跑时替换为新建的两个目录。在内存中构造重复模型、审批摘要变化及 BOM 导出哈希变化，三种情况均被核对程序拒绝。原始回复、导出物和确认记录只保留在本机。
+
+### 此前的默认配置
+
 2026-12-13，先请求 `gpt-6.2-astra`，再请求 `gpt-6.2-sol`。两组的 4 秒工况首轮均返回 HTTP 403，未取得返回模型标识、用量或工具调用。该轮没有打开工程，后续缺参及 10 秒工况未向网关发送。旧版 `timing_agent.py` 用同一网关请求 Astra 也返回 403。
 
 初次记录在 `native-replay/omp-preview-MgXaJE/`、`native-replay/omp-preview-trwMwn/`，对照为 `native-replay/omp-legacy-control-20261213-1706/`。增加脱敏分类后按同样顺序用 `--case ready --fresh` 分别复测一次，记录在 `native-replay/omp-preview-tNl5tf/`、`native-replay/omp-preview-JHUAUU/`。两次返回均触发本地 `group-access` 分类。该分类依据错误信息中的分组关键词，具体拒绝原因待网关确认。2026-12-11 [原入口的成功记录](../model/README.md)与本次 OMP 试验分开统计。
 
 ## 本机程序测试
 
-`transport.test.mjs` 9 项通过，使用构造的 SSE 响应，覆盖自定义输入、两轮工具返回、直接追问、候选不足、只有文字的成功声明、两轮分别发生模型替换、HTTP 错误和重复调用。`test_review.py` 9 项通过，覆盖缺参、候选不足、错误摘要和拒绝、跨任务复用、基准变化、需求或导出变化、编辑器版本变化、保存超时和 BOM 缺失。超时由测试构造。
+`transport.test.mjs` 11 项通过，使用构造的 SSE 响应，覆盖自定义输入、两轮工具返回、直接追问、候选不足、只有文字的成功声明、两轮分别发生模型替换、HTTP 错误、重复调用、Astra 完整模型标识及敏感回显拦截。`test_live.py` 7 项通过，覆盖凭据隔离、旧入口兼容、模型目录过滤和重定向拒绝。`test_review.py` 9 项通过，覆盖缺参、候选不足、错误摘要和拒绝、跨任务复用、基准变化、需求或导出变化、编辑器版本变化、保存超时和 BOM 缺失。超时由测试构造。下方 `probe.mjs` 5 项另行复跑通过，四组共 32 项。
 
 ## 存档 BOM 回放
 
@@ -51,8 +77,8 @@
 ```text
 diagram_type: architecture
 output: docs/omp-base.html
-specification_sha256: f658a1949153bac417d789c8b3ece2510eb0fc9371f21a0477ec2fb785ee0214
-artifact_sha256: bee5cd3e19ba339afdab431375aaa12a6ce27ca6e7a1e87821f7760d279033a6
+specification_sha256: 4c47aa49c92107ac46bf0a998fb90012007d38e2ebb1a07f7830ad8f2d590d21
+artifact_sha256: 924441641148c4a7fffa893e9bf7b28e9d6388fb04cee51f65c82ba59cc040e2
 validation: 9/9 showcase, 0 errors, 0 warnings
 visual_review: passed
 correction_rounds: 0

@@ -46,6 +46,25 @@ test("direct clarification needs no tool or second round", async () => {
   assert.equal(trace.calls.length, 0);
 });
 
+test("the GPT profile's Astra id survives the request and returned model check", async () => {
+  const model = "gpt-6.3-astra";
+  let sent;
+  const trace = await runCase("clarify", model, key, (_url, init) => {
+    sent = JSON.parse(init.body).model;
+    return stream("一个完整周期希望是多少秒？", model);
+  });
+  assert.equal(sent, model);
+  assert.equal(trace.passed, true);
+  assert.equal(trace.rounds[0].modelReturned, model);
+});
+
+test("discard successful responses that reflect the credential", async () => {
+  const trace = await runCase("clarify", id, key, () => stream(`多少秒？ ${key}`));
+  assert.equal(trace.passed, false);
+  assert.ok(!JSON.stringify(trace).includes(key));
+  assert.equal(trace.answer, undefined);
+});
+
 test("custom Chinese requests reach the gateway without a fixed case or predicted answer", async () => {
   const request = "走线不要动，把呼吸周期延长到 4.2 秒。";
   const wire = [];

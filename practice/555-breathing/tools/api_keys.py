@@ -49,11 +49,15 @@ def normalize_api_url(base_url):
     return urlunsplit(("https", authority, url.path.rstrip("/"), "", ""))
 
 
-def credential_target(base_url):
+def credential_target(base_url, *, profile=None):
     url = normalize_api_url(base_url)
+    if profile not in (None, "gpt"):
+        raise ValueError("未知的凭据配置")
     # Windows compares target names without regard to case. API paths can be case-sensitive.
     digest = hashlib.sha256(url.encode("utf-8")).hexdigest()
-    return f"{PREFIX}{url}#{digest}"
+    # Keep the original target intact for the default account and older clients.
+    scope = f"{profile}/" if profile else ""
+    return f"{PREFIX}{scope}{url}#{digest}"
 
 
 def windows_credentials():
@@ -72,8 +76,8 @@ def windows_credentials():
     return api
 
 
-def read_key(base_url):
-    target = credential_target(base_url)
+def read_key(base_url, *, profile=None):
+    target = credential_target(base_url, profile=profile)
     api = windows_credentials()
     pointer = CredentialPointer()
     if not api.CredReadW(target, CRED_TYPE_GENERIC, 0, ctypes.byref(pointer)):
@@ -88,8 +92,8 @@ def read_key(base_url):
         api.CredFree(pointer)
 
 
-def save_key(base_url, key):
-    target = credential_target(base_url)
+def save_key(base_url, key, *, profile=None):
+    target = credential_target(base_url, profile=profile)
     if not key or len(key) > MAX_BLOB_BYTES or any(not 33 <= ord(char) <= 126 for char in key):
         raise ValueError("API 密钥须为非空 ASCII 字符串，且不能含空白")
     data = key.encode("ascii")
@@ -101,8 +105,8 @@ def save_key(base_url, key):
         raise ctypes.WinError(ctypes.get_last_error())
 
 
-def delete_key(base_url):
-    target = credential_target(base_url)
+def delete_key(base_url, *, profile=None):
+    target = credential_target(base_url, profile=profile)
     if windows_credentials().CredDeleteW(target, CRED_TYPE_GENERIC, 0):
         return True
     error = ctypes.get_last_error()
@@ -118,13 +122,17 @@ def main():
                             ("delete", "删除本机记录")]:
         command = commands.add_parser(name, help=help_text)
         command.add_argument("base_url", metavar="API_URL")
+        command.add_argument("--profile", choices=("gpt",), help="使用独立的 GPT 凭据")
         if name == "set":
             command.add_argument("--from-env", action="store_true", help=f"读取 {KEY_ENV}")
     args = parser.parse_args()
     try:
         base_url = normalize_api_url(args.base_url)
+        label = f"{base_url} [{args.profile}]" if args.profile else base_url
         if args.command == "set":
             if args.from_env:
+                if args.profile:
+                    raise ValueError("GPT 配置需单独输入密钥，不能导入默认环境变量")
                 key = os.environ.get(KEY_ENV, "")
                 if not key:
                     raise ValueError(f"未设置 {KEY_ENV}")
@@ -132,15 +140,15 @@ def main():
                 if not sys.stdin.isatty():
                     raise ValueError("请在交互式终端输入密钥，或使用 --from-env")
                 key = getpass.getpass("API 密钥（输入不回显）：")
-            save_key(base_url, key)
-            print(f"已保存 {base_url}")
+            save_key(base_url, key, profile=args.profile)
+            print(f"已保存 {label}")
         elif args.command == "status":
-            exists = read_key(base_url) is not None
-            print(f"{'已保存' if exists else '未保存'} {base_url}")
+            exists = read_key(base_url, profile=args.profile) is not None
+            print(f"{'已保存' if exists else '未保存'} {label}")
             return 0 if exists else 1
         else:
-            removed = delete_key(base_url)
-            print(f"{'已删除' if removed else '未保存'} {base_url}")
+            removed = delete_key(base_url, profile=args.profile)
+            print(f"{'已删除' if removed else '未保存'} {label}")
     except (OSError, RuntimeError, ValueError) as error:
         parser.exit(1, f"{error}\n")
     return 0

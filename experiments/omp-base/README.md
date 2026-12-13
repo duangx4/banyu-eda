@@ -4,12 +4,13 @@
 
 ## 复跑
 
-在赛项根目录执行。实测 Windows x64、Node.js 24.15.0、Bun 1.4.5、Python 3.12.7。安装依赖需要访问 npm，以下三项离线测试不需要模型账号或 EDA。`npm ci` 只处理本实验的依赖目录。
+在赛项根目录执行。实测 Windows x64、Node.js 24.15.0、Bun 1.4.5、Python 3.12.7。安装依赖需要访问 npm，以下四组离线测试不需要模型账号或 EDA。`npm ci` 只处理本实验的依赖目录。
 
 ```powershell
 npm.cmd ci --prefix experiments/omp-base --ignore-scripts --no-audit --no-fund
 bun --no-env-file --no-install experiments/omp-base/probe.mjs
 bun --no-env-file --no-install test ./experiments/omp-base/transport.test.mjs --timeout 18000
+python -I -B -X utf8 experiments/omp-base/test_live.py -v
 python -I -B -X utf8 experiments/omp-base/test_review.py -v
 ```
 
@@ -39,15 +40,39 @@ python -I -B -X utf8 experiments/omp-base/exercise.py
 
 ## 真实模型入口
 
-按[模型工作单](../../evidence/model/README.md)配置当前用户的网关凭据。`live.py` 读取已有的 `BANYU_MODEL_API_KEY` 或该网关的 Windows 凭据，通过标准输入管道交给本机 Bun。模型请求固定发往项目网关的 `/v1/responses`，发送需求、预览指令、工具定义及后续调用和结果。工程目录、完整 BOM、确认摘要和基准文件保留在本机。调用可能计费。
+`--profile gpt` 使用当前 Windows 用户为同一网关单独保存的 GPT 凭据。首次配置或更换密钥时执行 `set`，在隐藏输入提示中填写密钥。`status` 只检查本机状态。`--list-models` 只查询 `/v1/models`，仅返回符合格式的 GPT 标识，不能证明某个模型可以调用工具。
 
 ```powershell
-python -I -B -X utf8 experiments/omp-base/live.py --model astra --fresh
-python -I -B -X utf8 experiments/omp-base/live.py --model sol --fresh
-python -I -B -X utf8 experiments/omp-base/live.py --model astra --fresh --request '走线不要动，把呼吸周期延长到 4.2 秒。'
+$gateway = 'https://platform.lantian.pro/v1'
+python -I -B -X utf8 practice/555-breathing/tools/api_keys.py set $gateway --profile gpt
+python -I -B -X utf8 practice/555-breathing/tools/api_keys.py status $gateway --profile gpt
+python -I -B -X utf8 experiments/omp-base/live.py --profile gpt --list-models
+```
+
+| 配置 | `--model astra` | `--model sol` | 凭据来源 |
+| --- | --- | --- | --- |
+| `--profile gpt` | `gpt-6.3-astra` | `gpt-6.2-sol` | 独立 GPT 记录，缺失即停止 |
+| 省略 `--profile` | `gpt-6.2-astra` | `gpt-6.2-sol` | [默认配置](../../evidence/model/README.md)，优先 `BANYU_MODEL_API_KEY`，其次为原网关记录 |
+
+GPT 配置也可用 `--model` 明确指定完整 GPT 标识。不会自动切换模型。`live.py` 通过标准输入管道将凭据交给本机 Bun。模型请求固定发往项目网关的 `/v1/responses`，发送需求、预览指令、工具定义及后续调用和结果。工程目录、完整 BOM、确认摘要和基准文件保留在本机。调用可能计费。
+
+```powershell
+python -I -B -X utf8 experiments/omp-base/live.py --profile gpt --model astra --fresh
+python -I -B -X utf8 experiments/omp-base/live.py --profile gpt --model sol --fresh
+python -I -B -X utf8 experiments/omp-base/live.py --profile gpt --model astra --fresh --request '走线不要动，把呼吸周期延长到 4.2 秒。'
 ```
 
 前两条分别跑 4 秒、缺参、10 秒三个工况。可用 `--case ready`、`--case clarify` 或 `--case outside` 单独运行。每个工况最多两轮，任何一项失败时本组停止。检查实际响应的 `model`、`status`、用量、调用参数和返回的工具结果。自定义输入的 `passed` 只表示会话及已有工具结果通过程序检查，`reply_only` 表示仅收到文字，工程改版以独立验收文件为准。省略 `--fresh` 只读存档 BOM，不生成可确认方案。
+
+## 比较模型
+
+在确认前，用 [compare_live.py](compare_live.py) 离线核查两次完整的 `--fresh` 记录。输入为各自 `result.json` 所在目录。程序核对三条题面、工具参数、响应模型、会话关闭状态、BOM 和审批绑定，并从导出物复算 4 秒与 10 秒的结果。重复模型、仅有存档 BOM、已经处理过的方案或摘要变化会导致失败。摘要默认打印到终端，可用 `--output` 新建文件。实测见 [live.json](../../evidence/omp/live.json)。
+
+```powershell
+$astra = Read-Host 'Astra 本次运行目录'
+$sol = Read-Host 'Sol 本次运行目录'
+python -I -B -X utf8 experiments/omp-base/compare_live.py $astra $sol
+```
 
 ## 本机确认
 

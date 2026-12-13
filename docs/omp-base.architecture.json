@@ -7,9 +7,9 @@
     "quality_profile": "showcase",
     "legend": {"mode":"hidden"},
     "views": [
-      {"id":"session","label":"OMP 会话","focus":["request","host","loop","model"],"note":"板语用 SDK 创建独立会话，列出允许的工具。OMP 负责向模型发出请求、调度工具，并把结果带回下一轮。离线实验使用预设的模拟回复。"},
+      {"id":"session","label":"OMP 会话","focus":["request","host","loop","model"],"note":"板语为每项需求创建独立会话。Astra 与 Sol 分别决定是否调用预览工具。OMP 把工具结果带回下一轮，板语核对两轮的模型标识。"},
       {"id":"preview","label":"555 工程预览","focus":["loop","preview","bom","gate"],"note":"嘉立创从基准副本导出 BOM。板语核对 21 件物料并计算候选阻值。缺参时追问，目标误差超出范围时停止。"},
-      {"id":"approval","label":"确认与执行","focus":["gate","executor","board"],"note":"模型只可预览。用户在本机确认方案摘要，板语复核工程版本、需求和料号，随后仅在新副本上修改 R4。测试使用模拟确认。"},
+      {"id":"approval","label":"确认与执行","focus":["gate","executor","board"],"note":"两个模型的 4 秒方案都停在待确认。用户在本机确认后，板语复核工程版本、需求和料号，仅在新副本上修改 R4。写入测试单独使用模拟确认。"},
       {"id":"evidence","label":"独立验收","focus":["board","verify","proof","review"],"note":"板语在独立会话中重开工程，逐项比对原理图、PCB 和 BOM。此次副本通过编辑器检查，尚未打样或测量实物。"}
     ]
   },
@@ -17,7 +17,7 @@
     {"id":"request","type":"frontend","label":"用户需求","sublabel":"周期改到 4 秒，保留走线","pos":[42,54],"size":[184,68]},
     {"id":"host","type":"backend","label":"OMP 会话","sublabel":"SDK · 工具清单与上下文","pos":[328,54],"size":[184,68]},
     {"id":"loop","type":"messagebus","label":"Agent Core","sublabel":"调用工具并回传结果","pos":[614,54],"size":[184,68]},
-    {"id":"model","type":"cloud","label":"pi-ai 模型接口","sublabel":"模拟调用通过 · 网关 403","pos":[900,54],"size":[184,68]},
+    {"id":"model","type":"cloud","label":"pi-ai 模型接口","sublabel":"Astra 与 Sol 实测","pos":[900,54],"size":[184,68]},
     {"id":"bom","type":"database","label":"555 基准数据","sublabel":"V1 副本导出的 BOM","pos":[900,230],"size":[184,68]},
     {"id":"preview","type":"backend","label":"板语只读预览","sublabel":"Python 核算阻值与误差","pos":[614,230],"size":[184,68]},
     {"id":"gate","type":"security","label":"本机确认方案","sublabel":"绑定版本、规格和方案摘要","pos":[328,230],"size":[184,68]},
@@ -41,7 +41,7 @@
     {"from":"proof","to":"review","label":"提交审查"}
   ],
   "cards": [
-    {"dot":"cyan","title":"OMP 预览 · 模拟调用","items":["嘉立创导出基准 BOM。4 秒目标选中 3 MΩ 的 R4。","标称周期 4.159 秒。10 秒目标超出候选范围。"]},
+    {"dot":"cyan","title":"真实模型 · 只读预览","items":["4 秒目标选中 3 MΩ 的 R4，预计周期 4.159 秒。","缺少周期时直接追问。10 秒目标超出候选范围。"]},
     {"dot":"amber","title":"测试确认 · 只改副本","items":["执行器复查原工程与预览副本，核对位号和料号。","拒绝、重复提交或保存超时后，原确认均失效。"]},
     {"dot":"emerald","title":"保存重开 · 独立验收","items":["核对 60 个针脚、21 个封装、134 段走线和 15 个过孔。","仅 R4 变化。ERC 和严格 DRC 均为零，尚未打样。"]}
   ]

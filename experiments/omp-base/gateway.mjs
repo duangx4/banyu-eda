@@ -37,7 +37,7 @@ async function failureCategory(response) {
 }
 
 export function gatewayModel(id, request, key, rounds, send = fetch) {
-  assert.ok(["gpt-6.2-astra", "gpt-6.2-sol"].includes(id));
+  assert.match(id, /^gpt-[0-9][a-z0-9._-]{0,59}$/);
   assert.ok(key && !/\s/.test(key));
   const model = {
     id, name: id, api, provider, baseUrl, identity: classifyModel(provider, id, { lenient: true }),

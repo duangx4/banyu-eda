@@ -1,0 +1,85 @@
+{
+  "scope": "editor-export-before-approval",
+  "omp": "19.6.0",
+  "bun": "1.4.5",
+  "editor": "4.1.128.eafc08c8",
+  "bomSha256": "a2e7dee46e0a263a11ba19d216b993dc0fac9f70972295f7fb53e69e66ad6c2e",
+  "plan": {
+    "formula": "T = 2 * ln(2) * R4 * C3",
+    "capacitanceFarads": 1e-06,
+    "targetResistanceOhms": 2885390.081777927,
+    "selectedResistanceOhms": 3000000.0,
+    "predictedPeriodSeconds": 4.1588830833596715,
+    "relativePeriodError": 0.039720770839917874,
+    "maxRelativePeriodError": 0.1,
+    "change": {
+      "ref": "R4",
+      "value": "3M",
+      "mpn": "RC0603FR-073ML",
+      "previousValue": "1.5M",
+      "timingCapacitorValue": "1u"
+    }
+  },
+  "runs": [
+    {
+      "model": "gpt-6.3-astra",
+      "reportSha256": "2321070b45f6f710b27a7e913a78fbe48d2fea13f84f2abc0ed722af37e5b522",
+      "cases": [
+        {
+          "case": "ready",
+          "status": "awaiting_confirmation",
+          "rounds": 2,
+          "calls": 1,
+          "inputTokens": 549,
+          "outputTokens": 209
+        },
+        {
+          "case": "clarify",
+          "status": "reply_only",
+          "rounds": 1,
+          "calls": 0,
+          "inputTokens": 172,
+          "outputTokens": 46
+        },
+        {
+          "case": "outside",
+          "status": "blocked",
+          "rounds": 2,
+          "calls": 1,
+          "inputTokens": 416,
+          "outputTokens": 96
+        }
+      ]
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "reportSha256": "58e5bc2a0e2d7b360b7d780ce7bca833eecc806f14f2565b87fbdb7c833f1ebe",
+      "cases": [
+        {
+          "case": "ready",
+          "status": "awaiting_confirmation",
+          "rounds": 2,
+          "calls": 1,
+          "inputTokens": 575,
+          "outputTokens": 115
+        },
+        {
+          "case": "clarify",
+          "status": "reply_only",
+          "rounds": 1,
+          "calls": 0,
+          "inputTokens": 185,
+          "outputTokens": 39
+        },
+        {
+          "case": "outside",
+          "status": "blocked",
+          "rounds": 2,
+          "calls": 1,
+          "inputTokens": 442,
+          "outputTokens": 93
+        }
+      ]
+    }
+  ]
+}

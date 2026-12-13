@@ -10,6 +10,8 @@
 
 ## 真实模型复跑
 
+本页记录 `timing_agent.py` 原入口。2026-12-13 新增的 OMP 受限工具会话使用独立 GPT 配置，见 [OMP 复跑命令](../../experiments/omp-base/README.md)与[模型实测对照](../omp/README.md)。两个入口的凭据和结果分别管理。
+
 当前模型测试范围为 Astra 和 Sol。
 
 从赛项根目录运行。准备 Python 3.10+、版本匹配的嘉立创EDA桌面端及官方 CLI。先用下面的命令把网关密钥保存到当前 Windows 用户的凭据管理器。板语按 API 地址读取本机凭据。已有的 `BANYU_MODEL_API_KEY` 环境变量优先，也可供非交互运行使用。

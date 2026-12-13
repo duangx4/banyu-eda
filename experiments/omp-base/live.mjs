@@ -81,18 +81,22 @@ export async function runCase(which, id, key, send, fresh = false, customRequest
   } catch (error) {
     trace.error = String(error.message).replaceAll(key, "[redacted]").slice(0, 300);
   }
+  // A gateway can echo its own headers even in a nominally successful SSE response.
+  if (JSON.stringify(trace).includes(JSON.stringify(key).slice(1, -1))) {
+    return { which, passed: false, error: "Gateway returned credential material; trace discarded" };
+  }
   return trace;
 }
 
 if (import.meta.main) {
   const [model, which, mode] = Bun.argv.slice(2);
-  const { key, request } = JSON.parse(await Bun.stdin.text());
+  const { key, request, profile } = JSON.parse(await Bun.stdin.text());
   const fresh = mode === "fresh";
-  const report = { omp: version, bun: Bun.version, source: fresh ? "editor-export" : "archived-bom", results: [] };
+  const report = { omp: version, bun: Bun.version, profile, source: fresh ? "editor-export" : "archived-bom", results: [] };
   const file = join(cwd, "result.json");
   console.error("Evidence:", file);
   for (const name of which === "all" ? Object.keys(cases) : [which]) {
-    const trace = await runCase(name, `gpt-6.2-${model}`, key, undefined, fresh, request);
+    const trace = await runCase(name, model, key, undefined, fresh, request);
     report.results.push(trace);
     writeFileSync(file, JSON.stringify(report, null, 2) + "\n");
     console.log(JSON.stringify(trace));
