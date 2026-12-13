@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { registerCustomApi } from "@oh-my-pi/pi-ai";
 import { streamOpenAIResponses } from "@oh-my-pi/pi-ai/providers/openai-responses";
 import { classifyModel } from "@oh-my-pi/pi-catalog/compat/taxonomy";
-import { previewPrompt } from "./session.mjs";
+import { promptFor } from "./session.mjs";
+import { reviewArguments } from "./x1.mjs";
 
 const baseUrl = "https://platform.lantian.pro/v1";
 const provider = "banyu-gateway";
@@ -36,7 +37,8 @@ async function failureCategory(response) {
   return "gateway-error";
 }
 
-export function gatewayModel(id, request, key, rounds, send = fetch) {
+export function gatewayModel(id, request, key, rounds, toolName, send = fetch) {
+  const systemPrompt = promptFor(toolName);
   assert.match(id, /^gpt-[0-9][a-z0-9._-]{0,59}$/);
   assert.ok(key && !/\s/.test(key));
   const model = {
@@ -47,7 +49,7 @@ export function gatewayModel(id, request, key, rounds, send = fetch) {
   // One sequential benchmark session at a time. Reuse OMP's Responses serializer and SSE parser.
   registerCustomApi(api, (active, context, options) => {
     assert.equal(active.id, id);
-    assert.ok(rounds.length < 2);
+    assert.ok(rounds.length < (toolName === "banyu_review_x1" ? 1 : 2));
     const previous = rounds.at(-1);
     if (previous) assert.equal(previous.modelReturned, id);
     const round = { httpStatus: null, modelReturned: null };
@@ -56,9 +58,10 @@ export function gatewayModel(id, request, key, rounds, send = fetch) {
     assert.ok(!history.some(m => m.isError), "Tool execution failed");
     // Exclude SDK date, local working directory and project reminders from the wire.
     const messages = [{ role: "user", content: request, timestamp: Date.now() }, ...history];
+    const emitted = [];
     let sent = false;
     return streamOpenAIResponses({ ...model, api: "openai-responses" },
-      { systemPrompt: previewPrompt, messages, tools: context.tools }, {
+      { systemPrompt, messages, tools: context.tools }, {
         apiKey: "banyu-local-transport", signal: options?.signal,
         preferWebsockets: false, statefulResponses: false,
         streamFirstEventTimeoutMs: 60_000, streamIdleTimeoutMs: 45_000,
@@ -74,12 +77,16 @@ export function gatewayModel(id, request, key, rounds, send = fetch) {
           assert.equal(body.store, false);
           assert.equal(body.max_output_tokens, model.maxTokens);
           round.tools = body.tools.map(t => t.name);
-          assert.deepEqual(round.tools, ["banyu_preview_555"]);
+          assert.deepEqual(round.tools, [toolName]);
+          if (toolName === "banyu_review_x1") {
+            assert.deepEqual(body.input, [{ role: "user", content: [{ type: "input_text", text: request }] }]);
+          }
           const outputs = body.input.filter(item => item.type === "function_call_output");
           assert.equal(outputs.length, previous ? 1 : 0);
           if (previous) {
             const calls = body.input.filter(item => item.type === "function_call");
             assert.equal(calls.length, 1);
+            assert.equal(calls[0].name, toolName);
             assert.equal(outputs[0].call_id, calls[0].call_id);
             assert.equal(outputs[0].output, history.find(item => item.role === "toolResult").content[0].text);
             round.resultReturned = true;
@@ -100,8 +107,24 @@ export function gatewayModel(id, request, key, rounds, send = fetch) {
           return response;
         },
         onSseEvent(event) {
+          if (toolName === "banyu_review_x1" && event.event === "response.output_item.done") {
+            const { item } = JSON.parse(event.data);
+            if (item?.type === "function_call") emitted.push(item);
+          }
           if (event.event !== "response.completed") return;
           const { response } = JSON.parse(event.data);
+          // OMP can strip undeclared fields before dispatch. Check the original call first.
+          if (toolName === "banyu_review_x1") {
+            const calls = response.output?.filter(item => item.type === "function_call") ?? [];
+            if (calls.length || emitted.length) {
+              const args = reviewArguments(calls.length ? calls : emitted);
+              if (!args || (emitted.length && reviewArguments(emitted)?.revision !== args.revision)) {
+                round.invalidToolArguments = true;
+                return;
+              }
+              round.reviewArgs = args;
+            }
+          }
           round.modelReturned = response.model ?? null;
           round.status = response.status;
           round.inputTokens = response.usage?.input_tokens;

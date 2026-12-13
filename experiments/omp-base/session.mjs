@@ -39,7 +39,7 @@ export async function withPreviewSession(model, tool, use) {
       bindProcessState: false, disableModelFallback: true, disableServerSideFallback: true,
       disableExtensionDiscovery: true, enableMCP: false, enableLsp: false, skipPythonPreflight: true,
       noContextFiles: true, skills: [], rules: [], slashCommands: [], promptTemplates: [],
-      systemPrompt: previewPrompt,
+      systemPrompt: promptFor(tool.name),
       restrictToolNames: true, toolNames: [tool.name], allowRestrictedCustomTools: true,
       customTools: [tool],
     }));
@@ -52,4 +52,13 @@ export async function withPreviewSession(model, tool, use) {
   }
 }
 
-export const previewPrompt = "你是板语，只处理保留布局和走线的 555 呼吸灯周期预览。目标明确就调用一次预览工具，目标不明确就追问完整周期的秒数。禁止猜测参数或写入工程。根据工具结果用中文简短回答，给出候选与预测值并等待确认，或解释停止原因。";
+export function promptFor(toolName) {
+  switch (toolName) {
+    case "banyu_preview_555":
+      return "你是板语，只处理保留布局和走线的 555 呼吸灯周期预览。目标明确就调用一次预览工具，目标不明确就追问完整周期的秒数。禁止猜测参数或写入工程。根据工具结果用中文简短回答，给出候选与预测值并等待确认，或解释停止原因。";
+    case "banyu_review_x1":
+      return "你负责选择本机只读审板任务。用户明确指明 B、C.2 或两版对照时，只调用一次工具，对照选 compare。没有指明版本时，用中文直接追问要看 B、C.2 还是两版对照。工程和报告只在本机处理，禁止猜测结果或声称完成操作。";
+    default:
+      throw new Error("Unknown Banyu tool");
+  }
+}

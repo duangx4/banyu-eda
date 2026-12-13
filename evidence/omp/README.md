@@ -1,8 +1,29 @@
-# OMP 19.6.0 与 555 改版验证
+# OMP 19.6.0、X1 只读审板与 555 改版验证
 
 2026-12-13，Windows x64。用 Bun 1.4.5 运行 Oh My Pi SDK，Python 3.12.7 读取 555 V1 存档 BOM，计算 R4 的标称值。依赖由 Node.js 24.15.0 附带的 npm 安装，禁用安装脚本。[工作单与命令](../../experiments/omp-base/README.md) · [架构与源码位置](../../experiments/omp-base/architecture.md) · [实跑 JSON](preview.json)
 
-## 嘉立创副本实测
+## X1 只读审板
+
+2026-12-13，先运行 Astra，再运行 Sol。[固定题面](../../experiments/omp-base/x1_cases.json)只包含通用选版请求。每题使用独立会话，网关返回的八次响应均为 HTTP 200、`completed`，模型标识与请求一致。标识和用量以项目网关返回值为准。[脱敏记录](x1.json) · [复跑命令](../../experiments/omp-base/README.md)
+
+| 请求及返回标识 | B 单版 | C.2 单版 | 两版对照 | 缺少版本 | 输入 / 输出 token |
+| --- | --- | --- | --- | --- | --- |
+| `gpt-6.3-astra` | `B` | `C.2` | `compare` | 直接追问 | 751 / 123 |
+| `gpt-6.2-sol` | `B` | `C.2` | `compare` | 直接追问 | 803 / 94 |
+
+每个明确版本的工况只调用一次 `banyu_review_x1`，追问时零调用。模型负责选版与追问。会话结束后，本机按 [X1 主路径检查口径](../../practice/B05/CriticalPaths.md) 核对冻结归档并生成中文建议。两组共六份报告的测量、分类和建议均与离线复算一致。报告与归档均未回传模型。此次未改板、未测阻抗、未做实物验证。
+
+本机原始记录保留在以下两个运行目录。复跑时替换为当次路径。
+
+```powershell
+python -I -B -X utf8 experiments/omp-base/compare_x1.py native-replay/omp-preview-ddz1CO native-replay/omp-preview-l1e9bX
+```
+
+本次离线回归 62 项全部通过，零跳过。`probe.mjs` 的 555 五个工况、`transport.test.mjs` 的 19 项、OMP Python 的 26 项和 B05 的 12 项分别执行。覆盖原始参数多余字段、错版、缺版本、归档缺失或变化、核对记录被替换、模型请求不含审板结果和本机确认保护。传输测试用构造的 SSE 消息，双板测试实际读取本机归档。
+
+555 存档回放目录为 `native-replay/omp-preview-QOm40S/`。4 秒仍停在 `awaiting_confirmation`。另用 `compare_live.py` 对下文两份既有 555 实测记录复核通过，本轮没有重新调用 555 网关或打开编辑器。
+
+## 555 嘉立创副本实测
 
 2026-12-13 在 Windows x64 上使用嘉立创EDA专业版及官方 CLI `4.1.128.eafc08c8`，执行两次 `exercise.py`。两次均使用 OMP 模拟模型和 `source=fixture` 测试确认，工程导出、改版、保存、重开和规则检查均由实际编辑器完成。[脱敏摘要](editor.json) · [复跑命令](../../experiments/omp-base/README.md)
 
@@ -18,7 +39,7 @@
 
 原有 `revise_timing.py` 正例复跑也通过，缺参在 `validate_request` 停止且会话数为零。记录在 `native-replay/omp-legacy-ready-20261213-1711/` 和 `native-replay/omp-legacy-missing-20261213-1709/`。
 
-## 网关实测
+## 555 网关实测
 
 ### GPT 配置，2026-12-13
 
@@ -50,7 +71,7 @@ $bun = './native-replay/omp-research-19.6.0/node_modules/@oven/bun-windows-x64/b
 
 初次记录在 `native-replay/omp-preview-MgXaJE/`、`native-replay/omp-preview-trwMwn/`，对照为 `native-replay/omp-legacy-control-20261213-1706/`。增加脱敏分类后按同样顺序用 `--case ready --fresh` 分别复测一次，记录在 `native-replay/omp-preview-tNl5tf/`、`native-replay/omp-preview-JHUAUU/`。两次返回均触发本地 `group-access` 分类。该分类依据错误信息中的分组关键词，具体拒绝原因待网关确认。2026-12-11 [原入口的成功记录](../model/README.md)与本次 OMP 试验分开统计。
 
-## 本机程序测试
+## 此前的 555 程序测试
 
 `transport.test.mjs` 11 项通过，使用构造的 SSE 响应，覆盖自定义输入、两轮工具返回、直接追问、候选不足、只有文字的成功声明、两轮分别发生模型替换、HTTP 错误、重复调用、Astra 完整模型标识及敏感回显拦截。`test_live.py` 7 项通过，覆盖凭据隔离、旧入口兼容、模型目录过滤和重定向拒绝。`test_review.py` 9 项通过，覆盖缺参、候选不足、错误摘要和拒绝、跨任务复用、基准变化、需求或导出变化、编辑器版本变化、保存超时和 BOM 缺失。超时由测试构造。下方 `probe.mjs` 5 项另行复跑通过，四组共 32 项。
 

@@ -1,0 +1,83 @@
+{
+  "scope": "x1-model-routing-local-review",
+  "omp": "19.6.0",
+  "bun": "1.4.5",
+  "runs": [
+    {
+      "model": "gpt-6.3-astra",
+      "reportSha256": "ec6162b3f726a2b3719e452f6764db9ba34796da9b939c250fbec4925cc9c0a6",
+      "cases": [
+        {
+          "case": "b",
+          "status": "reviewed",
+          "rounds": 1,
+          "calls": 1,
+          "inputTokens": 191,
+          "outputTokens": 21
+        },
+        {
+          "case": "c2",
+          "status": "reviewed",
+          "rounds": 1,
+          "calls": 1,
+          "inputTokens": 183,
+          "outputTokens": 23
+        },
+        {
+          "case": "compare",
+          "status": "reviewed",
+          "rounds": 1,
+          "calls": 1,
+          "inputTokens": 197,
+          "outputTokens": 21
+        },
+        {
+          "case": "clarify",
+          "status": "reply_only",
+          "rounds": 1,
+          "calls": 0,
+          "inputTokens": 180,
+          "outputTokens": 58
+        }
+      ]
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "reportSha256": "4df61a16a3ff05d7a10b38a8455d7c7cbf5c160f06a5728ef8cfad58ba91b886",
+      "cases": [
+        {
+          "case": "b",
+          "status": "reviewed",
+          "rounds": 1,
+          "calls": 1,
+          "inputTokens": 204,
+          "outputTokens": 21
+        },
+        {
+          "case": "c2",
+          "status": "reviewed",
+          "rounds": 1,
+          "calls": 1,
+          "inputTokens": 196,
+          "outputTokens": 23
+        },
+        {
+          "case": "compare",
+          "status": "reviewed",
+          "rounds": 1,
+          "calls": 1,
+          "inputTokens": 210,
+          "outputTokens": 21
+        },
+        {
+          "case": "clarify",
+          "status": "reply_only",
+          "rounds": 1,
+          "calls": 0,
+          "inputTokens": 193,
+          "outputTokens": 29
+        }
+      ]
+    }
+  ]
+}

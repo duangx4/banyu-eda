@@ -1,17 +1,17 @@
 # 板语的 OMP 基座实验
 
-首版使用 Oh My Pi 的 `createAgentSession()` 组装会话。模型只看到 `banyu_preview_555`。板语管理工程副本、本机确认和独立验收。[架构研究](architecture.md) · [交互架构图](../../docs/omp-base.html) · [实测记录](../../evidence/omp/README.md)
+板语使用 Oh My Pi 的 `createAgentSession()` 组装会话。每次只注册一个工具。默认任务用 `banyu_preview_555` 预览呼吸灯周期，`--task x1` 用 `banyu_review_x1` 选择只读审板任务。板语管理工程归档、副本、本机确认和验收。[架构研究](architecture.md) · [555 架构图](../../docs/omp-base.html) · [实测记录](../../evidence/omp/README.md)
 
 ## 复跑
 
-在赛项根目录执行。实测 Windows x64、Node.js 24.15.0、Bun 1.4.5、Python 3.12.7。安装依赖需要访问 npm，以下四组离线测试不需要模型账号或 EDA。`npm ci` 只处理本实验的依赖目录。
+在赛项根目录执行。实测 Windows x64、Node.js 24.15.0、Bun 1.4.5、Python 3.12.7。安装依赖需要访问 npm，以下四组离线测试不需要模型账号或 EDA。`npm ci` 只处理本实验的依赖目录。B05 使用 [PCB 检查依赖](../../practice/B05/CriticalPaths.md)，包括 NetworkX 3.6.1 和 Shapely 2.1.2。缺少任一 X1 本机归档时，Bun 和 Python 中各一项双板集成测试会跳过，不能计入实板文件复核成绩。
 
 ```powershell
 npm.cmd ci --prefix experiments/omp-base --ignore-scripts --no-audit --no-fund
 bun --no-env-file --no-install experiments/omp-base/probe.mjs
-bun --no-env-file --no-install test ./experiments/omp-base/transport.test.mjs --timeout 18000
-python -I -B -X utf8 experiments/omp-base/test_live.py -v
-python -I -B -X utf8 experiments/omp-base/test_review.py -v
+bun --no-env-file --no-install test ./experiments/omp-base/transport.test.mjs --timeout 30000
+python -I -B -X utf8 -m unittest discover -s experiments/omp-base -p 'test_*.py' -v
+python -B -X utf8 -m unittest discover -s practice/B05 -p 'test_*.py' -v
 ```
 
 如果本机没有全局 Bun，或 Python 未加入 PATH，本机也可以通过以下命令运行。Bun 安装到忽略目录。
@@ -54,7 +54,7 @@ python -I -B -X utf8 experiments/omp-base/live.py --profile gpt --list-models
 | `--profile gpt` | `gpt-6.3-astra` | `gpt-6.2-sol` | 独立 GPT 记录，缺失即停止 |
 | 省略 `--profile` | `gpt-6.2-astra` | `gpt-6.2-sol` | [默认配置](../../evidence/model/README.md)，优先 `BANYU_MODEL_API_KEY`，其次为原网关记录 |
 
-GPT 配置也可用 `--model` 明确指定完整 GPT 标识。不会自动切换模型。`live.py` 通过标准输入管道将凭据交给本机 Bun。模型请求固定发往项目网关的 `/v1/responses`，发送需求、预览指令、工具定义及后续调用和结果。工程目录、完整 BOM、确认摘要和基准文件保留在本机。调用可能计费。
+GPT 配置也可用 `--model` 明确指定完整 GPT 标识。不会自动切换模型。`live.py` 通过标准输入管道将凭据交给本机 Bun。模型请求固定发往项目网关的 `/v1/responses`，发送需求、任务指令和工具定义。555 在第二轮回传预览工具结果。X1 每题只有一轮。工程目录、完整 BOM、确认摘要和基准文件保留在本机。调用可能计费。自定义 `--request` 原文会发往网关，请勿包含私有资料。
 
 ```powershell
 python -I -B -X utf8 experiments/omp-base/live.py --profile gpt --model astra --fresh
@@ -64,7 +64,38 @@ python -I -B -X utf8 experiments/omp-base/live.py --profile gpt --model astra --
 
 前两条分别跑 4 秒、缺参、10 秒三个工况。可用 `--case ready`、`--case clarify` 或 `--case outside` 单独运行。每个工况最多两轮，任何一项失败时本组停止。检查实际响应的 `model`、`status`、用量、调用参数和返回的工具结果。自定义输入的 `passed` 只表示会话及已有工具结果通过程序检查，`reply_only` 表示仅收到文字，工程改版以独立验收文件为准。省略 `--fresh` 只读存档 BOM，不生成可确认方案。
 
-## 比较模型
+## X1 审板工作单
+
+2026-12-13。交付 [OMP 只读工具](x1.mjs)、[归档复核和中文建议](x1_review.py)、[四条通用题面](x1_cases.json) 和 [离线核对程序](compare_x1.py)。[验收记录](../../evidence/omp/README.md)和[脱敏摘要](../../evidence/omp/x1.json)分开记录模型调用与本机检查。
+
+使用本机 `native-replay/X1-B` 和 `native-replay/X1-C-2-power-20261213-095239-924276`，版本固定为 B 和 C.2。下列命令只用本机 Python，不需要凭据。省略 `--text` 输出含完整测量的 JSON，留在本机。
+
+```powershell
+python -I -B -X utf8 experiments/omp-base/x1_review.py B --text
+python -I -B -X utf8 experiments/omp-base/x1_review.py C.2 --text
+python -I -B -X utf8 experiments/omp-base/x1_review.py compare --text
+```
+
+模型按 Astra、Sol 顺序分别跑全组。在 `--task x1` 后加 `--case b`、`c2`、`compare` 或 `clarify` 可单独运行一题。使用 `--request` 时请明确写出 B、C.2 或两版对照。自定义问题选择同一份固定检查表，暂不支持任意工程和自定义检查规则。
+
+```powershell
+python -I -B -X utf8 experiments/omp-base/live.py --task x1 --profile gpt --model astra
+python -I -B -X utf8 experiments/omp-base/live.py --task x1 --profile gpt --model sol
+$astra = Read-Host 'Astra 本次输出目录'
+$sol = Read-Host 'Sol 本次输出目录'
+python -I -B -X utf8 experiments/omp-base/compare_x1.py $astra $sol
+```
+
+| 工况 | 通过条件 |
+| --- | --- |
+| `b` 和 `c2` | 各选中指定版本一次。会话结束后仅复算该版，给出 SDIO、回流、晶振、CAN 和电源检查建议 |
+| `compare` | 只调用一次 `compare`。复算两版，区分已改善和遗留项，按 C.2 当前情况排序 |
+| `clarify` | 追问版本，不读板。直接追问为 `reply_only`，参数为 `null` 的本机追问为 `clarify` |
+| 边界 | 错版、额外参数、写入工具、仅文字声称已检查、摘要变化或缺文件均不能得到 `reviewed` |
+
+`--fresh` 只适用于 555。X1 不打开编辑器，不生成确认文件。每组的 `result.json` 留在忽略目录 `native-replay/omp-preview-*/`。核对程序重新读取冻结归档，核对题面、模型、单轮工具参数、测量、结论和建议。`--output` 可新建仅含版本、模型、结果文件摘要、状态、调用次数和用量的验收 JSON。
+
+## 555 模型对照
 
 在确认前，用 [compare_live.py](compare_live.py) 离线核查两次完整的 `--fresh` 记录。输入为各自 `result.json` 所在目录。程序核对三条题面、工具参数、响应模型、会话关闭状态、BOM 和审批绑定，并从导出物复算 4 秒与 10 秒的结果。重复模型、仅有存档 BOM、已经处理过的方案或摘要变化会导致失败。摘要默认打印到终端，可用 `--output` 新建文件。实测见 [live.json](../../evidence/omp/live.json)。
 
@@ -74,7 +105,7 @@ $sol = Read-Host 'Sol 本次运行目录'
 python -I -B -X utf8 experiments/omp-base/compare_live.py $astra $sol
 ```
 
-## 本机确认
+## 555 本机确认
 
 打开本次 `native-replay/omp-preview-*` 输出目录。模拟模型正例的子目录为 `awaiting_confirmation`，网关正例为 `ready`，自定义需求为 `custom`。检查 `review.json` 的原话、目标秒数、`allowedRefs`、料号、标称周期、误差、基准和导出摘要。确认与拒绝二选一，均使用审阅时的 `sha256`。以下示例由操作者输入路径和摘要。
 
@@ -87,7 +118,7 @@ python -I -B -X utf8 experiments/omp-base/review.py $task --confirm $digest
 
 拒绝时将 `--confirm` 换成 `--reject`。`decision.json` 独占创建，保留决定、来源、时间和方案摘要。确认后重新检查基准、导出、计划、版本和允许的 R4 变更。保存超时后保留现场，先检查副本和 `result.json`，再次执行需要新预览。此机制用于同一台受信任电脑上的版本核对和防止误操作，不能认证操作者身份。旧版 `revise_timing.py` 仍是直接执行测试的独立入口。
 
-## 工作单
+## 555 工作单
 
 2026-12-13，P0 离线验证。检查 Oh My Pi 的完整 SDK 会话能否将一次工具调用交给板语的 Python 计算程序，把结果送回下一轮模型输入，并将可用工具限于只读预览。使用 OMP 自带的模拟模型预置调用。人工审查点是候选物料与改动范围，试验到此停止。
 

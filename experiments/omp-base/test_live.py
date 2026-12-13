@@ -70,6 +70,14 @@ class LiveTests(unittest.TestCase):
         args, options = self.launch.call_args
         self.assertEqual(args[0][-3:], ["gpt-6.2-astra", "ready", "archive"])
         self.assertEqual(json.loads(options["input"])["key"], "default-fixture")
+        self.assertEqual(json.loads(options["input"])["task"], "555")
+        self.assertNotIn(live.KEY_ENV, options["env"])
+
+    def test_x1_selects_the_archive_without_changing_the_model(self):
+        self.assertEqual(self.invoke("--profile", "gpt", "--model", "astra", "--task", "x1", "--case", "compare")[0], 0)
+        args, options = self.launch.call_args
+        self.assertEqual(args[0][-3:], ["gpt-6.3-astra", "compare", "archive"])
+        self.assertEqual(json.loads(options["input"])["task"], "x1")
         self.assertNotIn(live.KEY_ENV, options["env"])
 
     def test_missing_profile_never_falls_back(self):
@@ -107,7 +115,9 @@ class LiveTests(unittest.TestCase):
 
     def test_invalid_inputs_stop_before_loading_credentials(self):
         for args in [("--profile", "gpt", "--model", "gpt-1/path"), ("--list-models", "--fresh"),
-                     ("--model", "gpt-6.3-astra"), ("--list-models", "--request", "4 s")]:
+                     ("--model", "gpt-6.3-astra"), ("--list-models", "--request", "4 s"),
+                     ("--model", "astra", "--task", "x1", "--fresh"), ("--list-models", "--task", "x1"),
+                     ("--model", "astra", "--case", "b"), ("--model", "astra", "--task", "x1", "--case", "ready")]:
             self.assertNotEqual(self.invoke(*args)[0], 0)
         self.read.assert_not_called()
         self.connect.assert_not_called()

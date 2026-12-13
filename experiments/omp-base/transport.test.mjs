@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "bun:test";
 import { runCase } from "./live.mjs";
+import { root } from "./session.mjs";
+import { requestedRevision, reviewArguments } from "./x1.mjs";
 
 const id = "gpt-6.2-astra";
 const key = "offline-fixture";
@@ -132,3 +136,104 @@ test("a second tool call cannot repeat the preview or start a third request", as
   assert.equal(requests, 2);
   assert.equal(trace.calls.length, 1);
 });
+
+function reviewCall(revision, extra = {}) {
+  return { ...tool, name: "banyu_review_x1", arguments: JSON.stringify({ revision, ...extra }) };
+}
+
+test("X1 binds explicit version names without matching revision prefixes", () => {
+  for (const [request, expected] of [["看一下 X1-B", "B"], ["有两版，只复核Ｃ．２", "C.2"],
+    ["对照两版", "compare"], ["对比 B 和 C.2", "compare"], ["看 C.2.1", null], ["核对 B 版的 C15", "B"],
+    ["看 B.1", null], ["比较 B 和 C.3 两版", null], ["X1 的 PCB", null]]) {
+    assert.equal(requestedRevision(request), expected, request);
+  }
+});
+
+test("X1 accepts only one well-formed raw tool call", () => {
+  const call = reviewCall("B");
+  assert.deepEqual(reviewArguments([call]), { revision: "B" });
+  for (const calls of [[call, call], [], [{ ...call, arguments: "{" }], [{ ...call, arguments: "{}" }],
+    [reviewCall(null, { path: "other" })]]) assert.equal(reviewArguments(calls), undefined);
+});
+
+test("X1 clarification exposes only the review tool and needs no archive", async () => {
+  let wire;
+  const trace = await runCase("clarify", id, key, (_url, init) => {
+    wire = JSON.parse(init.body);
+    return stream("你要看哪个版本，B、C.2 还是两版对比？");
+  }, false, undefined, "x1");
+  assert.equal(trace.passed, true, JSON.stringify(trace));
+  assert.deepEqual(wire.tools.map(t => t.name), ["banyu_review_x1"]);
+  assert.deepEqual(Object.keys(wire.tools[0].parameters.properties), ["revision"]);
+  assert.ok(!JSON.stringify(wire).includes("banyu_preview_555"));
+  assert.equal(trace.localEvidence, undefined);
+  assert.equal(trace.calls.length, 0);
+});
+
+test("X1 rejects unknown revisions, mismatched targets and write attempts before Python", async () => {
+  for (const call of [tool, reviewCall("next"), reviewCall("C.2"), reviewCall("B", { path: "other" }),
+    reviewCall("B", { confirm: true }), { ...tool, name: "banyu_apply_x1" }]) {
+    let requests = 0;
+    const trace = await runCase("b", id, key, () => {
+      requests++;
+      return stream(call);
+    }, false, undefined, "x1");
+    assert.equal(trace.passed, false, JSON.stringify(trace));
+    assert.equal(trace.calls.length, 0, JSON.stringify(call));
+    assert.equal(trace.localEvidence, undefined);
+    assert.equal(requests, 1);
+  }
+});
+
+test("a text-only review cannot satisfy a requested X1 comparison", async () => {
+  const trace = await runCase("compare", id, key, () => stream("C.2 数据线改善，D0 D2 仍有偏差。"), false, undefined, "x1");
+  assert.equal(trace.passed, false);
+  assert.equal(trace.localEvidence, undefined);
+});
+
+test("X1 custom requests must bind the named board before review", async () => {
+  for (const [request, reply] of [["检查 X1-B 的 CAN", reviewCall("C.2")],
+    ["检查 X1", reviewCall("B")], ["对照两版的电源", reviewCall("B")],
+    ["复核 C.2 版", "已完成检查。"], ["复核 C.2 版", reviewCall("C.2", { approve: true })]]) {
+    const trace = await runCase("custom", id, key, () => stream(reply), false, request, "x1");
+    assert.equal(trace.passed, false);
+    assert.equal(trace.calls.length, 0);
+    assert.equal(trace.localEvidence, undefined);
+  }
+});
+
+test("a null revision returns only a clarification", async () => {
+  let requests = 0;
+  const trace = await runCase("custom", id, key, () => {
+    requests++;
+    return stream(reviewCall(null));
+  }, false, "看一下 X1 的电源。", "x1");
+  assert.equal(trace.passed, true, trace.error);
+  assert.equal(trace.status, "clarify");
+  assert.equal(trace.localEvidence, undefined);
+  assert.equal(requests, 1);
+});
+
+const archives = ["X1-B", "X1-C-2-power-20261213-095239-924276"];
+test.skipIf(!archives.every(run => existsSync(join(root, "native-replay", run, "verification.json"))))(
+  "X1 ends the model session before measuring either board and sends no findings", async () => {
+    const wire = [];
+    const trace = await runCase("compare", id, key, (_url, init) => {
+      wire.push(JSON.parse(init.body));
+      return stream(reviewCall("compare"));
+    }, false, undefined, "x1");
+    assert.equal(trace.passed, true, trace.error);
+    assert.equal(trace.localEvidence.B.pins, 356);
+    assert.equal(trace.localEvidence["C.2"].sdio.delta_mm.data_range, 6.174);
+    assert.equal(trace.editor, undefined);
+    assert.equal(wire.length, 1);
+    assert.deepEqual(trace.calls[0].result, { status: "queued", revision: "compare" });
+    assert.equal(trace.status, "reviewed");
+    assert.match(trace.answer, /10\.489.*6\.174/);
+    assert.match(trace.answer, /D0.*D2/);
+    const out = trace.summary;
+    assert.deepEqual(out.boards.B.clockOutliers, ["D0", "D2"]);
+    assert.deepEqual(out.boards["C.2"].dataLoops, ["D3"]);
+    assert.equal(out.comparison.dataSpreadReduced, true);
+    assert.doesNotMatch(JSON.stringify(wire), /function_call_output|clockOutliers|native-replay|main_paths|D0|C15|\.epcb2|6\.174|localEvidence|[a-f0-9]{64}/);
+  });
