@@ -15,7 +15,7 @@ from simulation import bom as read_bom
 from verify import active, pins, require
 
 
-def check():
+def read_artifacts():
     require(REV_B, 'Set BANYU_X1_REV to B, B1 or C')
     base = load(OUT / 'verification.json')
     prev = load(OUT / 'electrical.json')
@@ -33,6 +33,10 @@ def check():
     pads = {r + '.' + pin: (net, Point(x*.0254, -y*.0254))
             for r, c in parts.items() for pin, net, x, y, *_ in c['pads']}
     items = active(PCB, 'PCB')
+    return base, prev, bom, pads, items
+
+
+def copper(base, items):
     vias = defaultdict(list)
     traces = defaultdict(list)
     widths = defaultdict(set)
@@ -47,9 +51,20 @@ def check():
             widths[net].add(round(d['width']*.0254, 4))
     require(sum(map(len, traces.values())) == base['tracks'], 'trace count')
     require(sum(map(len, vias.values())) == base['vias'], 'via count')
+    return vias, traces, widths
+
+
+def reference_planes():
+    with ZipFile(OUT / 'Gerber.zip') as z:
+        return {i: fills(z, f'InnerLayer{i}.G{i}') for i in (1, 2)}
+
+
+def check():
+    base, prev, bom, pads, items = read_artifacts()
+    vias, traces, widths = copper(base, items)
+    planes = reference_planes()
     with ZipFile(OUT / 'Gerber.zip') as z:
         ground = fills(z, 'TopLayer.GTL')
-        planes = {i: fills(z, f'InnerLayer{i}.G{i}') for i in (1, 2)}
 
     # Pairing is specific to X1. Neither distance represents loop inductance.
     pairs = {1:'U3.6', 2:'U3.3', 3:'U4.2', 4:'L1.2', 5:'L1.2', 6:'U1.64',
