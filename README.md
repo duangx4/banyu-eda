@@ -25,6 +25,8 @@
 
 ## 设计流程与项目规划
 
+[研发支线 RQ01 · 全局布线质量评估与改版回归检查](experiments/banyu-bench/RQ01/README.md)从三版双层板对照出发，追踪重铺铜后目标线、邻线和整组信号的得失。[对照结论与复跑记录](evidence/banyu-bench/RQ01/README.md)附公开合成用例。通用审板与自动拦截尚在规划中。
+
 **[B05 机器人多传感器数据记录仪 Rev C](practice/B05/ECO.md)** 已完成嘉立创原生工程，99 件、四层、356 个逻辑脚，重开后 ERC 和严格 DRC 均为零。[工程验收](evidence/banyu-bench/B05/revC.json) · [器件级检查](evidence/banyu-bench/B05/component-audit-C.json) · [回流图](docs/b05-c.png)。沿用 [Rev B](practice/B05/RevB.md) 的 3313 候选叠构与 USB 主段，官网反算 89.80 Ω 不代表实测。原生工程不是 [Astra 无工具首答](evidence/banyu-bench/B05/README.md)，未完成固件和台架测试。
 
 [Rev A 电气、阻抗与回流复审](evidence/banyu-bench/B05/电气复审.md)：暂不送板。R8 标注与物料冲突，USB 及 SDIO 参考铜有缺口，待按板厂确认的四层叠层改版复核。
