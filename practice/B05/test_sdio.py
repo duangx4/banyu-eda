@@ -8,6 +8,7 @@ from shapely.geometry import LineString, Point
 
 from critical_paths import measure, sdio
 from sdio import ADD, NEW_VIAS, OLD_VIAS, REMOVE, check_delta
+from trace_angles import acute_junctions, introduced
 
 
 class SDIOTest(unittest.TestCase):
@@ -20,10 +21,12 @@ class SDIOTest(unittest.TestCase):
         for row in OLD_VIAS:
             self.assertEqual(vias.count(row), 1)
             vias.remove(row)
+        self.before = board
+        self.after = dict(lines=lines + ADD, vias=vias + NEW_VIAS)
         self.traces, self.holes = defaultdict(list), defaultdict(list)
-        for net, layer, x, y, a, b, _ in lines + ADD:
+        for net, layer, x, y, a, b, _ in self.after['lines']:
             self.traces[net, layer].append(LineString([(x, y), (a, b)]))
-        for net, x, y in vias + NEW_VIAS:
+        for net, x, y in self.after['vias']:
             self.holes[net].append(Point(x, y))
 
     def route(self, net, start, end):
@@ -38,6 +41,12 @@ class SDIOTest(unittest.TestCase):
             self.assertEqual((route['vias'], route['off_path_vias']), (2, 1))
         self.assertAlmostEqual(d0['off_path_mm'], 1.352, places=3)
         self.assertAlmostEqual(d3['mm'], 25.031, places=3)
+        self.assertAlmostEqual(d3['off_path_mm'], 3.669, places=3)
+
+    def test_no_new_acute_branches_after_sdio_edit(self):
+        before, after = [acute_junctions(b['lines'], b['vias']) for b in (self.before, self.after)]
+        self.assertEqual(introduced(before, after), [])
+        self.assertFalse(any(h['net'] == 'SD_D3' for h in after))
 
     def test_timing_screen_and_clock(self):
         data = [self.route(f'SD_D{i}', start, (x, 16.7)) for i, (start, x) in enumerate([

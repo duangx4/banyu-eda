@@ -16,7 +16,13 @@ python -I -B -X utf8 experiments/omp-base/compare_j2.py native-replay/omp-previe
 
 顺序为 Astra、Sol、独立测试副本目录。核对程序只读本机记录，需要与执行时相同的 J2 源码、测试工况和基准。`--output` 可新建脱敏 JSON。原始模型回复、审批、原生副本和失败工况保留在本机。
 
-本次回归测试使用[复跑命令](../../experiments/omp-base/README.md#复跑)，OMP Python 53 项、B05 Python 37 项、Bun 31 项全部通过。包含替换反接脚位、篡改净距、同网锐角筛查和 X1 过孔坐标保留在本机的测试。
+## SDIO 上拉支路复验
+
+2026-12-14，用 OMP 模拟会话在冻结 C.2 的新副本执行 `python -I -B -X utf8 experiments/omp-base/exercise_pcb.py --case sdio`。嘉立创 `4.1.128.eafc08c8` 关闭五次独立会话，原始基准未变，重复确认被拒绝。99 个器件与模型、356 个引脚、73 个网络，ERC 和严格 DRC 均为 0。新 C.3 副本移除了 D3 的 45° 汇合，R20 支路缩短 1.661 mm，主线长度和参考铜缺口不变。[前后对照与复算](../../practice/B05/BoardCheck.md#同网锐角)
+
+评审包 SHA-256 为 `e1bc32a895fed1284123d79e0889a2ff63fe80449b6482ba2bfa2bc34f57f58f`。使用 `compare_chain.reopen_package` 解压至独立目录，嘉立创另开四次会话并全部关闭。原生文件、BOM、16 份制造文件及 SDIO 指标复验一致，钢网与钻孔无交叠。本机验收记录为 `native-replay/X1-C-unpacked-716c9e8746e84cefaf28ba3f23e73308/reopen.json`。未测试实板写卡。
+
+本次回归测试使用[复跑命令](../../experiments/omp-base/README.md#复跑)，OMP Python 53 项、B05 Python 38 项、Bun 31 项全部通过。包含替换反接脚位、篡改净距、同网锐角筛查、SDIO 支路和 X1 过孔坐标保留在本机的测试。下方 2026-12-13 的四步连续改版和两份复审记录也已离线复算，保留当时的工程与统计。
 
 ## 连续改版
 

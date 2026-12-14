@@ -23,14 +23,18 @@ X1 C.3、C.4 与 C.6 的原生工程中，L3 的 `ADC_B` 均由同一接点分�
 
 [支路筛选](trim.py)旧逻辑接受过孔减少且总长小于原先 1.2 倍的方案。用 `X1-C/pre-trim.json` 和 `trimmed.json` 还原 `ADC_B` 选线前的其他网络，旧方案过孔由 4 减为 3，总长由 26.348 增至 29.989 mm，L3 由 7.778 增至 25.245 mm。新筛选器跳过新增锐角的减孔候选，同孔数优先少占 L3，再比总长。离线复跑保留原四孔方案。尚未将该候选写入 C.6。
 
-受控改版在保存重开后按网络、层、坐标和射线对比较。新增两臂锐角或过孔锐角会中止打包，普通多臂汇合列入人工检查。新 SDIO 副本的 `junctions.json` 显示 25 对降至 23 对，新增 `SD_D3` 底层三路汇合点 (33.70, 14.90) mm，仍需复核。356 脚、五个独立会话、ERC 和严格 DRC 复验通过。旧归档按原口径复算。
+受控改版在保存重开后按网络、层、坐标和射线对比较。新增两臂锐角或过孔锐角会中止打包，普通多臂汇合列入人工检查。[固定 SDIO 方案](sdio.py)的多臂接入位置已知，新增任何锐角都会中止打包。
+
+两次 SDIO 测试均从同一冻结 C.2 建立副本。首次全板从 25 对降至 23 对，但底层 `SD_D3` 在 (33.70, 14.90) mm 新增一个 45° 三路汇合。复核后改用 R20 现有过孔，向下 0.75 mm 接到 (31.60, 14.90) mm 的水平主线。第二次从 25 对降到 22 对，无新增。R20 支路由 5.330 缩至 3.669 mm。两份副本的 D3 主线均为 25.031 mm，主线过孔 2 颗，主线额外参考铜缺口均为 1.824 mm。对照两次导出的 16 份制造文件，按[绘图指令和钻孔复核方法](reopen_eco.py)归一化后仅 `Gerber_BottomLayer.GBL` 不同。原 C.6 及历史归档保留原走法。
 
 ```powershell
 python -B -X utf8 -m unittest discover -s practice/B05 -p test_trace_angles.py
+python -B -X utf8 -m unittest discover -s practice/B05 -p test_sdio.py
 python -I -B -X utf8 experiments/omp-base/x1_review.py candidate --from-task native-replay/omp-preview-gXKzU0/custom --angles --text
+python -I -B -X utf8 experiments/omp-base/x1_review.py candidate --from-task native-replay/omp-preview-Dsyf16/sdio --angles --text
 ```
 
-第一条使用公开合成线段及 `revC.json`。第二条需本机已验收的 C.6 任务。新 SDIO 复测记录在 `native-replay/omp-preview-TFzyXU/sdio/result.json`，通过其中 `candidate` 定位同次输出。
+前两条使用公开合成线段及 `revC.json`。后两条需本机已验收的 C.6 和 SDIO 任务。两次 SDIO 记录分别在 `native-replay/omp-preview-TFzyXU/sdio/result.json` 和 `native-replay/omp-preview-Dsyf16/sdio/result.json`。通过 `candidate` 定位同次导出及 `junctions.json`。该检查只比较新增风险，不会自动重排既有接点。
 
 ## 复跑与口径
 

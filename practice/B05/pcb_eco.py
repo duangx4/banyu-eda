@@ -87,6 +87,7 @@ def apply(job):
     else:
         sdio.edit()
         angles = check_junctions(base)
+        require(not angles['review'], 'unexpected acute branch in fixed SDIO edit')
         sdio.finish(base, job['changes']['before'])
         result = load(OUT / 'sdio-result.json')
         c22.pack(load(OUT / 'verification.json'), 'C.3', 'sdio-result.json', 'SDIO.md')
