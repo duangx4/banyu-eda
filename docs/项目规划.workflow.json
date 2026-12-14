@@ -25,7 +25,7 @@
       },
       {
         "id":"race-submit", "label":"视频与参赛", "focus":["short","demo","field","compare","submit"],
-        "note":"先确认立项审核。B 站横屏 3～5 分钟，抖音竖屏 30～60 秒。首期说明 Codex 参与，第二期展示 OMP 成功与拒绝改板，第三期实板上电后再录。参赛视频单独展示真实操作、异常、限制与复现。README 和视频带 #嘉立创EDA AI生态热身赛。"
+        "note":"2026-12-14，第一期视频已发布，待审核。板语在 Codex 设计的 X1 A1 副本上调整排针并复验。第二期计划展示 OMP 改版与异常拦截，第三期等实板上电。立项审核和参赛视频另行跟进。README 和参赛视频带 #嘉立创EDA AI生态热身赛。"
       }
     ]
   },
@@ -59,7 +59,7 @@
     {"id":"review","lane":"hardware","col":2,"type":"security","label":"战队电路组初审","sublabel":"已完成 · 已收到审板意见","width":160,"height":58},
     {"id":"bypass","lane":"hardware","col":3,"type":"backend","label":"X1 · C.2 → C.6","sublabel":"已复验 · 四步连续改版","width":160,"height":58},
     {"id":"bench","lane":"hardware","col":4,"type":"external","label":"打样与台架测试","sublabel":"待放行 · 先核回流与阻抗","width":160,"height":58},
-    {"id":"short","lane":"media","col":1,"type":"external","label":"第一期 · 原型","sublabel":"待录 · B05 特写与 555 改版","width":160,"height":58},
+    {"id":"short","lane":"media","col":1,"type":"external","label":"第一期 · X1 排针改版","sublabel":"2026-12-14 · 已发布，待审核","width":160,"height":58},
     {"id":"demo","lane":"media","col":3,"type":"external","label":"第二期 · OMP","sublabel":"待录 · 副本改版与异常拦截","width":160,"height":58},
     {"id":"field","lane":"media","col":4,"type":"external","label":"第三期 · 实板","sublabel":"待上电 · 对照仿真与实测","width":160,"height":58}
   ],

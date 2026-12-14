@@ -57,7 +57,7 @@ details ul{margin:8px 0 0}details li{margin:4px 0}
 <li><b>接口：</b>J3 插卡，J5 接 CAN，J6～J8 分别接 UART、I²C、SPI，J9 用于下载和调试。</li>
 <li><b>采样：</b>六轴数据按每秒 1,000 组验收，目标 2,000 组。两路模拟输入各每秒采 1,000 次，温湿度每秒更新一次。</li>
 </ul></details>
-<p class="links"><a href="#critical">四次改版</a><a href="#package">解压复验</a><a href="#maps">回流图</a><a href="#history">早期版本</a><a href="#next">台架计划</a></p>
+<p class="links"><a href="#critical">四次改版</a><a href="#package">解压复验</a><a href="#maps">回流图</a><a href="#history">早期版本</a><a href="#next">台架计划</a><a href="#video-01">开发日志 01 · 已发布，待审核</a></p>
 </section>
 <section id="critical">
 <div class="heading"><h2>从 C.2 到 C.6，哪些地方变了？</h2><div class="key"><span>改前</span><span>改后</span>单位 mm · 每行以改前为基准</div></div>
@@ -157,6 +157,11 @@ details ul{margin:8px 0 0}details li{margin:4px 0}
 <p>选嘉立创 JLC04161H-3313，1.6 mm 档，外铜 1 oz、内铜 0.5 oz，L1 到 L2 的压合介厚为 0.0994 mm。在同一普通外层差分模型里，边距保持 0.32 mm，线宽从 0.18 改为 0.17 mm，主平行段反算值从 87.28 Ω 变为 89.80 Ω。</p>
 <p>这两个数是同一候选叠构下的截面对比，不是整条 USB 的实测阻抗。连接器分叉、同面地铜、保护器件和实际压合参数仍要单独复核。</p>
 <p class="links"><a href="https://tools.jlc.com/jlcTools/index.html#/impedanceCalculatenew">嘉立创阻抗计算器</a><a href="https://www.jlc.com/portal/server_guide_37381.html">官方使用说明</a></p></section>
+<section id="video-01">
+<div class="heading"><h2>开发日志 01 · X1 排针改版</h2><span class="notes"><time datetime="2026-12-14">2026-12-14</time> · <strong class="warn">已发布，待审核</strong></span></div>
+<p>严格 DRC 零违规，两排针装得下吗？这段 60 秒短片使用独立的 X1 A1 试跑工程，位号和上面的 C.6 版本不同。装配模型中，两个排针底座重叠了 0.615 mm。</p>
+<p>板语固定 I²C 接口，将跳线排针下移 1.20 mm，重接两条支路。重开副本后，模型间隙为 0.585 mm，278 个引脚的网络保持不变。实物装配仍待打样验证。</p>
+</section>
 <section id="next"><h2>还需要哪些证据？</h2>
 <ul><li>打样前复核 SDIO 和 CAN 的参考平面、板厂叠层与阻抗，检查 IMU 时钟、晶振寄生、装配和插拔空间。</li><li>核对 DMA、ADC 触发链、固件引脚和内存分配，再编译固件。工程师批准后才进入打样和台架测试。</li><li>上板测电源纹波与温升、晶振冷启动与频偏、两种终端状态的 CAN 错误计数。在线和脱机各记录 30 分钟，回读校验并检查缺帧、重复、拔线与意外掉电。</li></ul>
 <p><strong>实物展示设想</strong>　让小车依次直行、转弯、停车，在视频和记录里标出同一段转弯，对照角速度、车身振动和电机电流。待取得同一圈实测数据后，再判断抖动和电流变化是否同时出现。</p>
