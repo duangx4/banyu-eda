@@ -73,17 +73,22 @@ export function finishX1(trace, target, fromTask) {
   }
   assert.ok(Object.hasOwn(selections, target));
   assert.equal(target === "candidate", Boolean(fromTask));
+  const anglesRequested = /锐角|夹角|尖角|折返|acute angle/i.test(trace.request);
   const raw = execFileSync(process.env.BANYU_PYTHON || "python", [
     "-I", "-B", "-X", "utf8", join(import.meta.dir, "x1_review.py"), target,
-    ...(fromTask ? ["--from-task", fromTask] : []),
+    ...(fromTask ? ["--from-task", fromTask] : []), ...(anglesRequested ? ["--angles"] : []),
   ], { encoding: "utf8", timeout: 50_000, windowsHide: true });
-  const { summary, local, answer } = JSON.parse(raw);
+  const { summary, local, answer, angles } = JSON.parse(raw);
   assert.equal(summary.revision, target);
   assert.equal(summary.status, "reviewed");
   if (fromTask) assert.ok(summary.comparison && Object.keys(local).length === 2);
   else assert.deepEqual(Object.keys(local), selections[target]);
   assert.ok(answer.trim());
   trace.localEvidence = local;
+  if (anglesRequested) {
+    assert.deepEqual(Object.keys(angles), Object.keys(local));
+    trace.angles = angles;
+  }
   trace.summary = summary;
   trace.answer = answer;
   trace.status = summary.status;

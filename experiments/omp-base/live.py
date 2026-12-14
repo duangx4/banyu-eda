@@ -53,8 +53,8 @@ def main():
     action.add_argument("--model", help="astra、sol 或 GPT 配置下的完整模型 ID")
     action.add_argument("--list-models", action="store_true", help="只列出网关声明的 GPT 模型")
     inputs = parser.add_mutually_exclusive_group()
-    parser.add_argument("--task", choices=("555", "x1", "pcb"), help="555 周期预览、X1 只读审板或 PCB 改版预览")
-    inputs.add_argument("--case", help="555 用 ready/clarify/outside，X1 用 b/c2/compare/clarify，PCB 用 c22/bypass/sdio/clarify，默认 all")
+    parser.add_argument("--task", choices=("555", "x1", "pcb", "j2"), help="555 周期预览、X1 只读审板、PCB 改版或 J2 侧插预检")
+    inputs.add_argument("--case", help="555 用 ready/clarify/outside，X1 用 b/c2/compare/clarify，PCB 用 c22/bypass/sdio/clarify，J2 用 ready/reversed/interference/clarify，默认 all")
     inputs.add_argument("--request", help="一条自定义需求，原文会发往网关")
     parser.add_argument('--from-task', type=Path, help='本机已验收 PCB 任务目录，仅用于单条候选复核或改版需求')
     parser.add_argument("--fresh", action="store_true", help="从嘉立创工程副本重新导出 BOM")
@@ -63,7 +63,7 @@ def main():
     if args.list_models and (args.task or args.fresh or args.case or args.request is not None):
         parser.error("查询模型目录时不能指定工程或需求")
     task = args.task or '555'
-    if args.from_task and (task == '555' or not args.request):
+    if args.from_task and (task not in ('x1', 'pcb') or not args.request):
         parser.error('--from-task 仅用于 x1、pcb 的 --request')
     if task != '555' and args.fresh:
         parser.error('只读取冻结归档，不支持 --fresh')

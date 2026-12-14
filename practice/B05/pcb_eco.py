@@ -12,7 +12,8 @@ import sdio
 import critical_eco
 from critical_paths import report, rounded
 from paste_via import scan
-from verify import require
+from trace_angles import compare_junctions, native_junctions
+from verify import active, require
 from x1 import NAME, OUT, PCB, PRJ, REV_C, load, save
 
 
@@ -41,6 +42,15 @@ def preview(operation):
                 newVias=sdio.NEW_VIAS, targetDataVias=[2] * 4, exclusiveDeltaLimitMm=10)
 
 
+def check_junctions(base):
+    before = native_junctions(active(base / NAME / 'pcb/PCB1.epcb2', 'PCB'))
+    after = native_junctions(active(PCB, 'PCB'))
+    delta = compare_junctions(before, after)
+    save(OUT / 'junctions.json', delta)
+    require(not delta['blocked'], f"new acute centreline junctions: {delta['blocked']}")
+    return dict(existingPairs=len(before), currentPairs=len(after), review=delta['review'])
+
+
 def apply(job):
     operation = job['operation']
     base = OUT.parent / job['baseline']
@@ -60,26 +70,30 @@ def apply(job):
             and files['PCB1.epcb2'] == job['pcbSha256'], 'copied project differs from preview')
     if operation == 'c22':
         c22.edit()
+        angles = check_junctions(base)
         c22.finish(base)
         result = load(OUT / 'c22-result.json')
         require(result['clearance_mm'] >= job['changes']['minimumClearanceMm'], 'clearance')
     elif operation == 'bypass':
         bypass.edit_and_reopen()
+        angles = check_junctions(base)
         bypass.finish(base)
         result = load(OUT / 'power-bypass-result.json')
         c22.pack(load(OUT / 'verification.json'), 'C.2', 'power-bypass-result.json', 'PowerBypass.md')
     elif operation in critical_eco.MODULES:
         result = critical_eco.apply(base, job)
+        angles = check_junctions(base)
         c22.pack(load(OUT / 'verification.json'), job['outputRevision'], 'critical-result.json', 'CriticalECO.md')
     else:
         sdio.edit()
+        angles = check_junctions(base)
         sdio.finish(base, job['changes']['before'])
         result = load(OUT / 'sdio-result.json')
         c22.pack(load(OUT / 'verification.json'), 'C.3', 'sdio-result.json', 'SDIO.md')
     check = load(OUT / 'verification.json')
     require(check['files']['P1.esch2'] == files['P1.esch2'] and check['files']['PCB1.epcb2'] != files['PCB1.epcb2'],
             'schematic changed or PCB unchanged')
-    save(OUT / 'eco.json', dict(operation=operation, before=job['changes']['before'], result=result,
+    save(OUT / 'eco.json', dict(operation=operation, before=job['changes']['before'], result=result, junctions=angles,
                                pcbSha256=sha256(PCB.read_bytes()).hexdigest(),
                                gerberSha256=sha256((OUT / 'Gerber.zip').read_bytes()).hexdigest()))
 

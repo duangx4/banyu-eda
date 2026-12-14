@@ -24,6 +24,14 @@ class ArchiveTest(unittest.TestCase):
         self.assertEqual(current['dataVias'], [2]*4)
         self.assertIn('3.668', result['answer'])
         self.assertIn('参考铜缺口', result['answer'])
+        original = deepcopy(result['local'])
+        x1.attach_angles(result)
+        self.assertEqual(result['local'], original)
+        self.assertIn('L3 ADC_B 在 (46.9, 29.25) mm', result['answer'])
+        self.assertEqual([h['angle_deg'] for h in result['angles']['C.3'] if h['layer'] == 16], [45])
+        result['local']['C.2']['pcb'] = 'other'
+        with self.assertRaisesRegex(ValueError, 'PCB 不一致'):
+            x1.attach_angles(result)
 
     def test_unknown_versions_never_start_checker(self):
         with patch.object(x1, 'measure') as measure:

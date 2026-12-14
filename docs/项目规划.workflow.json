@@ -13,7 +13,7 @@
       },
       {
         "id":"first-run", "label":"三项改版", "focus":["baseline","j2","verify","omp-j2","third","validate-cases"],
-        "note":"01 两款模型各通过 555 的 4 秒提案、缺参追问和 10 秒候选不足三项测试。02 J2 原生脚本已通过正常替换、反极性和外壳干涉三项构造测试。接下来用 OMP 复跑，另验实际线束与外壳。03 独立案例待选，B05 用于复杂板复核。"
+        "note":"01 两款模型各通过 555 三项预览。02 J2 两款模型各通过正常替换、反极性、外壳干涉及缺参追问。另用测试确认完成原生副本重开和三项构造检查，实际线束及外壳待核。03 独立案例待选，B05 用于复杂板复核。"
       },
       {
         "id":"gui", "label":"实时画板", "focus":["tools","pi-r4","gui","verify"],
@@ -37,7 +37,7 @@
   ],
   "phases": [
     {"id":"scope","label":"已接入 · OMP 与原生工程工具","fromCol":0,"toCol":1,"variant":"emphasis"},
-    {"id":"develop","label":"副本改版 · 555 已复验，J2 待接入","fromCol":2,"toCol":3},
+    {"id":"develop","label":"副本改版 · 555 与 J2 已复验","fromCol":2,"toCol":3},
     {"id":"scale","label":"实时绘图、复测与交付","fromCol":4,"toCol":5,"variant":"security"}
   ],
   "mainPath":["pi-core","tools","pi-r4","omp-j2","gui","validate-cases","submit"],
@@ -45,7 +45,7 @@
     {"id":"pi-core","lane":"product","col":0,"type":"cloud","label":"P0 · OMP 会话","sublabel":"已接入 · Astra 与 Sol","width":160,"height":58},
     {"id":"tools","lane":"product","col":1,"type":"backend","label":"P1 · 嘉立创 EDA","sublabel":"已验证 · CLI 保存与重开","width":160,"height":58},
     {"id":"pi-r4","lane":"product","col":2,"type":"frontend","label":"P2 · 555 改版","sublabel":"双模型预览 · 另测写入","width":160,"height":58},
-    {"id":"omp-j2","lane":"product","col":3,"type":"security","label":"P3 · 接入 J2","sublabel":"待验证 · 替换与错误拦截","width":160,"height":58},
+    {"id":"omp-j2","lane":"product","col":3,"type":"backend","label":"P3 · J2 侧插改版","sublabel":"双模型预检 · 副本已重开","width":160,"height":58},
     {"id":"gui","lane":"product","col":4,"type":"frontend","label":"P4 · 实时绘图 GUI","sublabel":"待选型 · 看进度、随时暂停","width":160,"height":58},
     {"id":"validate-cases","lane":"product","col":5,"type":"backend","label":"P5 · 03 与 B05","sublabel":"待测 · 新案例与复杂板复核","width":160,"height":58},
     {"id":"baseline","lane":"cases","col":0,"type":"backend","label":"01 · 555 周期","sublabel":"已验证 · 双模型各过三工况","width":160,"height":58},
@@ -77,6 +77,6 @@
   "cards":[
     {"dot":"cyan","title":"555 · 把呼吸周期从 2 秒改到 4 秒","items":["两款模型都提出将 R4 从 1.5 MΩ 改为 3 MΩ，预测周期 4.159 秒。另用模拟确认写入副本，134 段走线与 15 个过孔不变。","V1、V2 在 3.7 V 下的仿真周期为 2.080 秒和 4.160 秒。实板可并排点亮，用同一秒表核对明暗周期，尚未实测。"]},
     {"dot":"emerald","title":"X1 · 四次改版保留了哪些结果","items":["截至 2026.12.13，C.6 评审包解压复验通过。四个原生文件、BOM、13 份 Gerber 绘图指令和 3 份钻孔文件一致。","模型选操作，本机程序改副本。确认来自联调测试，仍待工程师放行。后续计划用 Bridge 展示画布变化，Computer Use 按需授权。"]},
-    {"dot":"amber","title":"参赛计划 · 目标 2027.02.12","items":["下一步让 OMP 复跑 J2 三种工况，再选第三案。B05 用于复杂工程复核。双轴自稳台仅是实物展示候选，尚未立项。","换台电脑复跑同一版本的三个案例，公开输入、命令、模型版本、预期结果和日志。核对授权与链接后提交。"]}
+    {"dot":"amber","title":"参赛计划 · 目标 2027.02.12","items":["J2 两份网表各核对 60 脚。测试外壳净距 1 mm，反接和外壳干涉均已拦截。后续核对实物线束与外壳，选定第三案。","换台电脑复跑同一版本的三个案例，公开输入、命令、模型版本、预期结果和日志。核对授权与链接后提交。"]}
   ]
 }

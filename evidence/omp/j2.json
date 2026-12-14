@@ -1,0 +1,91 @@
+{
+  "scope": "j2-model-previews-and-separate-native-fixtures",
+  "omp": "19.6.0",
+  "bun": "1.4.5",
+  "models": [
+    {
+      "model": "gpt-6.3-astra",
+      "cases": [
+        {
+          "case": "ready",
+          "status": "awaiting_confirmation",
+          "calls": 1,
+          "inputTokens": 248,
+          "outputTokens": 36
+        },
+        {
+          "case": "reversed",
+          "status": "blocked",
+          "calls": 1,
+          "inputTokens": 248,
+          "outputTokens": 36
+        },
+        {
+          "case": "interference",
+          "status": "blocked",
+          "calls": 1,
+          "inputTokens": 248,
+          "outputTokens": 36
+        },
+        {
+          "case": "clarify",
+          "status": "clarify",
+          "calls": 0,
+          "inputTokens": 223,
+          "outputTokens": 162
+        }
+      ]
+    },
+    {
+      "model": "gpt-6.2-sol",
+      "cases": [
+        {
+          "case": "ready",
+          "status": "awaiting_confirmation",
+          "calls": 1,
+          "inputTokens": 258,
+          "outputTokens": 36
+        },
+        {
+          "case": "reversed",
+          "status": "blocked",
+          "calls": 1,
+          "inputTokens": 258,
+          "outputTokens": 36
+        },
+        {
+          "case": "interference",
+          "status": "blocked",
+          "calls": 1,
+          "inputTokens": 258,
+          "outputTokens": 36
+        },
+        {
+          "case": "clarify",
+          "status": "clarify",
+          "calls": 0,
+          "inputTokens": 233,
+          "outputTokens": 61
+        }
+      ]
+    }
+  ],
+  "native": {
+    "editor": "4.1.128.eafc08c8",
+    "source": "fixture",
+    "sessionsClosed": 4,
+    "pinsPerNetlist": 60,
+    "erc": 0,
+    "strictDrc": 0,
+    "mpn": "S2B-PH-K-S(LF)(SN)",
+    "revisionReportSha256": "ee02cab99bd8146c994867527d5b2b1b7429e5bbfbc7907c7a6057da525301d3",
+    "positiveGapMm": 1.0,
+    "reversedPads": [
+      "J2.1",
+      "J2.2"
+    ],
+    "intrusionMm": 1.0,
+    "baselineUnchanged": true,
+    "physicalApproval": false
+  }
+}

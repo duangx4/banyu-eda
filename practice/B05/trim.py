@@ -2,9 +2,17 @@
 from component_rules import MEMS,SPI
 from x1 import OUT,REV_C,load,save
 from copper import Board,S,N,W,grid,xy,stamp
+from trace_angles import acute_junctions, introduced
 import math
 
 def length(lines):return sum(math.dist(a[2:4],a[4:6]) for a in lines)
+
+def candidate_score(lines, vias, previous, old_count, old_length):
+    total=length(lines)
+    if len(vias)>=old_count or total>=old_length*1.2:return None
+    if introduced(previous,acute_junctions(lines,vias)):return None
+    # Prefer less disruption to L3 for equal via counts, then shorter routes.
+    return len(vias),length(a for a in lines if a[1]==16),total
 
 def rebuild(data,net):
     board=Board();board.via_penalty=1350
@@ -26,7 +34,8 @@ def trim(data,n):
                  'IMU_MISO':('U5.1',(42.45,25.15)),'IMU_MOSI':('U5.14',(41.1,26))}[n]
         k=next(r for r in links if r[0]==ref);links.remove(k);links.append((ref,grid(*end),False));b.segment(n,0,xy(k[1]),end,.14)
     backup=b.maps.copy();base=len(b.lines);nv=len(b.vias)
-    best=len(oldvias),length(old);chosen=None
+    previous=acute_junctions(old,oldvias);old_length=length(old)
+    best=None;chosen=None
     # Try the main connection first, then terminate each branch on the nearest tree segment.
     pairs=[(a,c) for a in links for c in links if a!=c and (len(links)<4 or a[0].startswith('U1.'))]
     for a,c in pairs:
@@ -45,8 +54,8 @@ def trim(data,n):
             left.remove(k)
         if left:continue
         ls=[a for a in b.lines if a[0]==n];vs=[a for a in b.vias if a[0]==n]
-        score=len(vs),length(ls)
-        if score[0]<best[0] and score[1]<length(old)*1.2:
+        score=candidate_score(ls,vs,previous,len(oldvias),old_length)
+        if score is not None and (best is None or score<best):
             best=score;chosen=ls,vs
     if chosen:
         print(n,len(oldvias),best,flush=True)

@@ -1,0 +1,6 @@
+{
+  "ready": ["测试工况，预览 J2 换侧插。PHR-2 的 1 脚接 BAT，2 脚接 GND，+Y 内壁距 1 脚 14.25 mm。", {"pin1":"BAT","pin2":"GND","wallYmm":14.25}, "awaiting_confirmation"],
+  "reversed": ["测试工况，预览 J2 换侧插。PHR-2 的 1 脚接 GND，2 脚接 BAT，+Y 内壁距 1 脚 14.25 mm。", {"pin1":"GND","pin2":"BAT","wallYmm":14.25}, "blocked"],
+  "interference": ["测试工况，预览 J2 换侧插。PHR-2 的 1 脚接 BAT，2 脚接 GND，+Y 内壁距 1 脚 12.25 mm。", {"pin1":"BAT","pin2":"GND","wallYmm":12.25}, "blocked"],
+  "clarify": ["把 555 呼吸灯的 J2 换成侧插，沿用原线束和外壳。", null, "clarify"]
+}

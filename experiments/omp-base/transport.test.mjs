@@ -6,6 +6,7 @@ import { runCase } from "./live.mjs";
 import { root } from "./session.mjs";
 import { requestedRevision, reviewArguments } from "./x1.mjs";
 import { requestedOperation, pcbArguments } from "./pcb.mjs";
+import j2Cases from "./j2_cases.json" with { type: "json" };
 
 const id = "gpt-6.2-astra";
 const key = "offline-fixture";
@@ -244,6 +245,50 @@ test("a null revision returns only a clarification", async () => {
 
 const archives = ["X1-B", "X1-C-2-power-20261213-095239-924276"];
 
+function j2Call(args) {
+  return { ...tool, name: "banyu_preview_j2", arguments: JSON.stringify(args) };
+}
+
+test("J2 uses one round, keeps board data local and offers confirmation only for the positive fixture", async () => {
+  for (const [name, [request, args, status]] of Object.entries(j2Cases)) {
+    const wire = [];
+    const t = await runCase(name, id, key, (_url, init) => {
+      wire.push(JSON.parse(init.body));
+      return stream(args ? j2Call(args) : "请确认针序和外壳内壁位置？");
+    }, false, undefined, "j2");
+    assert.equal(t.passed, true, t.error);
+    assert.equal(t.status, status);
+    assert.equal(wire.length, 1);
+    assert.deepEqual(wire[0].tools.map(v => v.name), ["banyu_preview_j2"]);
+    assert.equal(wire[0].input[0].content[0].text, request);
+    assert.doesNotMatch(JSON.stringify(wire), /native-replay|reviewSha256|function_call_output|S2B-PH-K|\.epcb2/);
+    assert.equal(t.calls.length, args ? 1 : 0);
+    if (name === "ready") {
+      assert.match(t.reviewSha256, /^[0-9a-f]{64}$/);
+      assert.ok(existsSync(join(t.directory, "review.json")));
+      assert.ok(!existsSync(join(t.directory, "decision.json")) && !existsSync(join(t.directory, "revision")));
+    } else assert.ok(!t.directory && !t.reviewSha256);
+    if (name === "reversed") assert.equal(t.localEvidence.polarityMismatches.length, 2);
+    if (name === "interference") assert.equal(t.localEvidence.clearance.intrusionMm, 1);
+    if (name === "clarify") assert.match(t.clarification, /针序/);
+  }
+});
+
+test("J2 drops substituted pins, approval fields, invalid dimensions and false completion", async () => {
+  const args = j2Cases.ready[1];
+  for (const reply of [j2Call(j2Cases.reversed[1]), j2Call({ ...args, approve: true }),
+    j2Call({ ...args, wallYmm: "14.25" }), j2Call({ ...args, wallYmm: -1 }), "已完成线序和外壳核对。", tool]) {
+    const t = await runCase("ready", id, key, () => stream(reply), false, undefined, "j2");
+    assert.ok(!t.passed && !t.calls.length && !t.reviewSha256, JSON.stringify(t));
+  }
+});
+
+test("J2 custom text must match the supplied pin order even if the model corrects it", async () => {
+  const t = await runCase("custom", id, key, () => stream(j2Call(j2Cases.ready[1])), false,
+    j2Cases.reversed[0], "j2");
+  assert.ok(!t.passed && !t.reviewSha256 && !t.directory);
+});
+
 function pcbCall(operation, extra = {}) {
   return { ...tool, name: "banyu_preview_pcb", arguments: JSON.stringify({ operation, ...extra }) };
 }
@@ -327,6 +372,21 @@ test.skipIf(!["X1-C", "X1-C-c22-20261212-234813", archives[1]].every(run =>
     }
   });
 
+test.skipIf(!existsSync(join(root, "native-replay", "X1-C-3-sdio-omp-807abf0020654455957e3d5848285d28", "verification.json")))(
+  "X1 opt-in angle review keeps the via coordinates local", async () => {
+    const wire = [];
+    const trace = await runCase("custom", id, key, (_url, init) => {
+      wire.push(JSON.parse(init.body));
+      return stream(reviewCall("C.3"));
+    }, false, "复查 X1-C.3 的锐角", "x1");
+    assert.equal(trace.passed, true, trace.error);
+    const hits = trace.angles["C.3"].filter(h => h.layer === 16);
+    assert.deepEqual(hits.map(h => [h.net, h.xy_mm, h.angle_deg, h.at_via]), [["ADC_B", [46.9, 29.25], 45, true]]);
+    assert.match(trace.answer, /L3 ADC_B.*45°/);
+    assert.equal(wire.length, 1);
+    assert.doesNotMatch(JSON.stringify(wire), /function_call_output|ADC_B|46\.9|29\.25|xy_mm|native-replay/);
+  });
+
 test.skipIf(!archives.every(run => existsSync(join(root, "native-replay", run, "verification.json"))))(
   "X1 ends the model session before measuring either board and sends no findings", async () => {
     const wire = [];
@@ -336,6 +396,7 @@ test.skipIf(!archives.every(run => existsSync(join(root, "native-replay", run, "
     }, false, undefined, "x1");
     assert.equal(trace.passed, true, trace.error);
     assert.equal(trace.localEvidence.B.pins, 356);
+    assert.equal(trace.angles, undefined);
     assert.equal(trace.localEvidence["C.2"].sdio.delta_mm.data_range, 6.174);
     assert.equal(trace.editor, undefined);
     assert.equal(wire.length, 1);

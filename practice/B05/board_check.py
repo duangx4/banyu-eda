@@ -12,6 +12,7 @@ from audit_c import fills, inspect
 from design import contract
 from paste_via import scan
 from simulation import bom as read_bom
+from trace_angles import native_junctions
 from verify import active, pins, require
 
 
@@ -100,6 +101,7 @@ def check():
                 inner_pours={d['layerId']: d['netName'] for k, d in items
                              if k == 'POUR' and d['layerId'] in (15, 16)},
                 power_width_mm={n: sorted(widths[n]) for n in power},
+                acute_junctions=native_junctions(items),
                 duplicate_centerline_mm=dict(duplicates),
                 outer_centerline_gap_mm={n: round(v, 3) for n, v in gaps.items()},
                 paste_via=scan(OUT / 'Gerber.zip'), component_check=inspect(OUT, PCB))

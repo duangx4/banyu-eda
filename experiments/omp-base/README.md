@@ -1,10 +1,10 @@
 # 板语的 OMP 基座实验
 
-板语使用 Oh My Pi 的 `createAgentSession()` 组装会话。每次只注册一个工具。默认任务预览 555 呼吸灯周期，`--task x1` 只读审板，`--task pcb` 选择一项[受控 PCB 改版](PCB.md)。板语管理工程归档、副本、本机确认和验收。[架构研究](architecture.md) · [555 架构图](../../docs/omp-base.html) · [实测记录](../../evidence/omp/README.md)
+板语使用 Oh My Pi 的 `createAgentSession()` 组装会话。每次只注册一个工具。默认任务预览 555 呼吸灯周期，`--task j2` 预检[侧插接口](#j2-侧插工作单)，`--task x1` 只读审板，`--task pcb` 选择一项[受控 PCB 改版](PCB.md)。板语管理工程归档、副本、本机确认和验收。[架构研究](architecture.md) · [555 架构图](../../docs/omp-base.html) · [实测记录](../../evidence/omp/README.md)
 
 ## 复跑
 
-在赛项根目录执行。实测 Windows x64、Node.js 24.15.0、Bun 1.4.5、Python 3.12.7。安装依赖需要访问 npm，以下四组离线测试不需要模型账号或 EDA。`npm ci` 只处理本实验的依赖目录。B05 使用 [PCB 检查依赖](../../practice/B05/CriticalPaths.md)，包括 NetworkX 3.6.1 和 Shapely 2.1.2。缺少任一 X1 本机归档时，Bun 和 Python 中各一项双板集成测试会跳过，不能计入实板文件复核成绩。
+在赛项根目录执行。实测 Windows x64、Node.js 24.15.0、Bun 1.4.5、Python 3.12.7。安装依赖需要访问 npm，以下四组离线测试不需要模型账号或 EDA。`npm ci` 只处理本实验的依赖目录。B05 使用 [PCB 检查依赖](../../practice/B05/CriticalPaths.md)，包括 NetworkX 3.6.1 和 Shapely 2.1.2，减孔候选测试还需 [NumPy 和 Numba](../../practice/B05/RevB.md)。缺少 X1 本机归档时，相关的 Bun 和 Python 集成测试会跳过。跳过的项目不计入工程复核成绩。
 
 ```powershell
 npm.cmd ci --prefix experiments/omp-base --ignore-scripts --no-audit --no-fund
@@ -64,6 +64,28 @@ python -I -B -X utf8 experiments/omp-base/live.py --profile gpt --model astra --
 
 前两条分别跑 4 秒、缺参、10 秒三个工况。可用 `--case ready`、`--case clarify` 或 `--case outside` 单独运行。每个工况最多两轮，任何一项失败时本组停止。检查实际响应的 `model`、`status`、用量、调用参数和返回的工具结果。自定义输入的 `passed` 只表示会话及已有工具结果通过程序检查，`reply_only` 表示仅收到文字，工程改版以独立验收文件为准。省略 `--fresh` 只读存档 BOM，不生成可确认方案。
 
+## J2 侧插工作单
+
+2026-12-14。`--task j2` 每题只允许调用一次 `banyu_preview_j2`。模型按题面提取 PHR-2 的针序和 +Y 内壁距 1 脚的毫米数。模型会话结束后，[本机程序](j2_review.py)对照 [V1 基准](../../cases/j2-connector/README.md)的 BOM、两份网表和[构造插拔包络](../../cases/j2-connector/verification-fixture.json)。该入口只支持明确声明的测试工况，固定侧插候选 `S2B-PH-K-S(LF)(SN)`。自定义输入沿用[题面格式](j2_cases.json)，可交换字段顺序。缺参应追问，重复、矛盾或无法核对的字段不会产生可确认方案。
+
+| 工况 | 预期结果 |
+| --- | --- |
+| `ready` | 1 脚 BAT、2 脚 GND，内壁 14.25 mm。插拔包络止于 13.25 mm，净距 1 mm，等待确认 |
+| `reversed` | 逐脚列出板端和线束网络，两脚均不匹配，拦截 |
+| `interference` | 内壁 12.25 mm，侵入 1 mm，拦截。净距非负但低于 0.5 mm 也拦截 |
+| `clarify` | 针序和内壁位置缺失，直接追问，不开工程 |
+
+在赛项根目录运行。前两条使用模拟模型，第二条只对本次新建的正例作测试确认，要求嘉立创与 CLI `4.1.128.eafc08c8` 已连接。后两条使用真实网关，停在预检。无全局 Bun 时按本页开头说明设置 `BANYU_PYTHON`，Python 入口追加 `--bun $bun`。
+
+```powershell
+bun --no-env-file --no-install experiments/omp-base/probe_j2.mjs
+python -I -B -X utf8 experiments/omp-base/exercise_j2.py
+python -I -B -X utf8 experiments/omp-base/live.py --profile gpt --task j2 --model astra
+python -I -B -X utf8 experiments/omp-base/live.py --profile gpt --task j2 --model sol
+```
+
+人工执行时，先在正例任务的 `review.json` 核对原话、针序、料号、净距及方案摘要。主板布线和孔位保留，原理图会按功能分区并隐藏导入元数据。`python -I -B -X utf8 experiments/omp-base/j2_review.py $task --confirm $digest` 仅创建新副本。拒绝时使用 `--reject`。每次确认只用一次。执行前复查源文件、基准、程序和工况，执行后重开，核对两份网表、BOM、封装、板框和走线、ERC、严格 DRC 和制版包。[联调证据与离线复算](../../evidence/omp/README.md#j2-双模型与原生副本)
+
 ## X1 审板工作单
 
 2026-12-13。交付 [OMP 只读工具](x1.mjs)、[归档复核和中文建议](x1_review.py)、[四条通用题面](x1_cases.json) 和 [离线核对程序](compare_x1.py)。[验收记录](../../evidence/omp/README.md)和[脱敏摘要](../../evidence/omp/x1.json)分开记录模型调用与本机检查。
@@ -75,8 +97,11 @@ python -I -B -X utf8 experiments/omp-base/x1_review.py B --text
 python -I -B -X utf8 experiments/omp-base/x1_review.py C.2 --text
 python -I -B -X utf8 experiments/omp-base/x1_review.py compare --text
 python -I -B -X utf8 experiments/omp-base/x1_review.py C.3 --text
+python -I -B -X utf8 experiments/omp-base/x1_review.py C.3 --angles --text
 python -I -B -X utf8 experiments/omp-base/x1_review.py sdio_diff --text
 ```
+
+加 `--angles` 或在 X1 审板需求中指定“锐角”可复核同层同网汇合点。文字列出内层和过孔，JSON 的 `angles` 包含全部命中。见[测量方法](../../practice/B05/BoardCheck.md#同网锐角)。
 
 模型按 Astra、Sol 顺序分别跑全组。在 `--task x1` 后加 `--case b`、`c2`、`compare` 或 `clarify` 可单独运行原四题。`--request` 也可点名 C.3，或对照 C.2 和 C.3。`compare` 保留原 B 与 C.2 的对照。自定义问题选择同一份固定检查表，暂不支持任意工程和自定义检查规则。
 

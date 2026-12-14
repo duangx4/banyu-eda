@@ -5,6 +5,7 @@ import { classifyModel } from "@oh-my-pi/pi-catalog/compat/taxonomy";
 import { promptFor } from "./session.mjs";
 import { reviewArguments } from "./x1.mjs";
 import { pcbArguments } from "./pcb.mjs";
+import { j2Arguments } from "./j2.mjs";
 
 const baseUrl = "https://platform.lantian.pro/v1";
 const provider = "banyu-gateway";
@@ -40,8 +41,8 @@ async function failureCategory(response) {
 
 export function gatewayModel(id, request, key, rounds, toolName, send = fetch) {
   const systemPrompt = promptFor(toolName);
-  const parseSelection = toolName === "banyu_review_x1" ? reviewArguments :
-    toolName === "banyu_preview_pcb" ? pcbArguments : null;
+  const parseSelection = { banyu_review_x1: reviewArguments, banyu_preview_pcb: pcbArguments,
+    banyu_preview_j2: j2Arguments }[toolName];
   assert.match(id, /^gpt-[0-9][a-z0-9._-]{0,59}$/);
   assert.ok(key && !/\s/.test(key));
   const model = {

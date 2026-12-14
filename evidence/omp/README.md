@@ -1,6 +1,22 @@
-# OMP 19.6.0、X1 审板与 PCB、555 改版验证
+# OMP 19.6.0、X1 审板与 PCB、555、J2 改版验证
 
 2026-12-13，Windows x64。用 Bun 1.4.5 运行 Oh My Pi SDK，Python 3.12.7 读取 555 V1 存档 BOM，计算 R4 的标称值。依赖由 Node.js 24.15.0 附带的 npm 安装，禁用安装脚本。[工作单与命令](../../experiments/omp-base/README.md) · [架构与源码位置](../../experiments/omp-base/architecture.md) · [实跑 JSON](preview.json)
+
+## J2 双模型与原生副本
+
+2026-12-14，Windows x64，OMP 19.6.0、Bun 1.4.5、Python 3.12.7。按 [J2 工作单](../../experiments/omp-base/README.md#j2-侧插工作单)先跑 Astra 再跑 Sol。第三方网关分别返回 `gpt-6.3-astra`、`gpt-6.2-sol`。各四题，每题一轮，均为 HTTP 200、`completed`，返回标识与请求相符。逐题参数、状态及用量的核对结果见[脱敏摘要](j2.json)。两组正例均停在待确认，反接与干涉均拦截，缺参均追问且没有工具调用。
+
+另在 OMP 模拟会话中给新建的标准正例一次 `fixture` 测试确认。嘉立创 `4.1.128.eafc08c8` 重开后，J2 已换为侧插，原理图和 PCB 各 60 脚与 V1 一致，布局和布线几何不变，ERC、严格 DRC 均为零。制版包 CRC 通过。原基准摘要未变，重复确认被拒绝。两次完整测试均通过，以下命令核对第二次。
+
+预检反例交换测试线束的两脚。原生反例保持线束不动，在独立副本交换板端网络，再从两份网表读回。两种检查都定位到 J2.1、J2.2。正例构造净距 1.0 mm，外壳负例侵入 1.0 mm。正例和反接副本共四个编辑器会话，已分别关闭。未实测配对、外壳公差或插拔行程。
+
+```powershell
+python -I -B -X utf8 experiments/omp-base/compare_j2.py native-replay/omp-preview-LOKQRM native-replay/omp-preview-1MrupM native-replay/omp-preview-bLqsGV
+```
+
+顺序为 Astra、Sol、独立测试副本目录。核对程序只读本机记录，需要与执行时相同的 J2 源码、测试工况和基准。`--output` 可新建脱敏 JSON。原始模型回复、审批、原生副本和失败工况保留在本机。
+
+本次回归测试使用[复跑命令](../../experiments/omp-base/README.md#复跑)，OMP Python 53 项、B05 Python 37 项、Bun 31 项全部通过。包含替换反接脚位、篡改净距、同网锐角筛查和 X1 过孔坐标保留在本机的测试。
 
 ## 连续改版
 

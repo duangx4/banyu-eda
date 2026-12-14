@@ -15,6 +15,23 @@
 - Y1 区已有局部接地铜和地孔。两组晶振核心窗无无关中心线穿越，四个振荡网络外层额外缺口均为 0。没有证明护环闭合，不能替代寄生、起振和温漂检查。USB FS 要通信；D+、D− 均无换层，L2 投影缺口为 0；D− 同网重叠 0.700 mm 不等于差分长度差。仅合并重叠图元时应保持原铜形，不删正反插分支。89.80 Ω 只对应候选主段截面。
 - 下一版验收：同版原生重开、网表逐针、严格 DRC、BOM、装配、Gerber 重查；对照前后 U3 旁路、C22 地端与 CS/SCK 缺口，保留 U5 禁区和 USB 参考铜。请复审者指出其余具体电容或电源段，并说明是否要求 L3 完全禁走信号。板厂确认叠层；实板再测压降、温升、纹波、时钟、USB 枚举与外电供电下拔 USB 不停录。
 
+## 同网锐角
+
+2026-12-14。[中心线检查](trace_angles.py)按网络、层分别合并重叠直线并切开交点，再按汇合点向外的两条射线计算小于 90° 的夹角。正常沿前进方向转 45° 时，两条向外射线夹角为 135°。同层三路分支可能在一点形成两对锐角。只查 `LINE` 与同网 `VIA` 中心，不对铜边、腐蚀工艺、模拟噪声或实物可靠性下结论。
+
+X1 C.3、C.4 与 C.6 的原生工程中，L3 的 `ADC_B` 均由同一接点分往 U1.9 和 C34.1，过孔上接顶层 R28.2。C.3 和 C.4 对照了制造文件 `Gerber_InnerLayer2.G2` 和通孔钻孔。以左上为原点、向下为 +Y，(46.90, 29.25) mm 处的两条 0.14 mm 线夹角为 45°，孔环外径 0.52 mm、钻孔 0.30 mm。3.3 V 为本层的铺铜网络。C.6 全板 21 个点共 23 对锐角，其中 L3 仅此一对。
+
+[支路筛选](trim.py)旧逻辑接受过孔减少且总长小于原先 1.2 倍的方案。用 `X1-C/pre-trim.json` 和 `trimmed.json` 还原 `ADC_B` 选线前的其他网络，旧方案过孔由 4 减为 3，总长由 26.348 增至 29.989 mm，L3 由 7.778 增至 25.245 mm。新筛选器跳过新增锐角的减孔候选，同孔数优先少占 L3，再比总长。离线复跑保留原四孔方案。尚未将该候选写入 C.6。
+
+受控改版在保存重开后按网络、层、坐标和射线对比较。新增两臂锐角或过孔锐角会中止打包，普通多臂汇合列入人工检查。新 SDIO 副本的 `junctions.json` 显示 25 对降至 23 对，新增 `SD_D3` 底层三路汇合点 (33.70, 14.90) mm，仍需复核。356 脚、五个独立会话、ERC 和严格 DRC 复验通过。旧归档按原口径复算。
+
+```powershell
+python -B -X utf8 -m unittest discover -s practice/B05 -p test_trace_angles.py
+python -I -B -X utf8 experiments/omp-base/x1_review.py candidate --from-task native-replay/omp-preview-gXKzU0/custom --angles --text
+```
+
+第一条使用公开合成线段及 `revC.json`。第二条需本机已验收的 C.6 任务。新 SDIO 复测记录在 `native-replay/omp-preview-TFzyXU/sdio/result.json`，通过其中 `candidate` 定位同次输出。
+
 ## 复跑与口径
 
 从赛项目录运行，Python 3.12、Shapely 2.1.2 及 [Rev B 依赖](RevB.md)。需本机 `native-replay/X1-B`、`X1-B1`、`X1-C` 及各自原生目录、verification、electrical、final、sch、pcb JSON、BOM.csv 和 Gerber.zip；不依赖编辑器在线。输出 JSON 到标准输出，本表记录关键读数。

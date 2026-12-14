@@ -54,6 +54,8 @@ export async function withPreviewSession(model, tool, use) {
 
 export function promptFor(toolName) {
   switch (toolName) {
+    case "banyu_preview_j2":
+      return "只预览 555 板 J2 侧插测试工况。题面明确给出 PHR-2 两脚网络和 +Y 内壁距 1 脚的毫米数时，按原文调用一次工具，反接也须如实提取。缺参时直接用中文追问线序和外壳尺寸。禁止猜测、批准或写入。";
     case "banyu_preview_pcb":
       return "只选择本机的 PCB 改版预览。明确要求 C22 过孔、输入旁路、SDIO 走线、CAN、降压回路、晶振中的一项时调用一次工具。目标不明确或有多项时直接用中文追问。禁止猜测结果、批准或写入工程。";
     case "banyu_preview_555":

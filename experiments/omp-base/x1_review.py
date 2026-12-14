@@ -165,11 +165,43 @@ def review(revision):
     return summarize(revision, {rev: measure(rev) for rev in COMPARISONS.get(revision, (revision,))})
 
 
+def attach_angles(result):
+    # Keep the signed historical path measurements intact. Check the same board again.
+    sys.path.insert(0, str(CHECKER.parent))
+    sys.path.insert(0, str(ROOT / 'practice/555-native'))
+    from trace_angles import native_junctions
+    from verify import active
+    layer_names = {1: 'L1', 15: 'L2', 16: 'L3', 2: 'L4'}
+    details, rows = {}, []
+    for version, record in result['local'].items():
+        folder = (RUNS / record['run']).resolve()
+        if folder.parent != RUNS.resolve() or not folder.name.startswith('X1-'):
+            raise ValueError('无效的归档目录')
+        pcb, = folder.glob('BanyuX1-*/pcb/PCB1.epcb2')
+        before = sha256(pcb.read_bytes()).hexdigest()
+        hits = native_junctions(active(pcb, 'PCB'))
+        if before != record['pcb'] or sha256(pcb.read_bytes()).hexdigest() != before:
+            raise ValueError('锐角复核与主路径使用的 PCB 不一致')
+        details[version] = hits
+        points = {(h['net'], h['layer'], *h['xy_mm']) for h in hits}
+        rows.append(f'X1-{version} 共有 {len(points)} 个同层同网汇合点出现 {len(hits)} 对锐角。')
+        for hit in hits:
+            if hit['layer'] in (15, 16) or hit['at_via']:
+                x, y = hit['xy_mm']
+                kind = '过孔' if hit['at_via'] else '汇合点'
+                rows.append(f"{layer_names[hit['layer']]} {hit['net']} 在 ({x:g}, {y:g}) mm "
+                            f"{kind}处的走线中心线夹角为 {hit['angle_deg']:g}°。")
+    result['angles'] = details
+    rows.append('中心线筛查未扣除圆形孔环或焊盘覆盖，需复核实际铜边。')
+    result['answer'] = '\n'.join([*rows, result['answer']])
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('revision', choices=[*ARCHIVES, *COMPARISONS, 'candidate'])
     parser.add_argument('--from-task', type=Path, help='已验收的 PCB 任务目录')
     parser.add_argument('--text', action='store_true', help='只打印本机中文报告')
+    parser.add_argument('--angles', action='store_true', help='附加同层同网锐角定位')
     args = parser.parse_args()
     try:
         if (args.revision == 'candidate') != bool(args.from_task):
@@ -180,6 +212,8 @@ if __name__ == '__main__':
             result = audit_task(args.from_task)
         else:
             result = review(args.revision)
+        if args.angles:
+            attach_angles(result)
         print(result['answer'] if args.text else json.dumps(result, ensure_ascii=False, allow_nan=False, indent=2))
     except (ValueError, KeyError, OSError, subprocess.SubprocessError) as error:
         parser.exit(1, f'无法复核 X1，检查本机归档与 Python 依赖 ({type(error).__name__})\n')
