@@ -49,18 +49,18 @@ def clock_summary(folder):
                 rightAngles=dict(groups), outsidePasteAndVias=exposed)
 
 
-def compare(base):
-    previous = load(base/'mask-result.json')
+def reference_checks(base, previous, expected_mask, track_delta, *, allow_wider_via_gap=False):
     current = snapshot()
     require(current == {k: previous[k] for k in current}, 'critical path or bypass changed')
-    before, after = clock_summary(base), clock_summary(OUT)
-    require(after['fanoutMm'] < before['fanoutMm'] and after['traceGapMm'] >= before['traceGapMm'] - 1e-8,
-            'clock length or edge clearance')
     vias = MASK_PLAN['newVias']
     old_mask, a = inspect(base, vias, baseline=False)
     new_mask, b = inspect(OUT, vias, baseline=False)
-    require(old_mask == previous['after'] and a == b, 'C.9 mask baseline or opening changed')
-    copper = dict(old_mask['copper'], trackCount=old_mask['copper']['trackCount'] - 2)
+    require(old_mask == expected_mask and a == b, 'mask baseline or opening changed')
+    copper = dict(old_mask['copper'], trackCount=old_mask['copper']['trackCount'] + track_delta)
+    if allow_wider_via_gap:
+        gap = new_mask['copper']['minForeignViaTraceMm']
+        require(gap >= copper['minForeignViaTraceMm'], 'via to trace gap decreased')
+        copper['minForeignViaTraceMm'] = gap
     require(new_mask == dict(old_mask, copper=copper), 'mask or copper regression')
     old, widths_a = measure(base, vdd_xy=vias[-1][1:])
     new, widths_b = measure(OUT, vdd_xy=vias[-1][1:])
@@ -69,6 +69,16 @@ def compare(base):
     adjacent = compare_gaps(gaps_a, gaps_b, excluded=(), shifts={})
     full = compare_areas(widths_a, widths_b)
     require(adjacent['comparedNetLayers'] == full['comparedNetLayers'] == 107, 'reference coverage')
+    result = dict(**current, adjacent=adjacent, fullWidth=full, ground=new, mask=new_mask)
+    return result, (gaps_a, widths_a), (gaps_b, widths_b)
+
+
+def compare(base):
+    previous = load(base/'mask-result.json')
+    before, after = clock_summary(base), clock_summary(OUT)
+    require(after['fanoutMm'] < before['fanoutMm'] and after['traceGapMm'] >= before['traceGapMm'] - 1e-8,
+            'clock length or edge clearance')
+    result, (gaps_a, widths_a), (gaps_b, widths_b) = reference_checks(base, previous, previous['after'], -2)
     for row, gaps, widths in ((before, gaps_a, widths_a), (after, gaps_b, widths_b)):
         row.update(topUncoveredMm=gaps['IMU_SCK', 1].length, topUncoveredMm2=widths['IMU_SCK', 1].area)
-    return dict(**current, before=before, after=after, adjacent=adjacent, fullWidth=full, ground=new, mask=new_mask)
+    return dict(**result, before=before, after=after)

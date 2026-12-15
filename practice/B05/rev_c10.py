@@ -37,15 +37,20 @@ def baseline():
                          parts_hash=PARTS_HASH)
 
 
-def check_saved(base):
+def check_trace_edit(base, plan):
     require(project_structure(base / NAME) == project_structure(PRJ), 'project structure changed')
     for name in ('P1.esch2', 'Schematic1.ecfg'):
         path = 'sch/Schematic1/' + name
         require((base / NAME / path).read_bytes() == (PRJ / path).read_bytes(), 'changed schematic ' + name)
     check_parts(base, {})
-    require(check_geometry(base, dict(PLAN, legend={}), set()) == (4, 2), 'unexpected trace edits')
+    expected = len(plan['remove']), len(plan['add'])
+    require(check_geometry(base, dict(plan, legend={}), set()) == expected, 'unexpected trace edits')
     require(paste_shapes(base) == paste_shapes(OUT), 'paste changed')
-    old, new = [active(p, 'PCB') for p in (base / NAME / 'pcb/PCB1.epcb2', PCB)]
+    return [active(p, 'PCB') for p in (base / NAME / 'pcb/PCB1.epcb2', PCB)]
+
+
+def check_saved(base):
+    old, new = check_trace_edit(base, PLAN)
     acute = native_junctions(old)
     require(acute == native_junctions(new) and not any(h['net'] == 'IMU_SCK' for h in acute), 'acute bend')
     a, b = [native_junctions(items, screen=right_angle_bends) for items in (old, new)]

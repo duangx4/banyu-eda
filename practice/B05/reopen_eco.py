@@ -20,6 +20,7 @@ LOCAL_REVIEWS = {
     'BanyuX1-RevC.8.zip': ('X1-C-8-ground-', 'ground-result.json'),
     'BanyuX1-RevC.9.zip': ('X1-C-9-mask-', 'mask-result.json'),
     'BanyuX1-RevC.10.zip': ('X1-C-10-bend-', 'bend-result.json'),
+    'BanyuX1-RevC.11.zip': ('X1-C-11-power-', 'power-bends-result.json'),
 }
 
 
@@ -108,7 +109,9 @@ def verify(job):
             actual = MODULES[op].metrics(current)
         require(rounded(actual) == expected, 'changed after later revision or reopen: ' + op)
     if job['archive'] in LOCAL_REVIEWS:
-        if job['archive'] == 'BanyuX1-RevC.10.zip':
+        if job['archive'] == 'BanyuX1-RevC.11.zip':
+            from rev_c11 import comparison
+        elif job['archive'] == 'BanyuX1-RevC.10.zip':
             from rev_c10 import comparison
         elif job['archive'] == 'BanyuX1-RevC.9.zip':
             from rev_c9 import comparison
