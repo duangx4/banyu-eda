@@ -17,18 +17,25 @@ def via_intrusions(zone, holes):
     return [(net, point) for net, point, radius in holes if point.distance(zone) < radius]
 
 
+def ground_path(ret, gnd_vias, top, inner):
+    if not gnd_vias or any(layer is None or layer.is_empty for layer in (top, inner)):
+        raise ValueError('missing ground vias or reference copper')
+    via = min(gnd_vias, key=lambda p: (ret.distance(p), p.x, p.y))
+    line = LineString([ret, via]) if ret != via else ret
+    direct = top.covers(line)
+    same = direct or any(t.covers(ret) and t.covers(via) for t in getattr(top, 'geoms', [top]))
+    return dict(xy=list(via.coords[0]), via=ret.distance(via), straight=direct,
+                on_plane=inner.covers(via), gap=line.difference(top).length, same_region=same)
+
+
 def bypass(pads, supply, ground, target, gnd_vias, top, inner):
     # Pad positions already include part rotation. Net and pin bindings come from the board.
     net, feed = pads[supply]
     gnd, ret = pads[ground]
     if not net or net == 'GND' or net != pads[target][0] or gnd != 'GND':
         raise ValueError(supply + ' pad net')
-    if not gnd_vias or any(layer is None or layer.is_empty for layer in (top, inner)):
-        raise ValueError('missing ground vias or reference copper')
-    via = min(gnd_vias, key=lambda p: (ret.distance(p), p.x, p.y))
-    line = LineString([ret, via]) if ret != via else ret
-    return dict(feed=feed.distance(pads[target][1]), via=ret.distance(via),
-                straight=top.covers(line), on_plane=inner.covers(via))
+    path = ground_path(ret, gnd_vias, top, inner)
+    return dict(feed=feed.distance(pads[target][1]), **{k: path[k] for k in ('via', 'straight', 'on_plane')})
 
 
 def within_limits(result, max_feed, max_via):

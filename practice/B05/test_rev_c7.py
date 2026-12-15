@@ -9,6 +9,7 @@ from shapely.geometry import LineString, Point
 from shapely.ops import unary_union
 
 import rev_c7 as c7
+import revision
 import sdio
 from c7_audit import compare_gaps
 from critical_paths import measure
@@ -88,8 +89,8 @@ class VerificationTest(unittest.TestCase):
     def test_project_ignores_only_consistent_save_metadata(self):
         def project(stamp, version, name):
             pcb = dict(version=version, updateTime=stamp, name=name)
-            with patch.object(c7, 'load', return_value={'profile': {'pcbs': {'a': pcb}}}):
-                return c7.project_structure(Path('.'))
+            with patch.object(revision, 'load', return_value={'profile': {'pcbs': {'a': pcb}}}):
+                return revision.project_structure(Path('.'))
         self.assertEqual(project(1, '1', 'A'), project(2, '2', 'A'))
         self.assertNotEqual(project(1, '1', 'A'), project(1, '1', 'B'))
         with self.assertRaisesRegex(ValueError, 'timestamp'):
@@ -98,12 +99,12 @@ class VerificationTest(unittest.TestCase):
     def test_plan_or_session_corruption_blocks_packaging(self):
         plan = json.loads(json.dumps(c7.PLAN))
         sessions = [{'sessions': [dict(closed=True, sessionId=str(i))]} for i in range(5)]
-        with patch.object(c7, 'load', side_effect=[plan, *sessions]):
-            c7.check_run()
-        with patch.object(c7, 'load', return_value=dict(plan, newVias=[])), self.assertRaisesRegex(ValueError, 'plan'):
-            c7.check_run()
-        with patch.object(c7, 'load', side_effect=[plan, *sessions[:4], sessions[0]]), self.assertRaisesRegex(ValueError, 'reuse'):
-            c7.check_run()
+        with patch.object(revision, 'load', side_effect=[plan, *sessions]):
+            revision.check_run('routeJunctions', c7.PLAN)
+        with patch.object(revision, 'load', return_value=dict(plan, newVias=[])), self.assertRaisesRegex(ValueError, 'plan'):
+            revision.check_run('routeJunctions', c7.PLAN)
+        with patch.object(revision, 'load', side_effect=[plan, *sessions[:4], sessions[0]]), self.assertRaisesRegex(ValueError, 'reuse'):
+            revision.check_run('routeJunctions', c7.PLAN)
         sessions[-1]['sessions'][0]['closed'] = False
-        with patch.object(c7, 'load', side_effect=[plan, *sessions]), self.assertRaisesRegex(ValueError, 'model session'):
-            c7.check_run()
+        with patch.object(revision, 'load', side_effect=[plan, *sessions]), self.assertRaisesRegex(ValueError, 'model session'):
+            revision.check_run('routeJunctions', c7.PLAN)

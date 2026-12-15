@@ -3,7 +3,6 @@ from hashlib import sha256
 import json
 import os
 import re
-from shutil import copytree, ignore_patterns
 import subprocess
 import sys
 from uuid import uuid4
@@ -18,13 +17,12 @@ if __name__ == '__main__':
     else:
         raise SystemExit('Use edit or audit|pack|reopen X1-C-7-junctions-<id>')
 
-from x1 import HERE, NAME, OUT, PCB, PRJ, REV_C, action, cli, load, save
-from c22 import pack, paste_shapes
+from x1 import HERE, NAME, OUT, PCB, PRJ, REV_C, save
+from c22 import paste_shapes
 from c7_audit import compare_gaps, outer_gaps, snapshot
 from critical_eco import check_geometry, check_parts
 from paste_via import scan
-from release import checks
-from revb import accept
+from revision import deliver, edit_copy, frozen_files, project_structure
 from sdio import path
 from trace_angles import compare_junctions, native_junctions
 from verify import active, require
@@ -49,34 +47,6 @@ CHANGES = dict(remove=REMOVE, add=ADD, oldVias=OLD_VIAS, newVias=NEW_VIAS)
 PLAN = dict(baseline=SOURCE_HASH, **CHANGES)
 
 
-def baseline():
-    check = load(BASE / 'verification.json')
-    require(check['files']['PCB1.epcb2'] == SOURCE_HASH and check['erc'] == check['strictDrc'] == 0,
-            'expected verified C.6')
-    for name, digest in check['files'].items():
-        src, = (BASE / NAME).rglob(name)
-        require(sha256(src.read_bytes()).hexdigest() == digest, 'changed baseline ' + name)
-    return check['files']
-
-
-def project_structure(project):
-    data = load(project / (NAME + '.eprj3'))
-    pcb, = data['profile']['pcbs'].values()
-    require(pcb['version'] == str(pcb['updateTime']), 'inconsistent PCB timestamp')
-    del pcb['version'], pcb['updateTime']
-    return data
-
-
-def check_run():
-    require(load(OUT / 'plan.json') == json.loads(json.dumps(PLAN)), 'changed C.7 plan')
-    ids = set()
-    for stage in ('routeJunctions', 'check', 'final', 'board', 'model'):
-        session, = load(OUT / (stage+'-session.json'))['sessions']
-        require(session['closed'] is True and session['sessionId'], stage + ' session')
-        ids.add(session['sessionId'])
-    require(len(ids) == 5, 'session reuse')
-
-
 def compare_copper():
     require(project_structure(BASE / NAME) == project_structure(PRJ), 'project structure changed')
     check_parts(BASE, {})
@@ -93,28 +63,7 @@ def compare_copper():
 
 
 def edit():
-    require(__debug__ and REV_C and not OUT.exists() and OUT.name.startswith('X1-C-7-junctions-'), 'new copy required')
-    doctor = cli.cli('doctor')
-    require(doctor['connected'] and doctor['versionMatch'] and doctor['bridgeVersion'] == '4.1.128.eafc08c8',
-            'check EDA client and CLI')
-    files = baseline()
-    print('Candidate', OUT.name, flush=True)
-    OUT.mkdir()
-    copytree(BASE / NAME, PRJ, ignore=ignore_patterns('*.log'))
-    require({p.name: sha256(p.read_bytes()).hexdigest() for p in PRJ.rglob('*') if p.is_file()} == files,
-            'copied project mismatch')
-    save(OUT / 'plan.json', PLAN)
-    result = action('routeJunctions', copyOnly=True, **CHANGES)
-    require(result['errors'] == [] and result['pcb'] in load(PRJ / (NAME+'.eprj3'))['profile']['pcbs'],
-            'wrong PCB or strict DRC failed')
-    for stage in ('check', 'final', 'board', 'model'):
-        action(stage)
-    check_run()
-    summary = checks()
-    accept()
-    require(baseline() == files, 'baseline changed')
-    require(summary['files'].keys() == files.keys() and summary['files']['PCB1.epcb2'] != SOURCE_HASH and
-            all(files[n] == summary['files'][n] for n in ('P1.esch2', 'Schematic1.ecfg')), 'unexpected file change')
+    edit_copy(BASE, 'X1-C-7-junctions-', 'routeJunctions', PLAN)
     delta, counts = compare_copper()
     save(OUT / 'junctions.json', delta)
     print('Verified line changes:', counts, 'acute pairs:', len(delta['before']), len(delta['after']))
@@ -122,7 +71,7 @@ def edit():
 
 def comparison():
     require(__debug__ and REV_C, 'C.7 audit requires assertions and Rev C')
-    baseline()
+    frozen_files(BASE, SOURCE_HASH)
     delta, counts = compare_copper()
     # X1 modules bind OUT on import. Re-read the frozen board in its own process.
     src = subprocess.check_output([sys.executable, '-E', '-s', '-B', '-X', 'utf8', str(HERE/'c7_audit.py')],
@@ -145,38 +94,8 @@ def comparison():
                 adjacent=adjacent, pasteViaOverlaps=0, hardwareTested=False)
 
 
-def deliver(stage):
-    require(__debug__ and REV_C and OUT.is_dir(), 'existing C.7 run required')
-    check_run()
-    result = comparison()
-    target = OUT / 'junction-result.json'
-    archive = OUT / 'BanyuX1-RevC.7.zip'
-    if stage == 'audit':
-        print(json.dumps(result, ensure_ascii=False, indent=2))
-        return
-    verification = load(OUT/'verification.json')
-    require(verification['files']['PCB1.epcb2'] == result['pcbSha256'], 'candidate mismatch')
-    if stage == 'pack':
-        require(not archive.exists() and not target.exists(), 'already packaged')
-        require(checks() == verification, 'changed candidate')
-        accept()
-        require(comparison() == result, 'inconsistent audit')
-        save(target, result)
-        pack(verification, 'C.7', target.name, 'RevC7.md')
-        return
-    require(stage == 'reopen' and load(target) == result, 'candidate report mismatch')
-    job = dict(candidate=OUT.name, archive=archive.name, sha256=sha256(archive.read_bytes()).hexdigest(),
-               expected=result['critical'], verification=verification, comparison=result)
-    dest = 'X1-C-unpacked-' + uuid4().hex
-    print('Reopen', dest, flush=True)
-    subprocess.run([sys.executable, '-E', '-s', '-B', '-X', 'utf8', str(HERE/'reopen_eco.py')],
-                   input=json.dumps(job).encode('ascii'), check=True, timeout=800,
-                   env=dict(os.environ, BANYU_X1_RUN=dest, BANYU_X1_REV='C'))
-    print(load(OUT.parent / dest / 'reopen.json'))
-
-
 if __name__ == '__main__':
     if sys.argv[1:] == ['edit']:
         edit()
     else:
-        deliver(sys.argv[1])
+        deliver(sys.argv[1], 'C.7', 'routeJunctions', PLAN, comparison, 'junction-result.json')

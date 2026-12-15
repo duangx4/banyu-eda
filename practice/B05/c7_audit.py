@@ -37,9 +37,9 @@ def outer_gaps(folder):
     return gaps
 
 
-def compare_gaps(old, new):
+def compare_gaps(old, new, *, excluded=('ADC_B', 'SD_D3'), shifts=EDGE_SHIFTS):
     def adjacent(gaps):
-        return {k for k in gaps if k[0] not in ('ADC_B', 'SD_D3')}
+        return {k for k in gaps if k[0] not in excluded}
 
     keys = adjacent(old)
     require(keys == adjacent(new) and keys, 'missing or extra adjacent trace')
@@ -53,7 +53,7 @@ def compare_gaps(old, new):
             changes.append(dict(net=net, layer=layer, beforeMm=round(a.length, 6),
                                 afterMm=round(b.length, 6), newPortionMm=round(exposed, 6)))
         require(b.length <= a.length + GERBER_UNIT, f'{net} layer {layer} reference gap increased')
-        require(exposed <= EDGE_SHIFTS.get((net, layer), 0.) + GERBER_UNIT,
+        require(exposed <= shifts.get((net, layer), 0.) + GERBER_UNIT,
                 f'{net} layer {layer} new gap needs review')
     return dict(comparedNetLayers=len(keys), changed=changes)
 

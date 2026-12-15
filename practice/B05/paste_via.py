@@ -1,12 +1,88 @@
 """Top paste vs through-via drills, EasyEDA Pro X1 export dialect (mm)."""
 import argparse
 import json
+import math
 import re
 from collections import Counter
+from hashlib import sha256
 from zipfile import ZipFile
 
 from shapely.geometry import LineString, Point, box
 from shapely.strtree import STRtree
+
+
+def mask_openings(raw):
+    """Return (core, radius) for mask flashes and conservative boxes for regions."""
+    if '%FSLAX45Y45*%' not in raw or '%MOMM*%' not in raw or '%LPC' in raw:
+        raise ValueError('expected positive metric 4.5 mask')
+    tools = {}
+    selected = None
+    round_rect = False
+    regions = re.findall(r'G36\*.*?G37\*', raw, re.S)
+    if len(regions) != raw.count('G36*') or len(regions) != raw.count('G37*'):
+        raise ValueError('incomplete mask region')
+    for line in re.sub(r'G36\*.*?G37\*', '', raw, flags=re.S).splitlines():
+        if not line or line.startswith('G04 ') or line in ('%FSLAX45Y45*%', '%MOMM*%', 'G75*', 'M02*'):
+            continue
+        if line.startswith('%AMRoundRect*'):
+            # Pin the macro: its first argument is the diameter, followed by two corner centres.
+            if sha256(line.encode()).hexdigest() != '7404b6c314efc2d7eddec469b83981ef6858be2502c5835886ff5768b270d32e':
+                raise ValueError('unknown mask macro')
+            round_rect = True
+        elif m := re.fullmatch(r'%ADD(\d+)(C|R|O|RoundRect),([-\d.X]+)\*%', line):
+            key, kind, args = m.groups()
+            values = list(map(float, args.split('X')))
+            if kind == 'C':
+                d, = values
+                w = h = 0.
+            elif kind == 'RoundRect' and round_rect:
+                d, x1, y1, x2, y2 = values
+                if abs(x1) != abs(x2) or abs(y1) != abs(y2) or (x1 == x2) == (y1 == y2):
+                    raise ValueError('unsupported corner centres')
+                w, h = 2*abs(x1), 2*abs(y1)
+            elif kind in ('O', 'R'):
+                w, h = values
+                d = min(w, h) if kind == 'O' else 0.
+                w, h = w-d, h-d
+            else:
+                raise ValueError('unbound mask macro')
+            if key in tools or min(w, h, d) < 0 or min(w, h)+d <= 0:
+                raise ValueError('invalid mask aperture')
+            tools[key] = w/2, h/2, d/2
+        elif m := re.fullmatch(r'G54D(\d+)\*', line):
+            selected = m[1]
+        elif (m := re.fullmatch(r'G01X(-?\d+)Y(-?\d+)D03\*', line)) and selected in tools:
+            x, y = int(m[1])/1e5, -int(m[2])/1e5
+            dx, dy, radius = tools[selected]
+            if dx and dy:
+                core = box(x-dx, y-dy, x+dx, y+dy)
+            elif dx or dy:
+                core = LineString([(x-dx, y-dy), (x+dx, y+dy)])
+            else:
+                core = Point(x, y)
+            yield core, radius
+        else:
+            raise ValueError('unsupported mask command: ' + line)
+    for region in regions:
+        # Bound arcs by the whole circle. Keep the supplied end point for the next arc.
+        points = []
+        for row in region.splitlines()[1:-1]:
+            m = re.fullmatch(r'G0([123])X(-?\d+)Y(-?\d+)(?:I(-?\d+)J(-?\d+))?D0([12])\*', row)
+            if not m or (m[6] == '2') != (not points) or (m[1] == '1') != (m[4] is None):
+                raise ValueError('unsupported mask contour')
+            x, y = int(m[2]), int(m[3])
+            if m[4] is not None:
+                if not points:
+                    raise ValueError('arc without start point')
+                dx, dy = int(m[4]), int(m[5])
+                cx, cy = points[-1][0]+dx, points[-1][1]+dy
+                radius = max(math.hypot(dx, dy), math.hypot(x-cx, y-cy))
+                points.extend([(cx-radius, cy-radius), (cx+radius, cy+radius)])
+            points.append((x, y))
+        if len(points) < 4 or points[0] != points[-1]:
+            raise ValueError('open mask contour')
+        xs, ys = zip(*points)
+        yield box(min(xs)/1e5, -max(ys)/1e5, max(xs)/1e5, -min(ys)/1e5), 0.
 
 
 def openings(raw):
