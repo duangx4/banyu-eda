@@ -8,14 +8,13 @@ from shapely.geometry import LineString
 from shapely.ops import unary_union
 
 
-def acute_junctions(lines, vias):
+def _junction_pairs(lines, vias):
     grouped = defaultdict(list)
     holes = {(net, round(x, 5), round(y, 5)) for net, x, y in vias}
     for net, layer, x, y, u, v, _ in lines:
         a, b = (round(x, 5), round(y, 5)), (round(u, 5), round(v, 5))
         if net and a != b:
             grouped[net, layer].append(LineString([a, b]))
-    hits = []
     for (net, layer), segments in sorted(grouped.items()):
         rays = defaultdict(set)
         # Node crossings and branches ending mid-track, and dissolve retraced copper.
@@ -27,11 +26,19 @@ def acute_junctions(lines, vias):
         for (x, y), directions in sorted(rays.items()):
             for a, b in combinations(sorted(directions), 2):
                 angle = min(b - a, 360 - (b - a))
-                if 0 < angle < 90 - 1e-5:
-                    xy = [round(x, 5), round(y, 5)]
-                    hits.append(dict(net=net, layer=layer, xy_mm=xy, angle_deg=round(angle, 5),
-                                     rays_deg=[a, b], at_via=(net, *xy) in holes, arms=len(directions)))
-    return hits
+                xy = [round(x, 5), round(y, 5)]
+                yield dict(net=net, layer=layer, xy_mm=xy, angle_deg=round(angle, 5),
+                           rays_deg=[a, b], at_via=(net, *xy) in holes, arms=len(directions))
+
+
+def acute_junctions(lines, vias):
+    return [h for h in _junction_pairs(lines, vias) if 0 < h['angle_deg'] < 90 - 1e-5]
+
+
+def right_angle_bends(lines, vias):
+    # A tee or a crossing can have perpendicular arms without a two-segment corner.
+    return [h for h in _junction_pairs(lines, vias) if h['arms'] == 2 and
+            math.isclose(h['angle_deg'], 90., abs_tol=1e-5)]
 
 
 def introduced(before, after):
@@ -48,7 +55,7 @@ def compare_junctions(before, after):
     return dict(before=before, after=after, blocked=blocked, review=[h for h in added if h not in blocked])
 
 
-def native_junctions(items):
+def native_junctions(items, *, screen=acute_junctions):
     lines, vias = [], []
     for kind, item in items:
         if kind == 'LINE':
@@ -56,4 +63,4 @@ def native_junctions(items):
                           item['endX']*.0254, -item['endY']*.0254, item['width']*.0254))
         elif kind == 'VIA':
             vias.append((item['netName'], item['centerX']*.0254, -item['centerY']*.0254))
-    return acute_junctions(lines, vias)
+    return screen(lines, vias)

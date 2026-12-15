@@ -1,11 +1,13 @@
 """Copy, save and re-export a frozen X1 Rev C project with one editor operation."""
 from hashlib import sha256
+from io import BytesIO
 import json
 import os
 from shutil import copytree, ignore_patterns
 import subprocess
 import sys
 from uuid import uuid4
+from zipfile import ZipFile
 
 from c22 import pack
 from release import checks
@@ -22,6 +24,44 @@ def frozen_files(base, source_hash):
         src, = (base / NAME).rglob(name)
         require(sha256(src.read_bytes()).hexdigest() == digest, 'changed baseline ' + name)
     return check['files']
+
+
+def checked_parts(base, digest):
+    parts = load(base / 'board.json')
+    require(parts == load(base / 'final.json')['all'] and
+            sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest() == digest, 'baseline part readback')
+
+
+def frozen_review(pattern, report_name, source_hash, zip_hash, *, parts_hash=None):
+    archives = [(p.parent, data) for p in OUT.parent.glob(pattern)
+                if sha256(data := p.read_bytes()).hexdigest() == zip_hash]
+    require(len(archives) == 1, 'expected one frozen review package: ' + pattern)
+    source, data = archives[0]
+    base = source
+    review = ('BOM.csv', 'Gerber.zip', 'verification.json', report_name, 'stackup.json')
+    with ZipFile(BytesIO(data)) as z:
+        require(len(set(z.namelist())) == len(z.namelist()), 'ambiguous review package')
+        if parts_hash:
+            # The editor can persist layer visibility and new object IDs in the working project.
+            base = OUT.parent / ('X1-C-frozen-' + zip_hash[:16])
+            if not base.exists():
+                checked_parts(source, parts_hash)
+                base.mkdir()
+                for path in (NAME + '.eprj3', 'pcb/PCB1.epcb2', 'sch/Schematic1/P1.esch2',
+                             'sch/Schematic1/Schematic1.ecfg'):
+                    z.extract(NAME + '/' + path, base)
+                for name in review:
+                    (base / name).write_bytes(z.read('review/' + name))
+                for name in ('board.json', 'final.json'):
+                    (base / name).write_bytes((source / name).read_bytes())
+            checked_parts(base, parts_hash)
+        files = frozen_files(base, source_hash)
+        for name in review:
+            require((base / name).read_bytes() == z.read('review/' + name), 'changed baseline ' + name)
+        for name, digest in files.items():
+            item = next((base / NAME).rglob(name)).relative_to(base).as_posix()
+            require(sha256(z.read(item)).hexdigest() == digest, 'archive mismatch ' + name)
+    return base
 
 
 def project_structure(project):

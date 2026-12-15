@@ -4,7 +4,6 @@ import os
 import re
 import sys
 from uuid import uuid4
-from zipfile import ZipFile
 
 PREFIX = 'X1-C-9-mask-'
 if __name__ == '__main__':
@@ -20,7 +19,7 @@ if __name__ == '__main__':
 from x1 import NAME, OUT, PCB, PRJ, REV_C, load
 from c22 import paste_shapes
 from critical_eco import check_geometry, check_parts
-from revision import deliver, edit_copy, frozen_files, project_structure
+from revision import deliver, edit_copy, frozen_review, project_structure
 from trace_angles import native_junctions
 from verify import active, require
 
@@ -37,18 +36,7 @@ PLAN = dict(baseline=SOURCE_HASH,
 
 
 def baseline():
-    archives = [p for p in OUT.parent.glob('X1-C-8-ground-*/BanyuX1-RevC.8.zip')
-                if sha256(p.read_bytes()).hexdigest() == ZIP_HASH]
-    require(len(archives) == 1, 'expected frozen C.8 review package')
-    base = archives[0].parent
-    files = frozen_files(base, SOURCE_HASH)
-    with ZipFile(archives[0]) as z:
-        for name in ('BOM.csv', 'Gerber.zip', 'verification.json', 'ground-result.json', 'stackup.json'):
-            require((base / name).read_bytes() == z.read('review/' + name), 'changed C.8 ' + name)
-        for name, digest in files.items():
-            item = next((base / NAME).rglob(name)).relative_to(base).as_posix()
-            require(sha256(z.read(item)).hexdigest() == digest, 'C.8 archive mismatch ' + name)
-    return base
+    return frozen_review('X1-C-8-ground-*/BanyuX1-RevC.8.zip', 'ground-result.json', SOURCE_HASH, ZIP_HASH)
 
 
 def check_saved(base):
