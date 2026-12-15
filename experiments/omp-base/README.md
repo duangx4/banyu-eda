@@ -1,6 +1,18 @@
 # 板语的 OMP 基座实验
 
-板语使用 Oh My Pi 的 `createAgentSession()` 组装会话。每次只注册一个工具。默认任务预览 555 呼吸灯周期，`--task j2` 预检[侧插接口](#j2-侧插工作单)，`--task x1` 只读审板，`--task pcb` 选择一项[受控 PCB 改版](PCB.md)。板语管理工程归档、副本、本机确认和验收。[架构研究](architecture.md) · [555 架构图](../../docs/omp-base.html) · [实测记录](../../evidence/omp/README.md)
+板语使用 Oh My Pi 的 `createAgentSession()` 组装会话。[组合审板](banyu.py)按工程开放夹角、参考铜和阻焊检查。`live.py` 保留单工具基准，默认预览 555 呼吸灯周期，`--task j2` 预检[侧插接口](#j2-侧插工作单)，`--task x1` 只读审板，`--task pcb` 选择一项[受控 PCB 改版](PCB.md)。[架构研究](architecture.md) · [架构图](../../docs/omp-base.html) · [实测记录](../../evidence/omp/README.md)
+
+## 组合审板与统一确认
+
+在赛项根目录运行。离线模式按需求和上一步结果选检查。加 `--model astra` 或 `--model sol` 后使用下文 GPT 配置和 Bun，发送题面与检查计数，可能计费。Bun 按 PATH、`native-replay/omp-runtime`、`native-replay/omp-research-19.6.0` 的顺序查找。模型只能选择只读检查。部署机须有[对应冻结工程和归档](../../evidence/omp/toolchain/README.md)，公开测试可单独运行。
+
+```powershell
+python -I -B -X utf8 experiments/omp-base/banyu.py --board C.10 '检查电源线的直角，给我一个改法'
+python -I -B -X utf8 experiments/omp-base/banyu.py --board C.11 '只读检查电源线的直角'
+python -I -B -X utf8 experiments/omp-base/banyu.py --board 555-B '全板检查'
+```
+
+本机提案会显示 12 位编号。`python -I -B -X utf8 experiments/omp-base/banyu.py --review <编号>` 展示实际请求与方案，输入“确认”后才改新副本，其他输入取消本次操作。`--reject <编号>` 可永久拒绝。原有 555、J2 和 PCB 提案也可用 `reviewSha256` 的前 12 位或完整摘要。编号须唯一，确认始终核对完整摘要。每份提案只能接受或拒绝一次，保留原有脚本命令兼容旧工作单。`--confirm-test` 仅用于 C.10 副本联调，要求完整摘要，来源记录为 `agent-test`。
 
 ## 复跑
 

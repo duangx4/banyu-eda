@@ -9,7 +9,7 @@
     "views": [
       {
         "id":"toolchain", "label":"开发主线", "focus":["tools","wrap","select","compose","approve","verify"],
-        "note":"当前 OMP 会话只开放一个工具。下一步先封装现有脚本，让板语按需求自主选择、组合调用。每次写入仍需本机确认，执行后自动重开复验，失败即停。"
+        "note":"组合审板已跑通 X1 电源线直角用例。模型按结果选检查，本机核对固定方案，测试确认后只改副本并自动重开复验。555 Rev B 复用了夹角和阻焊检查。"
       },
       {
         "id":"pi-pilot", "label":"已有工具", "focus":["tools","baseline","j2","chain"],
@@ -17,7 +17,7 @@
       },
       {
         "id":"native", "label":"直角样例", "focus":["scripts","select","compose","approve","verify"],
-        "note":"首个组合调用样例计划复跑 C.10 到 C.11。检查走线与参考铜，预览电源线调整。确认改副本后复算钢网开口与孔心外的双臂直角，要求从 3 处降至 0 处，107 组参考铜无新增缺口。"
+        "note":"Astra 在 C.10 上依次检查夹角、参考铜与阻焊。新副本重开后，钢网开口与孔心外的双臂直角从 3 处降至 0 处，107 组参考铜无新增缺口。C.11 同题未生成方案。"
       },
       {
         "id":"first-run", "label":"三案对照", "focus":["baseline","j2","third","compare","submit"],
@@ -37,15 +37,15 @@
   ],
   "phases": [
     {"id":"scope","label":"现有能力与脚本封装","fromCol":0,"toCol":1},
-    {"id":"develop","label":"下一步 · 自主选择与组合调用","fromCol":2,"toCol":3,"variant":"emphasis"},
+    {"id":"develop","label":"已验证 · 自主选择与组合调用","fromCol":2,"toCol":3,"variant":"emphasis"},
     {"id":"check","label":"确认、复验与交付","fromCol":4,"toCol":5,"variant":"security"}
   ],
   "mainPath":["tools","wrap","select","compose","approve","verify"],
   "nodes":[
-    {"id":"tools","lane":"product","col":0,"type":"backend","label":"OMP · 4 个工具","sublabel":"已接入 · 每个会话一个","width":160,"height":64},
-    {"id":"wrap","lane":"product","col":1,"type":"frontend","label":"封装通用工具","sublabel":"优先 · 统一输入与结果","width":160,"height":64},
-    {"id":"select","lane":"product","col":2,"type":"frontend","label":"自主选择工具","sublabel":"待开发 · 缺少参数先问","width":160,"height":64},
-    {"id":"compose","lane":"product","col":3,"type":"frontend","label":"组合调用","sublabel":"待开发 · 据结果选下一步","width":160,"height":64},
+    {"id":"tools","lane":"product","col":0,"type":"backend","label":"OMP 单项任务","sublabel":"保留原有 4 个入口","width":160,"height":64},
+    {"id":"wrap","lane":"product","col":1,"type":"frontend","label":"3 种只读检查","sublabel":"夹角、参考铜、阻焊","width":160,"height":64},
+    {"id":"select","lane":"product","col":2,"type":"frontend","label":"自主选择工具","sublabel":"实测 · Astra 按需选择","width":160,"height":64},
+    {"id":"compose","lane":"product","col":3,"type":"frontend","label":"组合调用","sublabel":"实测 · 3 项或 1 项即停","width":160,"height":64},
     {"id":"approve","lane":"product","col":4,"type":"security","label":"用户确认改版","sublabel":"沿用 · 只写工程副本","width":160,"height":64},
     {"id":"verify","lane":"product","col":5,"type":"security","label":"改后自动复验","sublabel":"待扩展 · 按改动选检查项","width":160,"height":64},
     {"id":"baseline","lane":"cases","col":0,"type":"backend","label":"01 · 555 周期","sublabel":"已验证 · 仅 R4 改变","width":160,"height":64},
@@ -76,8 +76,8 @@
     {"from":"short","to":"demo","variant":"dashed"},{"from":"bench","to":"field","role":"branch"}
   ],
   "cards":[
-    {"dot":"cyan","title":"开发主线 · 2026.12.15","items":["先封装走线夹角、参考铜和阻焊检查。板语将按需求选择工具，结合上一步结果决定是否提出改版。","当前会话只用一个工具，多工具组合待开发。"]},
-    {"dot":"emerald","title":"首个验收样例 · X1 电源线","items":["本机脚本已将钢网开口与孔心外的双臂直角从 3 处降到 0 处。C.11 的 ERC 与严格 DRC 均为零。","组合调用需独立复现，失败时保留副本并停止。"]},
+    {"dot":"cyan","title":"开发主线 · 2026.12.15","items":["Astra 在 C.10 上选了三项检查。C.11 查到零处直角后停止。","555 Rev B 已复用夹角和阻焊，1 处孔环交叠待复核。"]},
+    {"dot":"emerald","title":"首个验收样例 · X1 电源线","items":["固定改线方案经本机测试确认。副本重开后目标直角从 3 处降到 0 处，ERC 和严格 DRC 均为零。","107 组参考铜无新增缺口，原件未改动。"]},
     {"dot":"amber","title":"参赛计划 · 目标 2027.02.12","items":["第三个独立案例、人工计时与返工对照待补。X1 连续修订只算一个案例。","四层制造规则和过孔工艺待核，尚未放行打样。"]}
   ]
 }

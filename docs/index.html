@@ -180,7 +180,7 @@ function page(i){
  ${anchor==='rev-c11'?'<figure><a href="b05.html#rev-c11"><img src="b05-c11.png" alt="C.11 的输入旁路与降压反馈线改版对照"><figcaption>C.10 与 C.11 · 电源线直角修复</figcaption></a></figure>':i>=8?'<figure><a href="b05.html#maps"><img src="b05-c6.png" alt="C.6 复验的 USB 与 SD 时钟参考平面"><figcaption>C.6 复验 · 对照四版参考平面</figcaption></a></figure>':'<figure><a href="项目工作流程.html"><img src="workflow-preview.png" alt="板语工作流程图预览"><figcaption>完整工作流程图</figcaption></a></figure>'}
  <details><summary>555 原生重建对照</summary>${proof(pic)}<p>${evidence}</p>
  <a class="source" href="https://github.com/duangx4/banyu-eda/blob/main/evidence/555-native/verification.json">查看 555 验收数据</a></details>
- <div class="refdata"><b>验证范围</b>B04 是教学示例。X1 在 C.2 至 C.6 分步测试模型选操作，C.7 至 C.11 使用本机专项脚本，尚未打样。<a class="source" href="omp-base.html">查看 OMP 预览、确认与验收流程</a><a class="source" href="项目规划.html">开发主线 · 通用工具与自动复验</a></div></div></div>`;
+ <div class="refdata"><b>验证范围</b>B04 是教学示例。X1 已用 Astra 在 C.10 上组合三项检查，按固定方案修改副本并重开复验。C.11 同题未生成改版。尚未打样。<a class="source" href="omp-base.html">查看 OMP 预览、确认与验收流程</a><a class="source" href="项目规划.html">开发主线 · 通用工具与自动复验</a></div></div></div>`;
  const img=article.querySelector('details img');
  if(img)img.onerror=()=>img.closest('figure').replaceWith(article.querySelector('template').content.cloneNode(true));
  return article;

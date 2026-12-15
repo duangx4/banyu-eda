@@ -1,6 +1,5 @@
 """Local J2 fixture preflight and one-time approval for a new native V1 copy."""
 import argparse
-from datetime import datetime, timezone
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -11,7 +10,7 @@ from uuid import uuid4
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from review import ERRORS, ROOT, RUNS, bom, digest, read_json, run_path, save, timing
+from review import ERRORS, ROOT, RUNS, bom, checked_review, claim, digest, read_json, run_path, save, timing
 
 CASE = ROOT / 'cases/j2-connector'
 sys.path.insert(0, str(CASE))
@@ -107,14 +106,8 @@ def prepare(directory, request, args):
 
 def decide(directory, token, *, approve, source='local-cli'):
     output = run_path(directory)
-    review = read_json(output / 'review.json')
-    if (review.get('task') != 'j2' or review.pop('sha256') != token or digest(review) != token
-            or review['directory'] != output.relative_to(RUNS.resolve()).as_posix()):
-        raise ValueError('J2 任务或确认摘要不匹配')
-    decision = dict(runId=review['runId'], reviewSha256=token, source=source, approved=approve,
-                    utc=datetime.now(timezone.utc).isoformat())
-    with (output / 'decision.json').open('x', encoding='utf-8') as stream:
-        json.dump(decision, stream, indent=2)
+    review = checked_review(output, token, 'j2')
+    decision = claim(output, review, token, approve, source)
     report = dict(**decision, stage='revalidate' if approve else 'rejected', passed=False, physicalApproval=False)
     try:
         if approve:

@@ -1,5 +1,6 @@
 """Shorten two X1 top-layer power branches in a frozen C.10 copy."""
 from hashlib import sha256
+import json
 import os
 import re
 import sys
@@ -10,13 +11,13 @@ if __name__ == '__main__':
     os.environ['BANYU_X1_REV'] = 'C'
     if sys.argv[1:] == ['edit']:
         os.environ['BANYU_X1_RUN'] = PREFIX + uuid4().hex
-    elif (len(sys.argv) == 3 and sys.argv[1] in ('audit', 'pack', 'reopen') and
+    elif (len(sys.argv) == 3 and sys.argv[1] in ('audit', 'pack', 'reopen', 'cycle') and
           re.fullmatch(PREFIX + '[0-9a-f]{32}', sys.argv[2])):
         os.environ['BANYU_X1_RUN'] = sys.argv[2]
     else:
         raise SystemExit('Use edit or audit|pack|reopen X1-C-11-power-<id>')
 
-from x1 import PCB, REV_C
+from x1 import NAME, OUT, PCB, REV_C, load, save
 from buck_loop import path
 from rev_c10 import PARTS_HASH, check_trace_edit
 from revision import deliver, edit_copy, frozen_review
@@ -66,8 +67,26 @@ def comparison():
                 newAcute=0, pasteViaOverlaps=0, hardwareTested=False)
 
 
+def cycle(approved):
+    from board_tools import scan
+    require(approved == json.loads(json.dumps(PLAN)), 'changed recipe')
+    source = baseline()
+    edit_copy(source, PREFIX, 'powerBends', PLAN)
+    check_angles(*check_trace_edit(source, PLAN))
+    args = ('C.11', 'powerBends', PLAN, comparison, 'power-bends-result.json')
+    deliver('pack', *args)
+    reopened = deliver('reopen', *args)
+    after = scan(reopened, NAME, ['angles', 'reference', 'mask'], 'all')
+    require(not after['angles']['right'] and after['pcbSha256'] == sha256(PCB.read_bytes()).hexdigest(),
+            'reopened PCB or bends differ')
+    save(OUT / 'cycle.json', dict(reopened=reopened.name, after=after, checks=load(reopened/'verification.json'),
+                                  audit=load(reopened/'reopen.json')))
+
+
 if __name__ == '__main__':
-    if sys.argv[1:] == ['edit']:
+    if sys.argv[1] == 'cycle':
+        cycle(json.load(sys.stdin))
+    elif sys.argv[1:] == ['edit']:
         source = baseline()
         edit_copy(source, PREFIX, 'powerBends', PLAN)
         check_angles(*check_trace_edit(source, PLAN))

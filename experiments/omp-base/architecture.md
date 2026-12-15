@@ -1,6 +1,6 @@
 # 板语如何建立在 Oh My Pi 上
 
-2026-12-15 · OMP 会话、四个工具与组合调用计划 · [OMP 改板架构图](../../docs/omp-base.html) · [试验复跑](README.md) · [结果](../../evidence/omp/README.md)
+2026-12-15 · OMP 单项与组合审板会话 · [OMP 改板架构图](../../docs/omp-base.html) · [试验复跑](README.md) · [结果](../../evidence/omp/README.md)
 
 **首版用 Bun 加载 OMP SDK，由板语创建受限的 `AgentSession`。** OMP 负责模型、上下文、工具调用和事件流。板语负责提供哪些硬件操作、哪些事实来自工程、哪一份计划获准执行，以及工程是否通过独立验收。保持上游包原样，每次升级先复跑固定工况。
 
@@ -28,7 +28,7 @@
 
 ### 配置中容易遗漏的三点
 
-1. **显式工具清单。** `toolNames` 选择活动工具。SDK 的 `restrictToolNames: true` 配合 `allowRestrictedCustomTools: true`，才能在受限会话中启用列名的 `customTools`。每次按任务注册一个工具。`banyu_preview_555` 仅接收秒数或 `null`，以及必须为真的 `preserveRouting`。`banyu_review_x1` 只接收 `revision`。`approval: "read"` 是工具声明，实际读写边界由工具实现和进程权限决定。
+1. **显式工具清单。** `toolNames` 选择活动工具。SDK 的 `restrictToolNames: true` 配合 `allowRestrictedCustomTools: true`，才能在受限会话中启用列名的 `customTools`。单项基准每次注册一个工具，组合审板按工程注册只读检查。`banyu_preview_555` 仅接收秒数或 `null`，以及必须为真的 `preserveRouting`。`banyu_review_x1` 只接收 `revision`。`approval: "read"` 是工具声明，实际读写边界由工具实现和进程权限决定。
 2. **MCP 与子代理。** 该版 `sdk.ts`（3252、4352）在受限模式下关闭 MCP 管理器及传入的 `mcpTools`。即便配置 `enableMCP: true` 也受前者约束。`task/executor.ts`（6007、6069、6159）对子会话也处理权限范围。首版通过明确注册的板语工具调用 CLI。后续要用 MCP 时，可让板语在工具内部调用固定服务和方法。先验证只读能力，限制同一副本同时只有一个写入者。
 3. **Skills 的可见性。** `system-prompt.ts`（475、1075）生成默认列表时检查活动工具能否读取 `skill://`。下一阶段用 `skills` 显式指定 [赛项布局 Skill](../../.agents/skills/easyeda-pcb-layout/SKILL.md) 与本机 EasyEDA API 资料，提供只读、限定资源列表的 `readsSkillUris` 工具。通过检查模型输入和实际读取记录验证可见性。技能说明、完整文档与工具权限分开管理。
 
@@ -58,11 +58,11 @@ MCP、技能读取、子代理和 GUI 部分目前是源码调查与设计。当
 
 归档读数用于生成本机中文报告，比较数据组内差、时钟偏差、换层、参考铜缺口和小环。CAN、同步降压和晶振建议的依据见 [B05 工作单](../../practice/B05/CriticalPaths.md)。候选复核校验八份导出物及原生文件，旧题面仍指向原来的冻结归档。`--task x1` 没有编辑器、确认或写入入口。[核对程序](compare_x1.py) 重新读板并复算，比较两组记录与当前检查器的输出。该步骤验证可复现性，复用同一套几何算法。
 
-## 通用工具与组合调用计划
+## 通用工具与组合调用
 
-2026-12-15 起，开发主线见[开发规划第 1.1 节](../../开发规划框架.md)。[工具箱](../../docs/banyu-tools.html)当前按任务选择 555、J2、X1 或 PCB，每个 [OMP 会话](session.mjs)只注册一个工具。固定改版已经会在写入后重开检查，按检查结果自主切换工具仍待开发。
+[板语入口](banyu.py)绑定工程和请求范围。[组合会话](board.mjs)通过管道请求本机检查，每轮至多一项，每项至多一次。工具仅接收空参数，返回整数计数。原生文件、坐标、网名和审批摘要不进入工具回传。用户输入会原样发送，需使用可公开的题面。网关响应、工具名称、参数和历史回传在宿主与 SDK 两侧检查。超出范围、超出预算、缺项或基线改变时结束。
 
-先将夹角、参考铜与阻焊脚本封装成只读工具，统一报告检查范围、坐标、单位和证据。宿主根据用户目标和可用工程限定工具清单，模型依据检查摘要决定下一步。只读任务在报告处结束。改版预览仍需本机确认，执行器写副本后强制运行独立检查，失败时阻止后续调用。第一组对照使用 [X1 C.10 到 C.11](../../evidence/banyu-bench/B05/revC11.md)。
+模型会话结束后，宿主只对命中 X1 C.10 电源直角工况的需求生成固定方案。确认时离线复算，独占记录决定，经同一份 [CLI 会话适配器](../../practice/555-native/cli.py)与[共享编辑器代码](../../tools/editor-common.js)改副本。原 555、J2、PCB 与新方案共用目录和摘要核对、一次性决定记录，各自执行专项复验。[组合调用实测与边界](../../evidence/omp/toolchain/README.md)
 
 ## 验证进度
 

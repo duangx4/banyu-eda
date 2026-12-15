@@ -1,5 +1,5 @@
 from pathlib import Path
-import sys,json,time,shutil,os
+import sys,json,shutil,os
 HERE=Path(__file__).resolve().parent
 sys.path.append(str(HERE.parent/'555-native'))
 import cli
@@ -24,27 +24,10 @@ def action(stage,**args):
             config={'defaultSheet':'','settings':{}},profile={key:{} for key in
                 ('boards','schematics','sheets','pcbs','panels','blockSymbols','simSchematics','simulations')}))
     if not project.is_file():raise FileNotFoundError(project)
-    report={'sessions':[]}
-    try:
-        with cli.TOOLS['session'](project,report) as sid:
-            ready='const p=await eda.dmt_Project.getCurrentProjectInfo();return p && await eda.dmt_Project.waitForReady(p.uuid,2000) ? p.uuid : null;'
-            deadline=time.monotonic()+35
-            while not (pid:=cli.cli('invoke','--session',sid,'--code',ready)):
-                if time.monotonic()>deadline:raise TimeoutError('project not ready')
-                time.sleep(.4)
-            base=cli.read(cli.HERE/'editor.js')
-            code=base[:base.index("if(phase==='place')")]+base[base.index('async function pcbs'):base.index("if(phase==='layout')")]+base[base.index('async function file'):base.index("if(phase==='route'")]+cli.read(HERE/'x1.js')
-            code=code.replace('all[ref]={id:c.',"all[all[ref]?ref+'B':ref]={id:c.")
-            script=OUT/(stage+'.js')
-            script.write_text('const input='+json.dumps(dict(args,phase=stage,pid=pid,revB=REV_B,revC=REV_C),ensure_ascii=False)+';\n'+code,encoding='utf8')
-            result=cli.cli('invoke','--session',sid,'--code-file',script,'--timeout','115000')
-            for key,data in result.pop('files',{}).items() if isinstance(result,dict) else []:
-                if Path(key).name!=key:raise ValueError(key)
-                cli.TOOLS['export_file'](data,OUT/key)
-            save(OUT/(stage+'.json'),result)
-            print(stage,str(result)[:180],flush=True)
-            return result
-    finally:save(OUT/(stage+'-session.json'),report)
+    result = cli.run_stage(OUT, project, HERE/'x1.js', stage,
+                           dict(args, revB=REV_B, revC=REV_C, splitUnits=True), ready_timeout=35)
+    print(stage,str(result)[:180],flush=True)
+    return result
 
 if __name__=='__main__':
     for stage in sys.argv[1:]:

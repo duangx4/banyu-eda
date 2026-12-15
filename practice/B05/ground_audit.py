@@ -14,16 +14,16 @@ from verify import active, require
 from x1 import NAME, load
 
 
-def width_gaps(items, vias, planes):
+def width_gaps(items, vias, planes, escape_mm=.65):
     """Project the entire trace width, including rounded bends, outside own via escapes."""
     traces = defaultdict(list)
     for kind, d in items:
-        if kind == 'LINE' and d['layerId'] in (1, 2):
+        if kind == 'LINE' and d['layerId'] in planes:
             points = [(round(d[k+'X']*.0254, 5), -round(d[k+'Y']*.0254, 5)) for k in ('start', 'end')]
             traces[d['netName'], d['layerId']].append(LineString(points).buffer(round(d['width']*.0254, 5)/2))
     gaps = {}
     for (net, layer), strokes in traces.items():
-        own = unary_union([v.buffer(.65) for v in vias.get(net, [])])
+        own = unary_union([v.buffer(escape_mm) for v in vias.get(net, [])])
         gaps[net, layer] = unary_union(strokes).difference(planes[layer]).difference(own)
     return gaps
 

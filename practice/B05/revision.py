@@ -137,3 +137,4 @@ def deliver(stage, revision, operation, plan, comparison, report):
                    input=json.dumps(job).encode('ascii'), check=True, timeout=800,
                    env=dict(os.environ, BANYU_X1_RUN=dest, BANYU_X1_REV='C'))
     print(load(OUT.parent / dest / 'reopen.json'))
+    return OUT.parent / dest

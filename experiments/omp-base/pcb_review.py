@@ -1,6 +1,5 @@
 """Review or approve one fixed X1 PCB change locally, outside the model session."""
 import argparse
-from datetime import datetime, timezone
 from hashlib import sha256
 import json
 import os
@@ -14,7 +13,7 @@ from zipfile import ZipFile, BadZipFile
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from review import ERRORS, ROOT, RUNS, digest, read_json, run_path, save, timing
+from review import ERRORS, ROOT, RUNS, checked_review, claim, digest, read_json, run_path, save, timing
 from x1_review import ARCHIVES, EXPORTS, fingerprint, measure_run, snapshot, summarize
 
 B05 = ROOT / 'practice/B05'
@@ -46,10 +45,11 @@ def frozen(operation):
 
 def implementation():
     paths = [HERE / name for name in ('pcb_review.py', 'review.py', 'x1_review.py')]
-    paths.extend([ROOT / 'tools/verify-cli.py', B05 / 'x1.js', ROOT / 'practice/555-native/editor.js'])
+    paths.extend([ROOT / 'tools/verify-cli.py', B05 / 'x1.js', ROOT / 'tools/editor-common.js'])
     paths.extend(B05 / name for name in ('C22.md', 'PowerBypass.md', 'SDIO.md', 'CriticalECO.md'))
     for folder in (B05, ROOT / 'practice/555-native', ROOT / 'practice/555-breathing/tools'):
-        paths.extend(p for p in folder.glob('*.py') if not p.name.startswith('test_'))
+        paths.extend(p for p in folder.glob('*.py') if not p.name.startswith('test_')
+                     and not p.name.endswith('_view.py'))
     return digest({p.relative_to(ROOT).as_posix(): sha256(p.read_bytes()).hexdigest() for p in paths})
 
 
@@ -234,17 +234,11 @@ def audit_task(directory):
 
 def decide(directory, token, *, approve, source='local-cli'):
     output = run_path(directory)
-    review = read_json(output / 'review.json')
-    if (review.get('task') != 'pcb' or review.pop('sha256') != token or digest(review) != token or
-            review['directory'] != output.relative_to(RUNS.resolve()).as_posix()):
-        raise ValueError('PCB 任务、目录或方案摘要不匹配')
+    review = checked_review(output, token, 'pcb')
     operation = review['plan']['operation']
     if operation not in OPERATIONS:
         raise ValueError('不支持的改版')
-    decision = dict(runId=review['runId'], reviewSha256=token, approved=approve, source=source,
-                    utc=datetime.now(timezone.utc).isoformat())
-    with (output / 'decision.json').open('x', encoding='utf-8') as stream:
-        json.dump(decision, stream, indent=2)
+    decision = claim(output, review, token, approve, source)
     report = dict(decision, operation=operation, passed=False, stage='revalidate' if approve else 'rejected')
     parent = None
     try:

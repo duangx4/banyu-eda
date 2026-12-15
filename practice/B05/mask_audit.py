@@ -47,16 +47,19 @@ def copper_screen(items, holes):
                 minForeignViaTraceMm=float(via_line.min()))
 
 
-def clearances(holes, masks, paste):
+def clearances(holes, masks, paste, *, radii=None):
     require(holes and masks.keys() == SIDES.keys() and all(masks.values()) and paste, 'missing openings')
+    if radii is None:
+        radii = {xy: (.15, .26) for xy in holes}
     points = [Point(xy) for xy in holes]
-    rows = {xy: dict(drillToPasteMm=float(distance(p, paste).min()) - .15)
+    rows = {xy: dict(drillToPasteMm=float(distance(p, paste).min()) - radii[xy][0])
             for xy, p in zip(holes, points, strict=True)}
     for side, shapes in masks.items():
-        cores, radii = zip(*shapes)
+        cores, opening_radii = zip(*shapes)
         for xy, p in zip(holes, points, strict=True):
-            edge = float((distance(p, cores) - radii).min())
-            rows[xy][side] = dict(drillMm=edge - .15, ringMm=edge - .26)
+            edge = float((distance(p, cores) - opening_radii).min())
+            drill, ring = radii[xy]
+            rows[xy][side] = dict(drillMm=edge - drill, ringMm=edge - ring)
     return rows
 
 

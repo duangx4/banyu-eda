@@ -4,7 +4,7 @@ from itertools import combinations, pairwise
 import math
 
 from shapely import get_parts
-from shapely.geometry import LineString
+from shapely.geometry import LineString, Point
 from shapely.ops import unary_union
 
 
@@ -39,6 +39,23 @@ def right_angle_bends(lines, vias):
     # A tee or a crossing can have perpendicular arms without a two-segment corner.
     return [h for h in _junction_pairs(lines, vias) if h['arms'] == 2 and
             math.isclose(h['angle_deg'], 90., abs_tol=1e-5)]
+
+
+def classify_bends(items, paste, nets=None):
+    """Classify two-arm bends against the supplied paste layers in board mm."""
+    excluded, exposed = defaultdict(int), []
+    for hit in native_junctions(items, screen=right_angle_bends):
+        if nets is not None and hit['net'] not in nets:
+            continue
+        layer = hit['layer']
+        point = Point(hit['xy_mm'])
+        if hit['at_via']:
+            excluded['atVia'] += 1
+        elif any(shape.covers(point) for shape in paste.get(layer, ())):
+            excluded[{1: 'inTopPaste', 2: 'inBottomPaste'}[layer]] += 1
+        else:
+            exposed.append(hit)
+    return dict(excluded), exposed
 
 
 def introduced(before, after):

@@ -10,6 +10,14 @@ from rev_c9 import PLAN
 
 
 class MaskAuditTest(unittest.TestCase):
+    def test_different_via_sizes_on_the_same_board(self):
+        sizes = {(0, 0): (.10, .22), (2, 0): (.17, .35)}
+        masks = {k: [(Point(1, 0), .20)] for k in ('top', 'bottom')}
+        rows = clearances(sizes, masks, [Point(1, 0)], radii=sizes)
+        self.assertAlmostEqual(rows[0, 0]['top']['ringMm'], .58)
+        self.assertAlmostEqual(rows[2, 0]['bottom']['ringMm'], .45)
+        self.assertAlmostEqual(rows[2, 0]['drillToPasteMm'], .83)
+
     def setUp(self):
         self.targets = [(i, 0) for i in range(4)]
         self.holes = self.targets + [(8, 0)]

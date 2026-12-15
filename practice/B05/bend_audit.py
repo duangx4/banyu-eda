@@ -1,5 +1,4 @@
 """Read the X1 clock fanout and classify right angles in the saved PCB."""
-from collections import Counter
 from zipfile import ZipFile
 
 from shapely.geometry import LineString, Point
@@ -10,7 +9,7 @@ from ground_audit import compare_areas, measure
 from mask_audit import inspect
 from paste_via import openings
 from rev_c9 import PLAN as MASK_PLAN
-from trace_angles import native_junctions, right_angle_bends
+from trace_angles import classify_bends
 from verify import active, require
 from x1 import NAME, OUT, load
 
@@ -19,16 +18,7 @@ def clock_summary(folder):
     items = active(folder / NAME / 'pcb/PCB1.epcb2', 'PCB')
     with ZipFile(folder/'Gerber.zip') as z:
         paste = [s for _, s in openings(z.read('Gerber_TopPasteMaskLayer.GTP').decode())]
-    groups = Counter()
-    exposed = []
-    for hit in native_junctions(items, screen=right_angle_bends):
-        point = Point(hit['xy_mm'])
-        if hit['at_via']:
-            groups['atVia'] += 1
-        elif hit['layer'] == 1 and any(s.covers(point) for s in paste):
-            groups['inTopPaste'] += 1
-        else:
-            exposed.append(hit)
+    groups, exposed = classify_bends(items, {1: paste})
     top, others = [], []
     total = 0.
     for kind, d in items:

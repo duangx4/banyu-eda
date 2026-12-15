@@ -40,8 +40,16 @@ async function failureCategory(response) {
 }
 
 export function gatewayModel(id, request, key, rounds, toolName, send = fetch) {
-  const systemPrompt = promptFor(toolName);
-  const parseSelection = { banyu_review_x1: reviewArguments, banyu_preview_pcb: pcbArguments,
+  const board = Array.isArray(toolName);
+  const names = board ? toolName : [toolName];
+  const systemPrompt = promptFor(board ? 'board' : toolName);
+  const parseSelection = board ? calls => {
+    if (calls.length !== 1 || !names.includes(calls[0].name)) return;
+    try {
+      const args = JSON.parse(calls[0].arguments);
+      if (JSON.stringify(args) === '{}') return { name: calls[0].name };
+    } catch { /* Fail closed on invalid JSON. */ }
+  } : { banyu_review_x1: reviewArguments, banyu_preview_pcb: pcbArguments,
     banyu_preview_j2: j2Arguments }[toolName];
   assert.match(id, /^gpt-[0-9][a-z0-9._-]{0,59}$/);
   assert.ok(key && !/\s/.test(key));
@@ -53,7 +61,7 @@ export function gatewayModel(id, request, key, rounds, toolName, send = fetch) {
   // One sequential benchmark session at a time. Reuse OMP's Responses serializer and SSE parser.
   registerCustomApi(api, (active, context, options) => {
     assert.equal(active.id, id);
-    assert.ok(rounds.length < (parseSelection ? 1 : 2));
+    assert.ok(rounds.length < (board ? names.length + 1 : parseSelection ? 1 : 2));
     const previous = rounds.at(-1);
     if (previous) assert.equal(previous.modelReturned, id);
     const round = { httpStatus: null, modelReturned: null };
@@ -81,18 +89,21 @@ export function gatewayModel(id, request, key, rounds, toolName, send = fetch) {
           assert.equal(body.store, false);
           assert.equal(body.max_output_tokens, model.maxTokens);
           round.tools = body.tools.map(t => t.name);
-          assert.deepEqual(round.tools, [toolName]);
-          if (parseSelection) {
+          assert.deepEqual(round.tools.toSorted(), names.toSorted());
+          if (parseSelection && !board) {
             assert.deepEqual(body.input, [{ role: "user", content: [{ type: "input_text", text: request }] }]);
           }
           const outputs = body.input.filter(item => item.type === "function_call_output");
-          assert.equal(outputs.length, previous ? 1 : 0);
+          assert.equal(outputs.length, rounds.length - 1);
           if (previous) {
             const calls = body.input.filter(item => item.type === "function_call");
-            assert.equal(calls.length, 1);
-            assert.equal(calls[0].name, toolName);
-            assert.equal(outputs[0].call_id, calls[0].call_id);
-            assert.equal(outputs[0].output, history.find(item => item.role === "toolResult").content[0].text);
+            const results = history.filter(item => item.role === 'toolResult');
+            assert.equal(calls.length, outputs.length);
+            for (const [i, call] of calls.entries()) {
+              assert.equal(call.name, board ? rounds[i].reviewArgs.name : toolName);
+              assert.equal(outputs[i].call_id, call.call_id);
+              assert.equal(outputs[i].output, results[i].content[0].text);
+            }
             round.resultReturned = true;
           }
           const response = await send(url, {

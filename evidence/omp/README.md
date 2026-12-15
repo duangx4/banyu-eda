@@ -1,5 +1,7 @@
 # OMP 19.6.0、X1 审板与 PCB、555、J2 改版验证
 
+2026-12-15，[X1 电源直角组合调用与独立复验](toolchain/README.md)已记录 Astra 选工具、C.11 无命中停止、555 复用及失败拦截。下文保留早期单工具对照。
+
 2026-12-13，Windows x64。用 Bun 1.4.5 运行 Oh My Pi SDK，Python 3.12.7 读取 555 V1 存档 BOM，计算 R4 的标称值。依赖由 Node.js 24.15.0 附带的 npm 安装，禁用安装脚本。[工作单与命令](../../experiments/omp-base/README.md) · [架构与源码位置](../../experiments/omp-base/architecture.md) · [实跑 JSON](preview.json)
 
 ## J2 双模型与原生副本

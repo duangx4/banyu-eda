@@ -31,6 +31,23 @@ def digest(value):
     return hashlib.sha256(canonical(value).encode("utf-8")).hexdigest()
 
 
+def checked_review(output, token, task):
+    review = read_json(output / 'review.json')
+    if (review.get('task') != task or review.pop('sha256', None) != token or digest(review) != token
+            or review['directory'] != output.relative_to(RUNS.resolve()).as_posix()):
+        raise ValueError('任务、目录或方案摘要不匹配，请重新预览')
+    return review
+
+
+def claim(output, review, token, approve, source):
+    # Claim once before any editor call. A crash or timeout requires a fresh preview.
+    decision = dict(runId=review['runId'], reviewSha256=token, source=source,
+                    approved=approve, utc=datetime.now(timezone.utc).isoformat())
+    with (output / 'decision.json').open('x', encoding='utf-8') as stream:
+        json.dump(decision, stream, ensure_ascii=False, indent=2)
+    return decision
+
+
 def binding(output, report, request, proposal):
     return {
         "runId": report["runId"], "directory": output.relative_to(RUNS.resolve()).as_posix(),
@@ -74,20 +91,12 @@ def prepare(request, directory):
 
 def decide(directory, sha256, *, approve, source="local-cli"):
     output = run_path(directory)
-    review = read_json(output / "review.json")
-    if review.get("task") is not None:
-        raise ValueError("该方案不属于 555 周期改版")
+    review = checked_review(output, sha256, None)
     report = read_json(output / "preview.json")
     if (report["stage"] != "awaiting_confirmation" or not report["baselineUnchanged"]
-            or report["reviewSha256"] != sha256 or review.pop("sha256") != sha256
-            or digest(review) != sha256 or review["runId"] != report["runId"]
-            or review["directory"] != output.relative_to(RUNS.resolve()).as_posix()):
+            or report["reviewSha256"] != sha256 or review["runId"] != report["runId"]):
         raise ValueError("任务或方案摘要不匹配，请重新预览")
-    decision = {"runId": report["runId"], "reviewSha256": sha256, "source": source,
-                "approved": approve, "utc": datetime.now(timezone.utc).isoformat()}
-    # Claim once before any editor call. A crash or timeout requires a fresh preview.
-    with (output / "decision.json").open("x", encoding="utf-8") as stream:
-        json.dump(decision, stream, ensure_ascii=False, indent=2)
+    claim(output, review, sha256, approve, source)
     report.update(stage="revalidate" if approve else "rejected", passed=False)
     try:
         if approve:

@@ -7,20 +7,20 @@
     "quality_profile": "showcase",
     "legend": {"mode":"hidden"},
     "views": [
-      {"id":"session","label":"任务入口","focus":["request","host","loop","model"],"note":"启动时选择 555、J2、X1 或 PCB，每个会话只开放一个工具。555 最多两轮，其余任务各一轮。模型可选择参数或追问，不能批准方案或写入工程。"},
+      {"id":"session","label":"任务入口","focus":["request","host","loop","model"],"note":"保留四类单项会话。组合审板按工程开放两到三项只读检查，每项最多一次。模型接收需求和计数，不能批准方案或写入工程。"},
       {"id":"preview","label":"555 与 J2","focus":["loop","preview","bom","gate"],"note":"555 按目标周期查 BOM 并计算 R4，可回传预览。J2 在会话结束后对照针序、网表和插拔包络。双模型均通过四项 J2 测试，实际线束与外壳待核。"},
       {"id":"x1","label":"只读审板","focus":["model","loop","preview","bom"],"note":"X1 支持指定版本、两版对照或上一步候选。Astra 与 Sol 分别选择了候选复核，本机比对 C.5 与 C.6。只读报告留在本机，流程到此结束。"},
       {"id":"approval","label":"确认与执行","focus":["preview","gate","executor","board"],"note":"PCB 预览从 C22、输入旁路、SDIO、CAN、降压和晶振中选一项。确认绑定基线版本和方案摘要。拒绝、重复确认或基线变化均停止，执行器只写新副本。"},
-      {"id":"evidence","label":"自动复验","focus":["board","verify","proof","review"],"note":"已有执行器在改版后重开副本，核对网表、BOM、ERC、严格 DRC 和目标几何。后续要把这些检查封装为通用工具，按改动范围自动组合。验收失败保留副本并停止。"}
+      {"id":"evidence","label":"自动复验","focus":["board","verify","proof","review"],"note":"C.10 副本按本机固定方案改线，解压重开后核对网表、BOM、ERC、严格 DRC 和目标几何。复查夹角、参考铜和阻焊，验收失败保留副本并停止。"}
     ]
   },
   "components": [
     {"id":"request","type":"frontend","label":"用户需求","sublabel":"周期、侧插、审板或改线","pos":[42,54],"size":[184,68]},
     {"id":"host","type":"backend","label":"Oh My Pi 会话","sublabel":"555 / J2 / X1 / PCB","pos":[328,54],"size":[184,68]},
-    {"id":"loop","type":"messagebus","label":"Agent Core","sublabel":"每个会话仅开放一个工具","pos":[614,54],"size":[184,68]},
+    {"id":"loop","type":"messagebus","label":"Agent Core","sublabel":"按结果选择下一项检查","pos":[614,54],"size":[184,68]},
     {"id":"model","type":"cloud","label":"pi-ai 模型接口","sublabel":"Astra 与 Sol 实测","pos":[900,54],"size":[184,68]},
     {"id":"bom","type":"database","label":"本机工程基线","sublabel":"BOM、网表与工程归档","pos":[900,230],"size":[184,68]},
-    {"id":"preview","type":"backend","label":"4 个只读入口","sublabel":"出审板报告或改版提案","pos":[614,230],"size":[184,68]},
+    {"id":"preview","type":"backend","label":"审板与预览","sublabel":"4 个单项与 3 种检查","pos":[614,230],"size":[184,68]},
     {"id":"gate","type":"security","label":"本机确认方案","sublabel":"绑定版本、规格和方案摘要","pos":[328,230],"size":[184,68]},
     {"id":"executor","type":"backend","label":"板语改版执行器","sublabel":"每次确认仅可执行一次","pos":[42,230],"size":[184,68]},
     {"id":"board","type":"external","label":"嘉立创 EDA","sublabel":"仅保存原生工程副本","pos":[42,406],"size":[184,68]},
@@ -44,6 +44,6 @@
   "cards": [
     {"dot":"cyan","title":"单工具会话 · 已验证","items":["555 选中 3 MΩ 的 R4，J2 拦截了反接和外壳干涉。两项预览均由模型选参数，写入另用测试确认。"]},
     {"dot":"emerald","title":"连续改版 · C.2 至 C.6","items":["Astra 和 Sol 分次选择 SDIO、CAN、降压和晶振。每步单独测试确认，重开通过才继续。C.7 至 C.11 用本机专项脚本复验。"]},
-    {"dot":"amber","title":"开发主线 · 多工具组合","items":["计划由板语自主选择检查与改版工具，按结果安排下一步。每次写入仍需本机确认，改后自动复验，失败即停。"]}
+    {"dot":"amber","title":"组合审板 · Astra 实测","items":["同一题在 C.10 上四轮选三项检查，在 C.11 上两轮后停止。本机测试确认后由执行器改副本并重开复验。"]}
   ]
 }

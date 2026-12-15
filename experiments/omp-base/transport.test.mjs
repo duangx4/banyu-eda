@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "bun:test";
 import { runCase } from "./live.mjs";
+import { choose } from './board.mjs';
 import { root } from "./session.mjs";
 import { requestedRevision, reviewArguments } from "./x1.mjs";
 import { requestedOperation, pcbArguments } from "./pcb.mjs";
@@ -27,6 +28,30 @@ function stream(output, model = id) {
   return new Response(events.map(e => `event: ${e.type}\ndata: ${JSON.stringify(e)}\n\n`).join(""),
     { headers: { "Content-Type": "text/event-stream" } });
 }
+
+const board = { id, key, request: '检查电源线的直角，给我一个改法',
+  catalog: { angles: '夹角', reference: '参考铜', mask: '阻焊' } };
+
+test('board session composes checks, returning only counts before each selection', async () => {
+  const tools = Object.keys(board.catalog);
+  let i = 0;
+  const trace = await choose(board, async () => ({ count: 3 }), (_url, init) => {
+    const wire = JSON.parse(init.body);
+    assert.deepEqual(wire.tools.map(t => t.name).sort(), [...tools].sort());
+    assert.equal(wire.input.filter(m => m.type === 'function_call_output').length, i);
+    const name = tools[i++];
+    return stream(name ? { ...tool, name, id: `fc_${i}`, call_id: `call_${i}`, arguments: '{}' } : '完成');
+  });
+  assert.deepEqual(trace, { model: id, rounds: 4, tools });
+});
+
+test('unknown, repeated or parameterised checks never reach the host twice', async () => {
+  for (const [name, args, expected] of [['approve', '{}', 0], ['angles', '{"write":true}', 0], ['mask', '{}', 1]]) {
+    let reads = 0;
+    await assert.rejects(choose(board, async () => ({ count: ++reads }), () => stream({ ...tool, name, arguments: args })));
+    assert.equal(reads, expected);
+  }
+});
 
 test("OMP sends one restricted tool and returns matching output in round two", async () => {
   const wire = [];

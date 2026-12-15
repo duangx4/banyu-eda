@@ -2,7 +2,7 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "板语工具箱 · 4 个工具如何分工",
+    "title": "板语工具箱 · 审板与改版",
     "locale": "zh-CN",
     "quality_profile": "showcase",
     "legend": {
@@ -15,8 +15,8 @@
       }
     },
     "views": [
-      { "id": "tools", "label": "4 个入口", "focus": ["banyu", "inspect", "preview", "timing", "j2"], "note": "启动时指定一个任务。X1 审板只出报告。PCB、555 和 J2 先预览，遇到缺参会追问，检查未通过就停止。每个会话只开放一个工具。" },
-      { "id": "review", "label": "X1 审板", "focus": ["banyu", "inspect", "report"], "note": "banyu_review_x1 支持 B、C.2、C.3、指定的两版对照及上一步候选。报告在本机生成。C.7 至 C.11 的专项脚本尚未封装成通用工具。" },
+      { "id": "tools", "label": "任务分工", "focus": ["banyu", "inspect", "preview", "timing", "j2"], "note": "保留 X1 审板、PCB 改版、555 周期和 J2 侧插四个单项入口。新审板会话可组合夹角、参考铜和阻焊检查。只读需求到报告为止。" },
+      { "id": "review", "label": "组合检查", "focus": ["banyu", "inspect", "report"], "note": "同一条电源线直角需求，Astra 在 X1 C.10 上依次检查夹角、参考铜、阻焊。在 C.11 上查到 0 处就停止。555 Rev B 复用了夹角和阻焊检查。" },
       { "id": "parts", "label": "555 与 J2", "focus": ["banyu", "timing", "j2", "approve"], "note": "banyu_preview_555 根据目标周期计算 R4。banyu_preview_j2 用测试线束和外壳尺寸核对针序及插拔空间。反接或干涉时停止，实物线束与外壳仍待核对。" },
       { "id": "change", "label": "PCB 改版", "focus": ["preview", "approve", "copy", "eda", "verify"], "note": "banyu_preview_pcb 每次选一项。C.2 到 C.6 依次修改 SDIO、CAN、降压和晶振，逐次使用测试确认。写入新副本后重开复验，通过才继续。" },
       { "id": "direct", "label": "两种调用方式", "focus": ["model", "codex", "banyu", "eda"], "note": "原生 Codex 可为具体任务编写脚本。板语将已验证的操作提供给模型选择，确认与执行留在本机。两条路径共用嘉立创 CLI，尚未完成同题计时对照。" }
@@ -26,9 +26,9 @@
     { "id": "model", "type": "external", "label": "模型 · Astra / Sol", "sublabel": "理解需求，提取参数", "pos": [56, 58], "size": [180, 72] },
     { "id": "codex", "type": "frontend", "label": "原生 Codex", "sublabel": "自行编写脚本和检查", "pos": [489, 58], "size": [182, 72] },
     { "id": "eda", "type": "external", "label": "嘉立创 EDA CLI", "sublabel": "读写可编辑工程", "pos": [932, 58], "size": [184, 72] },
-    { "id": "banyu", "type": "frontend", "label": "板语 · OMP", "sublabel": "每个会话开放一个工具", "pos": [56, 390], "size": [180, 72] },
-    { "id": "inspect", "type": "backend", "label": "X1 只读审板", "sublabel": "检查单版或对照两版", "pos": [337, 210], "size": [182, 72] },
-    { "id": "preview", "type": "backend", "label": "PCB 改版预览", "sublabel": "六项局部改版中选一项", "pos": [337, 330], "size": [182, 72] },
+    { "id": "banyu", "type": "frontend", "label": "板语 · OMP", "sublabel": "按工程与需求选工具", "pos": [56, 390], "size": [180, 72] },
+    { "id": "inspect", "type": "backend", "label": "只读审板", "sublabel": "夹角、参考铜、阻焊", "pos": [337, 210], "size": [182, 72] },
+    { "id": "preview", "type": "backend", "label": "PCB 改版预览", "sublabel": "原六项或电源线直角", "pos": [337, 330], "size": [182, 72] },
     { "id": "timing", "type": "backend", "label": "555 周期预览", "sublabel": "按目标周期选择 R4", "pos": [337, 450], "size": [182, 72] },
     { "id": "j2", "type": "backend", "label": "J2 侧插预检", "sublabel": "检查极性与插拔空间", "pos": [337, 570], "size": [182, 72] },
     { "id": "report", "type": "database", "label": "审板报告", "sublabel": "只读任务到此结束", "pos": [636, 210], "size": [176, 72] },
@@ -57,8 +57,8 @@
     { "id": "reopen", "from": "copy", "to": "verify", "variant": "emphasis" }
   ],
   "cards": [
-    { "dot": "cyan", "title": "已接入 · 4 个工具", "items": ["模型在指定任务内选参数。PCB 预览支持 C22 过孔、输入旁路、SDIO、CAN、降压和晶振。"] },
-    { "dot": "emerald", "title": "本机脚本 · X1 C.7 至 C.11", "items": ["已检查锐角、参考铜、阻焊和直角。C.11 解压复验通过，仍待核对制造工艺。"] },
-    { "dot": "amber", "title": "下一步 · 通用工具", "items": ["计划让板语自主选用和组合工具。先查直角、预览修改，用户确认后改副本并自动复验。"] }
+    { "dot": "cyan", "title": "4 个单项入口", "items": ["保留 X1 审板、PCB 预览、555 周期和 J2 侧插。所有改版共用本机确认入口。"] },
+    { "dot": "emerald", "title": "3 种只读检查", "items": ["Astra 在 X1 C.10 上依次检查夹角、参考铜和阻焊。同题换到 C.11，查不到目标直角就结束。"] },
+    { "dot": "amber", "title": "固定方案 · 只改副本", "items": ["本机测试确认后执行已验证的电源改线。重开复验直角 3 → 0，107 组参考铜无新增缺口。"] }
   ]
 }

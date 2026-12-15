@@ -8,7 +8,7 @@
 
 ## 当前状态
 
-- **开发主线**是将工程脚本封装成通用工具，让板语自主选择和组合调用。先做夹角、参考铜与阻焊检查，再用 X1 电源线直角样例验证用户确认、修改副本和改后自动复验。组合调用待开发，现有 OMP 每个会话只开放一个工具。[开发计划与验收条件](开发规划框架.md) · [项目进度](docs/项目规划.html)
+- **组合审板已在 X1 跑通。** 输入“检查电源线的直角，给我一个改法”，Astra 在 C.10 上依次选择夹角、参考铜和阻焊检查。本机测试确认后执行固定方案，副本解压重开后目标直角从 3 处降到 0 处。C.11 同题只查夹角就停止。555 Rev B 复用了两项检查。[复跑与验收记录](evidence/omp/toolchain/README.md) · [项目进度](docs/项目规划.html)
 - [B05 Rev C.11](evidence/banyu-bench/B05/revC11.md) 已解压重开复验。C.7 到 C.11 使用本机专项脚本，钢网开口与孔心外的双臂直角已降至零。107 组参考铜无新增缺口，ERC 和严格 DRC 均为零。四层制造规则与过孔工艺待复核，尚未放行打样。
 - [B05 Rev C.6 连续改版](practice/B05/CriticalResults.md)从冻结 C.2 依次完成 SDIO、CAN、降压和晶振调整。评审包已解压重开，99 个器件与模型、356 个逻辑脚、73 个网络，ERC 和严格 DRC 为零。SDIO 回流、板厂阻抗与实板性能待核，尚未放行打样。
 - [B05 Rev C.3 SDIO 改版](practice/B05/SDIO.md)已通过原生副本验收。四根数据主线各两孔，组内长度差从 6.174 mm 降到 3.668 mm，各数据线与时钟的最大差为 9.149 mm。单端阻抗和实板写卡待测。
@@ -36,7 +36,7 @@
 
 从[板语在线手册](https://duangx4.github.io/banyu-eda/)进入，按 13 步查看 B04 桌面温湿度仪的设计方案，每章对照 B05 的工程记录和 555 的验收数据。B04 仍是待测题。离线对照页在 [docs/b05.html](docs/b05.html)。
 
-[工作流程图](https://duangx4.github.io/banyu-eda/项目工作流程.html)展示原生设计、独立验证与异常处理。[项目规划图](https://duangx4.github.io/banyu-eda/项目规划.html)区分已有实证、后续开发和参赛交付。[板语工具箱](https://duangx4.github.io/banyu-eda/banyu-tools.html)列出 4 个工具的用途。[OMP 架构图](https://duangx4.github.io/banyu-eda/omp-base.html)展示模型权限、本机确认与工程复验。同名 `.workflow.json` 和 `.architecture.json` 是可编辑来源。
+[工作流程图](https://duangx4.github.io/banyu-eda/项目工作流程.html)展示原生设计、独立验证与异常处理。[项目规划图](https://duangx4.github.io/banyu-eda/项目规划.html)区分已有实证、后续开发和参赛交付。[板语工具箱](https://duangx4.github.io/banyu-eda/banyu-tools.html)列出 4 个单项入口与 3 种组合检查。[OMP 架构图](https://duangx4.github.io/banyu-eda/omp-base.html)展示模型权限、本机确认与工程复验。同名 `.workflow.json` 和 `.architecture.json` 是可编辑来源。
 
 GitHub Pages 从 `main` 分支的 `docs/` 发布。只在该目录放置可公开的静态文件。离线可直接打开 `docs/index.html`。四张交互图使用 Archify 生成，查看器的 [MIT 许可与版权声明](docs/Archify-LICENSE.txt)随附。
 
@@ -77,7 +77,7 @@ GitHub Pages 从 `main` 分支的 `docs/` 发布。只在该目录放置可公�
 
 [板语工具箱与原生 Codex 对照图](docs/banyu-tools.html) · [OMP 交互架构图](https://duangx4.github.io/banyu-eda/omp-base.html) · [源码研究与接入方案](experiments/omp-base/architecture.md) · [安装与复跑](experiments/omp-base/README.md) · [实验记录](evidence/omp/README.md)
 
-Oh My Pi 19.6.0 每个会话只开放一个工具。默认预览 555 周期，`--task j2` 预检侧插接口，`--task x1` 只读审板，`--task pcb` 从[六项 PCB 局部改版](experiments/omp-base/PCB.md)中选一项。Astra 和 Sol 交替选择四项改版，本机逐次给出测试确认，实际编辑器在上一份验收通过的副本上继续生成新版本。两款模型各通过一次最终候选选版，板语在本机复测。[连续改版与交付包复验](evidence/omp/chain.json) · [早期分段测试](evidence/omp/pcb.json)
+Oh My Pi 19.6.0 支持[组合审板与统一确认](experiments/omp-base/banyu.py)。原有 `live.py` 单项入口默认预览 555 周期，`--task j2` 预检侧插接口，`--task x1` 只读审板，`--task pcb` 从[六项 PCB 局部改版](experiments/omp-base/PCB.md)中选一项。Astra 和 Sol 交替选择四项改版，本机逐次给出测试确认，实际编辑器在上一份验收通过的副本上继续生成新版本。两款模型各通过一次最终候选选版，板语在本机复测。[连续改版与交付包复验](evidence/omp/chain.json) · [早期分段测试](evidence/omp/pcb.json)
 
 2026-12-13，网关返回的 `gpt-6.3-astra` 和 `gpt-6.2-sol` 各通过三条 555 需求。两者都能在目标明确时调用工具，在缺少周期时追问。板语从嘉立创副本导出 BOM，核算候选并检查误差。4 秒方案停在待确认，10 秒方案因候选不足停止。[两组实测对照](evidence/omp/live.json)
 

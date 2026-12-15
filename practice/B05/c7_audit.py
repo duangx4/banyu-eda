@@ -29,10 +29,14 @@ def outer_gaps(folder):
     with ZipFile(folder / 'Gerber.zip') as z:
         planes = {i: fills(z, f'InnerLayer{i}.G{i}') for i in (1, 2)}
     require(all(not plane.is_empty for plane in planes.values()), 'empty reference layer')
+    return centre_gaps(tracks, vias, planes, .65)
+
+
+def centre_gaps(tracks, vias, planes, escape_mm):
     gaps = {}
     for (net, layer), lines in tracks.items():
         if layer in planes:
-            own = unary_union([p.buffer(.65) for p in vias[net]])
+            own = unary_union([p.buffer(escape_mm) for p in vias.get(net, [])])
             gaps[net, layer] = unary_union(lines).difference(planes[layer]).difference(own)
     return gaps
 
