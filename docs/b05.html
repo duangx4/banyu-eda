@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>板语 X1 · 机器人记录仪 Rev C.6 | B05 改版对照</title>
-<meta name="description" content="对照板语 X1 从 C.2 到 C.6 的 SDIO、CAN、降压和晶振改版，查看原生工程复验结果、参考平面与打样前待测项。">
+<title>板语 X1 · 机器人记录仪 Rev C.11 | B05 改版对照</title>
+<meta name="description" content="查看板语 X1 从 C.2 到 C.6 的四次 OMP 改版、C.7 到 C.11 的专项检查和电源线直角修复，以及打样前待核项。">
 <style>
 :root{color-scheme:light dark;--bg:#fff;--ink:#172827;--dim:#536565;--rule:#d7e0dd;--brand:#006854;--wash:#e8f6f0;--warn:#934616;--link:#2454a5}
 @media(prefers-color-scheme:dark){:root{--bg:#111819;--ink:#e8f1ee;--dim:#b0c3be;--rule:#364646;--brand:#81debb;--wash:#16362e;--warn:#ffc395;--link:#9fc2ff}}
@@ -37,13 +37,13 @@ details ul{margin:8px 0 0}details li{margin:4px 0}
 </style>
 </head>
 <body>
-<header><div><a class="brand" href="index.html">板语<span>BANYU</span></a><nav aria-label="项目资料"><a href="index.html">陌生板设计手册</a><b aria-current="page">B05 改版记录</b><a href="omp-base.html">OMP 架构图</a><a href="项目工作流程.html">工作流程图</a><a href="项目规划.html">项目规划图</a></nav></div></header>
+<header><div><a class="brand" href="index.html">板语<span>BANYU</span></a><nav aria-label="项目资料"><a href="index.html">陌生板设计手册</a><b aria-current="page">B05 改版记录</b><a href="banyu-tools.html">板语工具箱</a><a href="omp-base.html">OMP 架构图</a><a href="项目工作流程.html">工作流程图</a><a href="项目规划.html">项目规划图</a></nav></div></header>
 <main>
 <section id="scope">
-<small>B05 · Rev C.6　/　60 × 45 mm · 四层　/　2026.12.13</small>
+<small>B05 · Rev C.11　/　60 × 45 mm · 四层　/　2026.12.15</small>
 <h1>板语 X1 · 机器人记录仪</h1>
 <p>小车一转弯就抖，电机电流也跟着变了吗？X1 的设计目标是把车身振动、电机电流和电池电压记在同一条时间轴上，跑完一圈就能对照。</p>
-<p class="notes"><strong class="result">C.6 评审包已解压复验，四次改版结果全部保留。</strong> <strong class="warn">尚未放行打样。采集、写卡和 USB 实时查看均待实测。</strong></p>
+<p class="notes"><strong class="result">C.11 评审包已解压重开，ERC 与严格 DRC 均为零。</strong> <strong class="warn">四层制造规则和过孔工艺待核，尚未放行打样。</strong></p>
 <details><summary>接线、硬件模块与采样目标</summary>
 <dl>
 <dt>怎么接</dt><dd>用车上的稳压 5 V 或 USB-C 供电。电流和电压要用外接传感器测，输出接 J4（0～3.0 V）。电池不能直接接 J4。</dd>
@@ -57,7 +57,22 @@ details ul{margin:8px 0 0}details li{margin:4px 0}
 <li><b>接口：</b>J3 插卡，J5 接 CAN，J6～J8 分别接 UART、I²C、SPI，J9 用于下载和调试。</li>
 <li><b>采样：</b>六轴数据按每秒 1,000 组验收，目标 2,000 组。两路模拟输入各每秒采 1,000 次，温湿度每秒更新一次。</li>
 </ul></details>
-<p class="links"><a href="#critical">四次改版</a><a href="#package">解压复验</a><a href="#maps">回流图</a><a href="#history">早期版本</a><a href="#next">台架计划</a><a href="#video-01">开发日志 01 · 已发布，待审核</a></p>
+<p class="links"><a href="#rev-c11">C.11 电源线</a><a href="#critical">OMP 四次改版</a><a href="#package">C.6 解压复验</a><a href="#maps">回流图</a><a href="#history">早期版本</a><a href="#next">台架计划</a><a href="#video-01">开发日志 01 · 已发布，待审核</a></p>
+</section>
+<section id="rev-c11">
+<div class="heading"><h2>从 C.10 到 C.11，电源线的直角改在哪？</h2><small>本机专项脚本 · 解压重开已复验</small></div>
+<div class="graphs">
+<div><a href="b05-c11.png"><img src="b05-c11.png" alt="同尺度对照 C.10 和 C.11，上图为 C1 输入旁路，下图为 U4 降压反馈线"></a>
+<p class="notes">同层同网、只有两个方向的走线交点计入双臂直角。C.11 仍有 10 处在钢网开口内，1 处在过孔中心。</p></div>
+<div><dl>
+<div><dt>钢网开口与孔心外的双臂直角</dt><dd class="result">3 → 0 处</dd></div>
+<div><dt>USB_5V · C1.1 至 U3.6</dt><dd>3.099 → 2.936 mm</dd></div>
+<div><dt>VCC_3V3 · U4.6 至 C4.1</dt><dd>8.551 → 7.731 mm</dd></div>
+<div><dt>参考铜无新增缺口</dt><dd>107 / 107 组</dd></div>
+</dl><p>重开后核对 99 件、356 脚、73 网、784 段线和 208 个过孔。4 份原生文件、BOM 和 16 份归一化制造文件一致。</p></div>
+</div>
+<p class="links"><a href="https://github.com/duangx4/banyu-eda/blob/main/evidence/banyu-bench/B05/revC7.md">C.7 锐角</a><a href="https://github.com/duangx4/banyu-eda/blob/main/evidence/banyu-bench/B05/revC8.md">C.8 接地与参考铜</a><a href="https://github.com/duangx4/banyu-eda/blob/main/evidence/banyu-bench/B05/revC9.md">C.9 阻焊</a><a href="https://github.com/duangx4/banyu-eda/blob/main/evidence/banyu-bench/B05/revC10.md">C.10 时钟线</a><a href="https://github.com/duangx4/banyu-eda/blob/main/evidence/banyu-bench/B05/revC11.md">C.11 电源线验收记录</a></p>
+<p><strong>下一步验证工具组合。</strong> C.7 到 C.11 使用本机专项脚本。计划从同一份 C.10 工程出发，让<a href="banyu-tools.html">板语</a>自主选择夹角和参考铜检查，提出改法。用户确认后修改副本，自动复验并与上面的结果对照。</p>
 </section>
 <section id="critical">
 <div class="heading"><h2>从 C.2 到 C.6，哪些地方变了？</h2><div class="key"><span>改前</span><span>改后</span>单位 mm · 每行以改前为基准</div></div>
@@ -163,7 +178,7 @@ details ul{margin:8px 0 0}details li{margin:4px 0}
 <p>板语固定 I²C 接口，将跳线排针下移 1.20 mm，重接两条支路。重开副本后，模型间隙为 0.585 mm，278 个引脚的网络保持不变。实物装配仍待打样验证。</p>
 </section>
 <section id="next"><h2>还需要哪些证据？</h2>
-<ul><li>打样前复核 SDIO 和 CAN 的参考平面、板厂叠层与阻抗，检查 IMU 时钟、晶振寄生、装配和插拔空间。</li><li>核对 DMA、ADC 触发链、固件引脚和内存分配，再编译固件。工程师批准后才进入打样和台架测试。</li><li>上板测电源纹波与温升、晶振冷启动与频偏、两种终端状态的 CAN 错误计数。在线和脱机各记录 30 分钟，回读校验并检查缺帧、重复、拔线与意外掉电。</li></ul>
+<ul><li>先核对四层制造规则、过孔盖油与塞油工艺、C22 介质和 Y2 装配，再复核 SDIO 与 CAN 参考平面、板厂叠层、阻抗和 DFM。</li><li>核对 DMA、ADC 触发链、固件引脚和内存分配，再编译固件。工程师批准后才进入打样和台架测试。</li><li>上板测电源纹波与温升、晶振冷启动与频偏、两种终端状态的 CAN 错误计数。在线和脱机各记录 30 分钟，回读校验并检查缺帧、重复、拔线与意外掉电。</li></ul>
 <p><strong>实物展示设想</strong>　让小车依次直行、转弯、停车，在视频和记录里标出同一段转弯，对照角速度、车身振动和电机电流。待取得同一圈实测数据后，再判断抖动和电流变化是否同时出现。</p>
 <p>首轮无工具追问覆盖 5/8 项，统一条件后的候选方案由另一轮请求给出。两次调用都超过请求的输出上限。后续原生建板包含人工布局决策和程序复验，不计为模型独立交付，也不算第三个正式赛事案例。</p>
 <p class="links"><a href="https://github.com/duangx4/banyu-eda/blob/main/evidence/banyu-bench/B05/README.md">首测记录</a><a href="https://github.com/duangx4/banyu-eda/blob/main/evidence/banyu-bench/B05/电气复审.md">Rev A 复审</a><a href="https://github.com/duangx4/banyu-eda/blob/main/practice/B05/RevB.md">Rev B 复跑说明</a><a href="https://github.com/duangx4/banyu-eda/blob/main/evidence/banyu-bench/B05/revB.json">验收数据</a></p></section>

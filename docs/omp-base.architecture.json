@@ -2,29 +2,29 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "板语 · Oh My Pi 如何调用改板工具",
+    "title": "板语 · OMP 如何从预览走到复验",
     "locale": "zh-CN",
     "quality_profile": "showcase",
     "legend": {"mode":"hidden"},
     "views": [
-      {"id":"session","label":"OMP 会话","focus":["request","host","loop","model"],"note":"每次会话只开放一个工具。模型按需求选择预览、选版或追问。555 最多请求两轮，X1 审板与 PCB 改版各请求一轮。模型没有工程写入和批准权限。"},
-      {"id":"preview","label":"555 周期预览","focus":["loop","preview","bom","gate"],"note":"板语从嘉立创副本导出 BOM，核对 21 件物料，计算阻值和周期。工具结果可回传模型。两款模型的 4 秒提案都停在待确认，缺参时追问，10 秒目标因候选不足停止。副本写入另用模拟会话测试。"},
-      {"id":"x1","label":"X1 只读审板","focus":["model","loop","preview","bom"],"note":"Astra 和 Sol 分别选择复核上一步候选。模型会话结束后，板语在本机对照 C.5 与 C.6。工程几何和检查结果留在本机，只读审板到此结束。"},
-      {"id":"approval","label":"PCB 确认与执行","focus":["preview","gate","executor","board"],"note":"模型从 C22、输入旁路、SDIO、CAN、降压和晶振六项操作中选一项。本机核对基线、需求和方案摘要。C.2 至 C.6 的四次执行均使用一次性联调测试确认。每次只写新副本，验收通过才能交给下一步。"},
-      {"id":"evidence","label":"独立验收","focus":["board","verify","proof","review"],"note":"另开会话核对原生工程、BOM 和目标几何。C.6 评审包解压后，四个原生文件、13 份 Gerber 的绘图指令及三份钻孔文件均一致。工程师仍需复核回流与阻抗，尚未打样。"}
+      {"id":"session","label":"任务入口","focus":["request","host","loop","model"],"note":"启动时选择 555、J2、X1 或 PCB，每个会话只开放一个工具。555 最多两轮，其余任务各一轮。模型可选择参数或追问，不能批准方案或写入工程。"},
+      {"id":"preview","label":"555 与 J2","focus":["loop","preview","bom","gate"],"note":"555 按目标周期查 BOM 并计算 R4，可回传预览。J2 在会话结束后对照针序、网表和插拔包络。双模型均通过四项 J2 测试，实际线束与外壳待核。"},
+      {"id":"x1","label":"只读审板","focus":["model","loop","preview","bom"],"note":"X1 支持指定版本、两版对照或上一步候选。Astra 与 Sol 分别选择了候选复核，本机比对 C.5 与 C.6。只读报告留在本机，流程到此结束。"},
+      {"id":"approval","label":"确认与执行","focus":["preview","gate","executor","board"],"note":"PCB 预览从 C22、输入旁路、SDIO、CAN、降压和晶振中选一项。确认绑定基线版本和方案摘要。拒绝、重复确认或基线变化均停止，执行器只写新副本。"},
+      {"id":"evidence","label":"自动复验","focus":["board","verify","proof","review"],"note":"已有执行器在改版后重开副本，核对网表、BOM、ERC、严格 DRC 和目标几何。后续要把这些检查封装为通用工具，按改动范围自动组合。验收失败保留副本并停止。"}
     ]
   },
   "components": [
-    {"id":"request","type":"frontend","label":"用户需求","sublabel":"改周期、审板或调走线","pos":[42,54],"size":[184,68]},
-    {"id":"host","type":"backend","label":"OMP 会话","sublabel":"SDK · 工具清单与上下文","pos":[328,54],"size":[184,68]},
+    {"id":"request","type":"frontend","label":"用户需求","sublabel":"周期、侧插、审板或改线","pos":[42,54],"size":[184,68]},
+    {"id":"host","type":"backend","label":"Oh My Pi 会话","sublabel":"555 / J2 / X1 / PCB","pos":[328,54],"size":[184,68]},
     {"id":"loop","type":"messagebus","label":"Agent Core","sublabel":"每个会话仅开放一个工具","pos":[614,54],"size":[184,68]},
     {"id":"model","type":"cloud","label":"pi-ai 模型接口","sublabel":"Astra 与 Sol 实测","pos":[900,54],"size":[184,68]},
-    {"id":"bom","type":"database","label":"本机工程基线","sublabel":"555 物料表或 X1 副本","pos":[900,230],"size":[184,68]},
-    {"id":"preview","type":"backend","label":"板语只读工具","sublabel":"审板或生成改版提案","pos":[614,230],"size":[184,68]},
+    {"id":"bom","type":"database","label":"本机工程基线","sublabel":"BOM、网表与工程归档","pos":[900,230],"size":[184,68]},
+    {"id":"preview","type":"backend","label":"4 个只读入口","sublabel":"出审板报告或改版提案","pos":[614,230],"size":[184,68]},
     {"id":"gate","type":"security","label":"本机确认方案","sublabel":"绑定版本、规格和方案摘要","pos":[328,230],"size":[184,68]},
     {"id":"executor","type":"backend","label":"板语改版执行器","sublabel":"每次确认仅可执行一次","pos":[42,230],"size":[184,68]},
     {"id":"board","type":"external","label":"嘉立创 EDA","sublabel":"仅保存原生工程副本","pos":[42,406],"size":[184,68]},
-    {"id":"verify","type":"security","label":"独立验收程序","sublabel":"图板、BOM、网络与几何","pos":[328,406],"size":[184,68]},
+    {"id":"verify","type":"security","label":"自动复验副本","sublabel":"网络、BOM、规则与几何","pos":[328,406],"size":[184,68]},
     {"id":"proof","type":"database","label":"同版验收记录","sublabel":"基准哈希、差异与检查项","pos":[614,406],"size":[184,68]},
     {"id":"review","type":"frontend","label":"工程师复审","sublabel":"检查异常与未测项目","pos":[900,406],"size":[184,68]}
   ],
@@ -42,8 +42,8 @@
     {"from":"proof","to":"review","label":"提交审查"}
   ],
   "cards": [
-    {"dot":"cyan","title":"555 · 预览与写入分开验证","items":["双模型预览选中 3 MΩ 的 R4，预测周期 4.159 秒。","模拟确认后重开副本，仅 R4 改变。60 脚、134 段走线和 15 个过孔保持不变。"]},
-    {"dot":"amber","title":"X1 · 按顺序连续改版","items":["Astra 选择 SDIO 和降压，Sol 选择 CAN 和晶振。","逐次测试确认，本机程序执行固定方案。每次重开验收通过后才继续。"]},
-    {"dot":"emerald","title":"C.6 · 解压复验","items":["四步结果均复现。99 个器件、356 个逻辑脚、73 个网络，ERC 与严格 DRC 均为零。","尚未放行打样，写卡和起振等实物表现待测。"]}
+    {"dot":"cyan","title":"单工具会话 · 已验证","items":["555 选中 3 MΩ 的 R4，J2 拦截了反接和外壳干涉。两项预览均由模型选参数，写入另用测试确认。"]},
+    {"dot":"emerald","title":"连续改版 · C.2 至 C.6","items":["Astra 和 Sol 分次选择 SDIO、CAN、降压和晶振。每步单独测试确认，重开通过才继续。C.7 至 C.11 用本机专项脚本复验。"]},
+    {"dot":"amber","title":"开发主线 · 多工具组合","items":["计划由板语自主选择检查与改版工具，按结果安排下一步。每次写入仍需本机确认，改后自动复验，失败即停。"]}
   ]
 }

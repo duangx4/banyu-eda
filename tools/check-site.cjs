@@ -22,6 +22,7 @@ fs.mkdirSync(out, {recursive: true});
       await p.locator('.reference a[href="b05.html#crystal"]').click();
       await p.locator('#crystal-detail').waitFor();
       await p.goto(new URL('index.html',base).href);
+      assert.equal(await p.locator('nav a[href="banyu-tools.html"]').count(),1);
       assert.equal(await p.locator('#toc a').count(),13);
       const anchors = new Set();
       for(let i=1;i<=13;i++){
@@ -29,10 +30,11 @@ fs.mkdirSync(out, {recursive: true});
         if(width===390)await p.selectOption('#jump',id);
         else await p.locator(`#toc a[href="#${id}"]`).click();
         await p.locator(`#toc a[aria-current][href="#${id}"]`).waitFor({state:'attached'});
-        assert.match(await p.locator('.eyebrow').innerText(),/Rev C\.6/);
+        assert.match(await p.locator('.eyebrow').innerText(),/Rev C\.11/);
         for(const hash of await p.locator('.reference a[href^="b05.html#"]').evaluateAll(links=>links.map(a=>a.hash)))anchors.add(hash);
         await check();
       }
+      assert(anchors.has('#rev-c11'));
       await p.screenshot({path:`${out}/manual-${width}.png`});
       await p.locator('.reference summary').click();
       await check();
@@ -42,6 +44,10 @@ fs.mkdirSync(out, {recursive: true});
       assert.equal(await p.locator('#reader article').count(),1);
       await p.locator('nav a[href="b05.html"]').click();
       await p.locator('#rev-c6').waitFor({timeout:10000});
+      assert.match(await p.title(),/Rev C\.11/);
+      assert.equal(await p.locator('#rev-c11 img').getAttribute('src'),'b05-c11.png');
+      assert.equal(await p.locator('#rev-c11 .links a').count(),5);
+      assert.match(await p.locator('#rev-c11').innerText(),/3 → 0 处/);
       for(const hash of anchors)assert.equal(await p.locator(hash).count(),1,hash);
       assert(await p.locator('#sdio-detail').isVisible());
       await check();
@@ -70,13 +76,29 @@ fs.mkdirSync(out, {recursive: true});
       assert.equal(await p.locator('figure:visible').count(),4);
       assert.equal(await p.locator('.finding:visible').count(),4);
       await p.emulateMedia({media:'screen'});
-      for (const name of ['omp-base','项目工作流程','项目规划']) {
+      for (const name of ['banyu-tools','omp-base','项目工作流程','项目规划']) {
         const file=`${name}.html`;
         await p.goto(new URL('b05.html',base).href);
         await p.locator(`nav a[href="${file}"]`).click();
         const buttons=p.locator('[data-guided-view-id]');
         await buttons.first().waitFor({state:'attached'});
-        assert.equal(await buttons.count(),5,file);
+        const kind=['banyu-tools','omp-base'].includes(name)?'architecture':'workflow';
+        const spec=JSON.parse(fs.readFileSync(`docs/${name}.${kind}.json`,'utf8'));
+        const nodes=spec.components??spec.nodes;
+        assert.equal(await p.title(),spec.meta.title,file);
+        assert.equal(spec.meta.views.length,5,file);
+        assert.deepEqual(await buttons.evaluateAll(list=>list.map(b=>b.dataset.guidedViewId)),spec.meta.views.map(v=>v.id),file);
+        assert.equal(await p.locator('svg g[data-node-id]').count(),nodes.length,file);
+        for(const node of nodes){
+          const element=p.locator(`svg #node-${node.id}`);
+          assert.equal(await element.getAttribute('data-node-label'),node.label,file);
+          assert.equal(await element.getAttribute('data-node-sublabel'),node.sublabel,file);
+        }
+        if(name==='banyu-tools') {
+          const tools=spec.meta.views.find(v=>v.id==='tools').focus.filter(id=>id!=='banyu');
+          assert.deepEqual(tools.sort(),['inspect','j2','preview','timing']);
+          await p.screenshot({path:`${out}/tools-${width}.png`,fullPage:true});
+        }
         for (const button of await buttons.all()) {
           await button.click({timeout:5000});
           assert.equal(await button.getAttribute('aria-pressed'),'true',file);
@@ -84,7 +106,7 @@ fs.mkdirSync(out, {recursive: true});
         }
       }
       assert.deepEqual(errors,[]);
-      console.log(width, '13 chapters, deep links, 4 comparisons, 4 maps, print, 15 diagram views OK');
+      console.log(width, '13 chapters, deep links, 4 comparisons, 4 maps, print, 20 diagram views OK');
       await p.close();
     }
   } finally {await browser.close();}
