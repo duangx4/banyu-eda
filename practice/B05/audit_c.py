@@ -8,6 +8,7 @@ from x1 import OUT,PCB,load,save,REV_C
 from verify import active
 from review import plane
 from component_rules import MEMS,SPI
+from package_rules import via_intrusions
 
 def fills(z,suffix):
     raw=z.read('Gerber_'+suffix).decode()
@@ -25,7 +26,7 @@ def inspect(folder,pcb):
     counts=Counter(n for n,_,_ in vias)
     out=dict(vias=len(vias),right=sum(right.values()),gnd=right['GND'],power=power,other=sum(right.values())-right['GND']-power,
         signals={n:counts[n] for n in (*SPI,'SD_CMD','SD_D0','SD_D3','SD_CD','SD_EN','NRST','USB_5V')},
-        imuHoles=[[n,round(p.x,3),round(p.y,3)] for n,p,r in vias if p.distance(body)<r],
+        imuHoles=[[n,round(p.x,3),round(p.y,3)] for n,p in via_intrusions(body,vias)],
         imuCoreTracks=sorted(set(n for n,_,s,w in traces if s.distance(core)<w/2)),
         unrelated=sorted(set(n for n,l,s,w in traces if s.distance(body)<w/2 and (l!=1 or n not in (*SPI,'IMU_INT','IMU_RDY','VCC_3V3')))))
     hse=unary_union([s for n,_,s,w in traces if n.startswith('HSE')]);lse=unary_union([s for n,_,s,w in traces if n.startswith('LSE')])

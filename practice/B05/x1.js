@@ -9,11 +9,12 @@ if(phase==='find'){
 if(phase==='inspect'){await open(page.uuid);return await parts()}
 if(phase==='board'){await open(board.pcb.uuid);return await pcbs()}
 const mm=1/.0254;
-if(phase==='routeSDIO'||phase==='routeCritical'){
+if(phase==='routeSDIO'||phase==='routeCritical'||phase==='routeJunctions'){
     if(!input.revC||!input.copyOnly)throw Error('requires isolated Rev C copy');
     await open(board.pcb.uuid);
     const critical=phase==='routeCritical';
-    const allowed=new Set(critical?{can:['CAN_H','CAN_L','TERM'],buck:['SYS_5V','VCC_3V3','GND'],
+    const junctions=phase==='routeJunctions';
+    const allowed=new Set(junctions?['ADC_B','SD_D3']:critical?{can:['CAN_H','CAN_L','TERM'],buck:['SYS_5V','VCC_3V3','GND'],
         crystal:['HSE_OUT','GND']}[input.operation]:['SD_D0','SD_D2','SD_D3','SD_CK']);
     const near=(a,b)=>Math.abs(a/mm-b)<.0001;
     const line=eda.pcb_PrimitiveLine,via=eda.pcb_PrimitiveVia;
@@ -23,10 +24,11 @@ if(phase==='routeSDIO'||phase==='routeCritical'){
         return matches[0].getState_PrimitiveId();
     };
     for(const [net,layer] of [...input.remove,...input.add]){
-        if(!allowed.has(net)||![1,2].includes(layer))throw Error('unexpected trace');
+        const layers=junctions?(net==='ADC_B'?[1,2,16]:[2]):[1,2];
+        if(!allowed.has(net)||!layers.includes(layer))throw Error('unexpected trace');
     }
     for(const [net] of [...input.oldVias,...input.newVias]){
-        if(critical?!allowed.has(net):!['SD_D0','SD_CK'].includes(net))throw Error('unexpected via');
+        if(junctions?net!=='ADC_B':critical?!allowed.has(net):!['SD_D0','SD_CK'].includes(net))throw Error('unexpected via');
     }
     const removeLines=input.remove.map(([n,l,x,y,a,b,w])=>one(lines.filter(t=>
         t.getState_Net()===n&&t.getState_Layer()===l&&near(t.getState_StartX(),x)&&
@@ -37,8 +39,14 @@ if(phase==='routeSDIO'||phase==='routeCritical'){
     const removeVias=input.oldVias.map(([n,x,y])=>one(vias.filter(v=>
         v.getState_Net()===n&&near(v.getState_X(),x)&&near(v.getState_Y(),-y)&&
         viaSize(v.getState_Diameter(),.52,20.4)&&viaSize(v.getState_HoleDiameter(),.30,11.8))));
+    if(junctions){
+        const errors=await eda.pcb_Drc.check(true,false,true);
+        if(errors.length)throw Error('baseline DRC');
+        if(new Set(removeLines).size!==removeLines.length||new Set(removeVias).size!==removeVias.length)
+            throw Error('duplicate removal');
+    }
     await guard(board.pcb.uuid);
-    if(!await line.delete(removeLines)||!await via.delete(removeVias))throw Error('remove copper');
+    if(!await line.delete(removeLines)||(removeVias.length&&!await via.delete(removeVias)))throw Error('remove copper');
     if(critical){
         const parts=eda.pcb_PrimitiveComponent;
         const all=await parts.getAll();

@@ -38,7 +38,7 @@ def checks():
     if REV_B1:
         from clearance import inspect
         mech=inspect(OUT)
-        assert not mech['overlaps'] and mech['near'][0][2]>=.25
+        assert not mech['overlaps'] and not mech['belowQuarterMm']
         save(OUT/'mechanical.json',mech)
         summary['minModelXYGapMm']=mech['near'][0][2]
     if REV_C:

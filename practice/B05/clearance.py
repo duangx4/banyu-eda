@@ -39,7 +39,7 @@ def bodies(folder):
 
 
 def inspect(folder,shifts=None):
-    shapes,meshes=bodies(folder);near=[];projections={}
+    shapes,meshes=bodies(folder);near=[];projections={};below=[]
     if shifts:
         from shapely.affinity import translate
         for r,(dx,dy) in shifts.items():
@@ -55,9 +55,11 @@ def inspect(folder,shifts=None):
         if gap>.60:continue
         pa,pb=actual(a),actual(b)
         gap=pa.distance(pb);area=pa.intersection(pb).area
+        if gap<.25:below.append([a,b,gap])
         if gap<.60:near.append([a,b,round(gap,4),round(area,5)])
     near.sort(key=lambda x:(x[2],-x[3]))
-    report=dict(parts=len(shapes),pairs=4851,near=near,overlaps=[a for a in near if a[3]>0])
+    report=dict(parts=len(shapes),pairs=len(shapes)*(len(shapes)-1)//2,near=near,
+                belowQuarterMm=below,overlaps=[a for a in near if a[3]>0])
     print(len(near),'close pairs:',near[:20],flush=True)
     return report
 

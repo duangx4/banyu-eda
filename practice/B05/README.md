@@ -6,6 +6,8 @@
 
 [C.6 连续改版与待测项](CriticalResults.md)从已完成 [C.1 过孔纠错](C22.md)和 [C.2 TPS2116 输入旁路](PowerBypass.md)的基线开始。依次调整 [SDIO](SDIO.md)、[CAN 与终端](CanPair.md)、[降压回路](BuckLoop.md)和[晶振负载支线](CrystalLoop.md)。[OMP 入口](../../experiments/omp-base/README.md#连续改版)按冻结归档或已验收的前序任务预览，本机逐次确认后创建新副本。最终包已解压重开，电源性能、阻抗和实板装配待测。[连续改版记录](../../evidence/omp/chain.json) · [C.2 原始验收摘要](../../evidence/banyu-bench/B05/power-bypass-result.json) · [初次分段验证](../../evidence/omp/pcb.json)
 
+[C.7 两处锐角修正与跨封装复核](RevC7.md)从冻结 C.6 建立副本。ADC_B 与 SD_D3 的目标锐角均已消除，主线与旁路经解压重开复核。C22 地端回流、Y2 下方地孔、板厂阻抗与实物装配待核。[复验记录、文件摘要及 DeepSeek 辅助审查结果](../../evidence/banyu-bench/B05/revC7.md)
+
 ## Rev A · 2026-12-12
 
 解压后在嘉立创 EDA 专业版打开 `BanyuX1/BanyuX1.eprj3`，保留同级 sch、pcb 文件夹。`review/` 是同版导出物。桌面版 4.1.128 实测：99 件，99 个模型绑定，356 个逻辑针脚，73 个有效网。四层顺序为顶层、GND、3.3 V 加局部信号、底层；外层铺地，736 段非地走线，222 孔中 80 个地过孔，零 GND 导线。顶面按功能标识，底面逐针标记，顶层装配图 99 个位号。装配框是定位示意，不作实体碰撞判据。重开 ERC、严格 DRC、详细 8 组检查均为 0。格式验证两个文件各有 1 条 REF_UNVERIFIABLE 信息，错误和警告均为 0。Gerber 简化几何复核顶面丝印距开窗约 0.053 mm，底面约 0.74 mm，仍需板厂 DFM。

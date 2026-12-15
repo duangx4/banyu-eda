@@ -11,6 +11,7 @@ from x1 import OUT, PCB, PRJ, REV, REV_B, load
 from audit_c import fills, inspect
 from design import contract
 from paste_via import scan
+from package_rules import bypass
 from simulation import bom as read_bom
 from trace_angles import native_junctions
 from verify import active, pins, require
@@ -60,30 +61,27 @@ def reference_planes():
         return {i: fills(z, f'InnerLayer{i}.G{i}') for i in (1, 2)}
 
 
-def check():
-    base, prev, bom, pads, items = read_artifacts()
-    vias, traces, widths = copper(base, items)
-    planes = reference_planes()
-    with ZipFile(OUT / 'Gerber.zip') as z:
-        ground = fills(z, 'TopLayer.GTL')
-
+def bypass_pairs(pads, holes, ground, inner):
     # Pairing is specific to X1. Neither distance represents loop inductance.
     pairs = {1:'U3.6', 2:'U3.3', 3:'U4.2', 4:'L1.2', 5:'L1.2', 6:'U1.64',
              7:'U1.19', 8:'U1.32', 9:'U1.48', 10:'U1.13', 11:'U1.13',
              12:'U1.31', 13:'U1.47', 21:'U5.5', 22:'U5.8', 23:'U5.8',
              24:'U6.3', 25:'U1.64', 26:'U7.1', 27:'J3.4', 28:'J3.4',
              30:'U8.8', 35:'U9.3'}
-    caps = {}
-    for number, pin in pairs.items():
-        ref = f'C{number}'
-        net, pos = pads[ref + '.1']
-        gnd, ret = pads[ref + '.2']
-        require(net == pads[pin][0] and gnd == 'GND', ref + ' pad net')
-        near = min(vias['GND'], key=ret.distance)
-        caps[ref] = dict(pin=pin, value=bom[ref]['Value'], mpn=bom[ref]['Manufacturer Part'],
-                         pad_mm=round(pos.distance(pads[pin][1]), 3),
-                         nearest_gnd_via_mm=round(ret.distance(near), 3),
-                         straight_in_top_pour=ground.covers(LineString([ret, near])))
+    return {f'C{n}': dict(pin=pin, **bypass(pads, f'C{n}.1', f'C{n}.2', pin, holes, ground, inner))
+            for n, pin in pairs.items()}
+
+
+def check():
+    base, prev, bom, pads, items = read_artifacts()
+    vias, traces, widths = copper(base, items)
+    planes = reference_planes()
+    with ZipFile(OUT / 'Gerber.zip') as z:
+        ground = fills(z, 'TopLayer.GTL')
+    caps = {ref: dict(pin=row['pin'], value=bom[ref]['Value'], mpn=bom[ref]['Manufacturer Part'],
+                      pad_mm=round(row['feed'], 3), nearest_gnd_via_mm=round(row['via'], 3),
+                      straight_in_top_pour=row['straight'])
+            for ref, row in bypass_pairs(pads, vias['GND'], ground, planes[1]).items()}
     duplicates = Counter()
     gaps = Counter()
     for (net, layer), segments in traces.items():

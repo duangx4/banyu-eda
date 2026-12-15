@@ -50,8 +50,12 @@ def manufacturing_files(path):
 def unpack(job):
     require(__debug__ and REV_C and re.fullmatch('X1-C-unpacked-[0-9a-f]{32}', OUT.name), 'isolated copy required')
     require(isinstance(job['expected'], dict) and set(job['expected']) <= {'sdio', *MODULES}, 'invalid measurements')
-    require(re.fullmatch(r'X1-C-[\w-]+-omp-[a-f0-9]{32}', job['candidate']) and
-            re.fullmatch(r'BanyuX1-RevC\.[1-6]\.zip', job['archive']), 'expected X1 review package')
+    if job['archive'] == 'BanyuX1-RevC.7.zip':
+        require(re.fullmatch(r'X1-C-7-junctions-[a-f0-9]{32}', job['candidate']) and
+                set(job['expected']) == {'sdio', *MODULES}, 'expected C.7 review package')
+    else:
+        require(re.fullmatch(r'X1-C-[\w-]+-omp-[a-f0-9]{32}', job['candidate']) and
+                re.fullmatch(r'BanyuX1-RevC\.[1-6]\.zip', job['archive']), 'expected X1 review package')
     package = OUT.parent / job['candidate'] / job['archive']
     paths = ('BanyuX1-C.eprj3', 'pcb/PCB1.epcb2', 'sch/Schematic1/P1.esch2', 'sch/Schematic1/Schematic1.ecfg')
     with package.open('rb') as source:
@@ -66,6 +70,9 @@ def unpack(job):
             for name in ('BOM.csv', 'Gerber.zip', 'verification.json'):
                 z.extract('review/' + name, OUT)
     require(load(OUT / 'review/verification.json') == job['verification'], 'review metadata')
+    if job['archive'] == 'BanyuX1-RevC.7.zip':
+        with ZipFile(package) as z:
+            require(json.loads(z.read('review/junction-result.json')) == job['comparison'], 'C.7 comparison')
 
 
 def verify(job):
@@ -93,6 +100,9 @@ def verify(job):
         else:
             actual = MODULES[op].metrics(current)
         require(rounded(actual) == expected, 'changed after later revision or reopen: ' + op)
+    if job['archive'] == 'BanyuX1-RevC.7.zip':
+        from rev_c7 import comparison
+        require(len(files) == 16 and comparison() == job['comparison'], 'C.7 package audit mismatch')
     save(OUT / 'reopen.json', dict(archiveSha256=job['sha256'], sessionsClosed=len(sessions),
          nativeFilesMatched=True, bomMatched=True, manufacturingFilesMatched=len(files),
          pasteViaOverlaps=0, metricsMatched=list(reversed(job['expected'])), hardwareTested=False))
