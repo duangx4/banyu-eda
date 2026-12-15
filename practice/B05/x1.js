@@ -9,16 +9,19 @@ if(phase==='find'){
 if(phase==='inspect'){await open(page.uuid);return await parts()}
 if(phase==='board'){await open(board.pcb.uuid);return await pcbs()}
 const mm=1/.0254;
-if(phase==='routeSDIO'||phase==='routeCritical'||phase==='routeJunctions'||phase==='groundVias'){
+if(phase==='routeSDIO'||phase==='routeCritical'||phase==='routeJunctions'||phase==='groundVias'||phase==='maskVias'){
     if(!input.revC||!input.copyOnly)throw Error('requires isolated Rev C copy');
     await open(board.pcb.uuid);
     const critical=phase==='routeCritical';
     const junctions=phase==='routeJunctions';
     const ground=phase==='groundVias';
+    const mask=phase==='maskVias';
+    if(mask&&(input.remove.length!==1||input.add.length!==2||[input.oldVias,input.newVias].some(rows=>
+        rows.length!==4||rows.filter(([n])=>n==='GND').length!==3)))throw Error('expected X1 C.9 via edits');
     if(ground&&(input.remove.length!==2||input.add.length!==6||input.oldVias.length!==2||input.newVias.length!==3))
         throw Error('expected X1 C.8 return and clock edits');
     const allowed=new Set(junctions?['ADC_B','SD_D3']:critical?{can:['CAN_H','CAN_L','TERM'],buck:['SYS_5V','VCC_3V3','GND'],
-        crystal:['HSE_OUT','GND']}[input.operation]:ground?['IMU_SCK']:['SD_D0','SD_D2','SD_D3','SD_CK']);
+        crystal:['HSE_OUT','GND']}[input.operation]:ground?['IMU_SCK']:mask?['VCC_3V3']:['SD_D0','SD_D2','SD_D3','SD_CK']);
     const near=(a,b)=>Math.abs(a/mm-b)<.0001;
     const line=eda.pcb_PrimitiveLine,via=eda.pcb_PrimitiveVia;
     const lines=await line.getAll(),vias=await via.getAll();
@@ -27,10 +30,10 @@ if(phase==='routeSDIO'||phase==='routeCritical'||phase==='routeJunctions'||phase
         return matches[0].getState_PrimitiveId();
     };
     for(const [net,layer] of [...input.remove,...input.add]){
-        const layers=ground?[2]:junctions?(net==='ADC_B'?[1,2,16]:[2]):[1,2];
+        const layers=ground?[2]:mask?[1]:junctions?(net==='ADC_B'?[1,2,16]:[2]):[1,2];
         if(!allowed.has(net)||!layers.includes(layer))throw Error('unexpected trace');
     }
-    const viaNets=ground?new Set(['GND']):junctions?new Set(['ADC_B']):critical?allowed:new Set(['SD_D0','SD_CK']);
+    const viaNets=mask?new Set(['GND','VCC_3V3']):ground?new Set(['GND']):junctions?new Set(['ADC_B']):critical?allowed:new Set(['SD_D0','SD_CK']);
     for(const row of [...input.oldVias,...input.newVias]){
         if(!viaNets.has(row[0]))throw Error('unexpected via');
         if(row.length!==3)throw Error('unexpected via size');
@@ -44,7 +47,7 @@ if(phase==='routeSDIO'||phase==='routeCritical'||phase==='routeJunctions'||phase
     const removeVias=input.oldVias.map(([n,x,y])=>one(vias.filter(v=>
         v.getState_Net()===n&&near(v.getState_X(),x)&&near(v.getState_Y(),-y)&&
         viaSize(v.getState_Diameter(),.52,20.4)&&viaSize(v.getState_HoleDiameter(),.30,11.8))));
-    if(junctions||ground){
+    if(junctions||ground||mask){
         const errors=await eda.pcb_Drc.check(true,false,true);
         if(errors.length)throw Error('baseline DRC');
         if(new Set(removeLines).size!==removeLines.length||new Set(removeVias).size!==removeVias.length)

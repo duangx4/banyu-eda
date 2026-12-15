@@ -3,7 +3,7 @@ from collections import Counter, defaultdict
 from zipfile import ZipFile
 
 from shapely.geometry import LineString, Point
-from shapely.ops import unary_union
+from shapely.ops import linemerge, unary_union
 
 from audit_c import fills
 from board_check import copper
@@ -65,7 +65,7 @@ def opening_clearances(hole, paste, mask):
                 drillToMaskMm=opening - .15, ringToMaskMm=opening - .26)
 
 
-def measure(folder):
+def measure(folder, *, vdd_xy=(38.65, 23.65)):
     parts = load(folder / 'board.json')
     pads = {ref+'.'+pin: (net, Point(x*.0254, -y*.0254)) for ref, part in parts.items()
             for pin, net, x, y, *_ in part['pads']}
@@ -94,11 +94,12 @@ def measure(folder):
     stitch = Point(round(stitch.x, 5), round(stitch.y, 5))
     require(top.covers(stitch) and planes[1].covers(stitch), 'C17 stitching via loses ground')
     c17 = dict(xy=list(stitch.coords[0]), **opening_clearances(stitch, paste, mask))
-    cap, vdd = Point(37.95, 25.1), Point(38.65, 23.65)
+    cap, vdd = Point(37.95, 25.1), Point(vdd_xy)
+    feeds = linemerge(traces['VCC_3V3', 1])
     for pin, hole in [('C22.1', cap), ('U5.8', vdd)]:
         net, pad = pads[pin]
         require(net == 'VCC_3V3' and min(hole.distance(v) for v in vias[net]) < .00001 and
-                any(r.distance(hole) < .00001 and r.distance(pad) < .02 for r in traces[net, 1]),
+                any(r.distance(hole) < .00001 and r.distance(pad) < .02 for r in getattr(feeds, 'geoms', [feeds])),
                 pin + ' supply feed')
     opening, = [s for s in paste if s.covers(pads['C22.1'][1])]
     require(planes[2].covers(LineString([cap, vdd])), 'C22 to U5.8 L3 feed')
