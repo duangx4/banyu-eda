@@ -20,6 +20,34 @@
 
 电流与损耗来自指定负载的标称计算。外设 5 V 110 mA、3.3 V 35 mA，主控 95 mA，两颗 LED 各串 1 kΩ。计入指示灯和下级后，3.3 V 侧 131.3 mA，5 V 侧 244.3 mA，12 V 输入约 127.24 mA。降压级按 80% 效率估计损耗 305.375 mW，线性稳压器 223.21 mW。400 和 300 mW 为题设散热预算。未计静态电流、启动瞬态、实际散热和降额。
 
+## 电源入口换边
+
+两份首版分别追加同一个合成外壳条件。保留顶插线束和极性，允许 J1 从原位置直线移动最多 76 mm，新侧净空 24 mm，插拔需要 19 mm。以插座本体中心为基准，在元件面投影一个 7 × 6 mm 矩形。净距取该矩形到板边、其他封装和其他焊盘的最小距离。此处的直线位移上限由试题给定，实际线束能否绕过障碍物仍需检查。
+
+板语用本机规则搜索右侧候选并预览改动。选择时先比较平面净距，再比较位移，并试算 V12 顶层布线。该阶段没有模型调用。两次测试确认都只允许改独立副本。最终复跑程序清单 SHA-256 为 `1262ac0f6512dc67a11a44f07b3b5e0d63357b6b07f7265ce5f431934c6bf72c`。
+
+| 从元件面看，左上角为原点，单位 mm | 终端，76 × 48 | JSON 委托，82 × 54 |
+| --- | --- | --- |
+| J1 原位置 → 改版位置 | (5, 10.5) → (71.5, 5.75) | (6, 13.5) → (76.5, 6.75) |
+| 直线位移 | 66.6694 | 70.8224 |
+| 插拔矩形最小净距 | 0.56 | 2.00 |
+| V12 全网线长 | 15.2642 → 65.8673 | 15.2642 → 70.6957 |
+| 保留的原线段、过孔 | 247、41 | 253、40 |
+| 改版线段总数、过孔 | 251、41 | 257、40 |
+| 改版预览耗时 | 2.05 s | 3.17 s |
+| 测试确认至复验完成 | 69.09 s | 83.31 s |
+| 改版包 SHA-256 | `eee6e3c0d9b13f9667a2eb47e439f32c6498e9202ffb1d17019e47a16161e9bf` | `4a45f28e9e79f0c34da2fb0ddba1e098ec8a7cd27a27a0dcddea7725d284196d` |
+
+两版各移动 J1、位号、正负极和电压文字。V12 拆 2 段、新增 4 段，线宽 0.5 mm，不增加过孔。两面重铺地铜。按原生图元标识逐项核对，原理图、BOM、板框、其他 27 个器件、J2 端子、48 个引出位置与丝印均保留。两版各自的改版、检查和独立解压重开三个会话均已关闭。重开后 ERC、8 组严格 DRC、开口及孔心外的直角和锐角均为零，28 个封装的平面间距均通过。
+
+开发中发现布线计划的线段数与编辑器保存的原生线段数有差异。初次统计少计 1 段和 2 段。修正后从相同原版重做两份副本。按原生线段统计，保留了其他网络的 246 段和 252 段，各另保留 1 段原有 V12 走线。计时分别覆盖发起预览至返回子任务，以及本机执行测试确认至返回复验结果，未计人工等待。
+
+输入走线分别增加约 50.60 和 55.43 mm。新增路径的回流、压降、抗干扰，以及线束弯折和外壳公差均待复核。没有实板验证。
+
+将允许位移缩至 50 mm、净空改成 18 mm，或将插头包络扩大为 16 × 8 mm，三种情况都在写工程前停止。离线回放另模拟移动 J4、改入口丝印或改无关走线，三类变化均被拒绝。接单测试也覆盖了“5 V 输入”与模块要求 12 V 输入冲突的情形。
+
+本机回归通过 OMP Python 155 项、Bun 43 项和 B05 Python 82 项。最终两份改版页和对照页都在 Chrome 的 1440 与 390 像素宽度下断网实测，核对各自的 48 针表、装配图、铜线与文件下载。对照页下载的改版 ZIP 与上表 SHA-256 一致。
+
 ## 复跑
 
 在赛项目录按 [BoardKit 安装说明](../../../cases/boardkit/README.md) 和 [OMP 运行说明](../../../experiments/omp-base/README.md) 准备依赖。下面两条命令只做离线接单，各用独立目录，预期 `revision=3`、`status=ready`。
@@ -29,6 +57,7 @@ $python = "$env:LOCALAPPDATA/Programs/Python/Python312/python.exe"
 & $python -I -B -X utf8 experiments/omp-base/exercise_task.py terminal
 & $python -I -B -X utf8 experiments/omp-base/exercise_task.py agent
 & $python -I -B -X utf8 -m unittest discover -s experiments/omp-base -p test_task.py -v
+& $python -I -B -X utf8 -m unittest discover -s experiments/omp-base -p test_inlet.py -v
 ```
 
 给 [固定试题脚本](../../../experiments/omp-base/exercise_task.py) 加 `--model deepseek` 只规划，加 `--model deepseek --build` 还会对本次合成任务做测试确认，尝试新建工程并检查重复确认。模型和库服务需联网，模型调用可能计费。模型会收到由结构化答复生成的设计要求和工程反馈。请仅提供可外发的参数。原始用途和答复来源留在本机。脚本不接受既有任务号和工程路径。
@@ -48,6 +77,24 @@ $t = ./banyu.ps1 task answer $t.id $t.revision harness=PHR-2-top pin1=positive s
 
 `plan` 只生成待审方案。`review` 在本机交互终端展示完整方案，输入“确认”后最多试建四次。答复变更后须重新规划并确认。每次 `answer` 或 `plan` 使用最新 `revision`，过期请求会被拒绝。`result` 再核对本机交付物。失败后用 `status` 查询当前状态和原因。保留 `native-replay/task-*/` 中的历次记录和关联的 `wish-*`、`boardkit-*`、`BanyuWish-review-*` 目录。
 
+### 在已复验的首版上改 J1
+
+以下示例接续上面的 `$t`，以左侧入口为原版。`revise` 复核原版并返回新任务编号。只有本机交互确认才会写入改版副本。改版不需要 `--model`。若条件改变，从首版重新发起。旧版本号和已变化的原件会被拒绝。
+
+```powershell
+$base = ./banyu.ps1 task result $t.id | ConvertFrom-Json
+$next = ./banyu.ps1 task revise $base.id $base.revision side=right reachMm=76 freeMm=24 plugWidthMm=7 plugDepthMm=6 --source '试题外壳 v2' | ConvertFrom-Json
+$next.proposal.inlet
+./banyu.ps1 task review $next.id
+./banyu.ps1 task result $next.id
+$diff = ./banyu.ps1 task compare $next.id | ConvertFrom-Json
+Invoke-Item -LiteralPath $diff.page
+```
+
+`compare` 每次接受 1 到 4 个不同的已复验子任务编号。离线页面引用原版和改版的同级评审目录，需要一起保留。分界线控制装配图，双版 V12 叠图显示两条完整路径。版本按钮可单看任一版。`node tools/boardkit/check-comparison.cjs $diff.page` 使用 Playwright 和本机 Chrome 在 1440、390 像素下断网核对装配图、分界线、焊盘、走线长度、48 行针表、链接和 ZIP 下载摘要。
+
+固定试题可运行 `& $python -I -B -X utf8 experiments/omp-base/exercise_task.py agent --model deepseek --build --revise`，将 `agent` 换成 `terminal` 可走终端路径。脚本为新任务自动提供测试确认，调用模型可能计费。模型选出的方案和首次失败位置可能不同。无本机固定试题交付物时，`test_inlet.py` 的原生回放测试会跳过。
+
 ### Agent 委托
 
 每次通过标准输入提交一个 UTF-8 JSON 对象，标准输出为一个 JSON 对象，执行日志走标准错误。除了 PowerShell，也可直接调用 `python -I -B -X utf8 experiments/omp-base/banyu.py task agent`。
@@ -64,6 +111,7 @@ $t = '{"action":"submit","request":"做块 STM32 主控板，接现有电源，�
 | `answer` | `id`、`revision`、`source`、`answers`。可跨轮补充或改值，保留各字段来源 |
 | `status` | `id`。可在 `planning` 或 `building` 期间查询任务 |
 | `plan` | `id`、`revision`。另需在本机启动指令上加 `--model deepseek`。成功返回接口表、负载和待确认方案 |
+| `revise` | `id`、`revision`、`source`、`limits`。`limits` 需要 `side`、`reachMm`、`freeMm`、`plugWidthMm`、`plugDepthMm`。`side` 取与首版相反的 `left` 或 `right`，其余尺寸均为 mm。返回待本机确认的新任务 |
 | `result` | `id`。通过复核后返回相对路径、检查摘要和未验证项 |
 
 委托协议无批准、上传任意脚本、写原件或下单操作。本机用户需独立核对任务用途和接口表。范围仅为上表的全引出模块，原始描述只做有限冲突识别，暂不支持任意自然语言参数提取。J1 板端 1 正 2 地，J2 依次为 5 V、GND、3.3 V。VBAT 与 3.3 V 共网，不可另接电池。垂直插拔高度为合成输入，余量 5 mm。尚未验证实际线束、弯折、外壳、带载温升及功能，不放行打样。

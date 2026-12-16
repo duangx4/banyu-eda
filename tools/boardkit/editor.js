@@ -125,6 +125,45 @@ if (phase === 'placeboard') {
     if (!await eda.pcb_Document.save()) throw Error('save placement');
     return {all:await pcbs(), errors:await eda.pcb_Drc.check(true,false,true)};
 }
+if (phase === 'inlet') {
+    await open(board.pcb.uuid);
+    const all = await pcbs(), part = all.J1;
+    const {id, old, target, labels, refAt, remove, add} = input.change;
+    const line = eda.pcb_PrimitiveLine, text = eda.pcb_PrimitiveString;
+    const at = (x,y,point) => Math.hypot(x/mm-point[0],-y/mm-point[1]) < .00001;
+    if (!part || part.id !== id || part.a !== 0 || !at(part.x,part.y,old) ||
+        (await eda.pcb_Drc.check(true,false,true)).length) throw Error('inlet baseline');
+    const existing = (await line.getAll()).filter(l => l.getState_Net()==='V12');
+    const gone = existing.filter(l => remove.includes(l.getState_PrimitiveId()));
+    if (!gone.length || gone.length!==remove.length || gone.some(l=>l.getState_PrimitiveLock()) ||
+        !add.length || add.some(([net,layer])=>net!=='V12' || layer!==1)) throw Error('input copper mismatch');
+    const legends = await text.getAll(3);
+    for (const mark of labels) {
+        const hit = legends.filter(t=>t.getState_PrimitiveId()===mark.id && t.getState_Text()===mark.text);
+        if (hit.length!==1 || hit[0].getState_PrimitiveLock() ||
+            !at(hit[0].getState_X(),hit[0].getState_Y(),mark.before)) throw Error('input legend mismatch');
+    }
+    await guard(board.pcb.uuid);
+    if (!await line.delete(remove)) throw Error('remove V12 branch');
+    if (!await eda.pcb_PrimitiveComponent.modify(id,{x:target[0]*mm,y:-target[1]*mm})) throw Error('move J1');
+    await guard(board.pcb.uuid);
+    const attrs = eda.pcb_PrimitiveAttribute;
+    const refs = (await attrs.getAll(id)).filter(a=>a.getState_Key()==='Designator');
+    if (refs.length!==1 || !await attrs.modify(refs[0].getState_PrimitiveId(),{x:refAt[0]*mm,y:-refAt[1]*mm}))
+        throw Error('J1 reference');
+    for (const mark of labels)
+        if (!await text.modify(mark.id,{x:mark.after[0]*mm,y:-mark.after[1]*mm})) throw Error('move input mark');
+    await guard(board.pcb.uuid);
+    for (const [net,layer,x,y,u,v,w] of add)
+        if (!await line.create(net,layer,x*mm,-y*mm,u*mm,-v*mm,w*mm,false)) throw Error('route V12');
+    await guard(board.pcb.uuid);
+    const zones = await eda.pcb_PrimitivePour.getAll();
+    if (zones.length!==2 || zones.some(z=>z.getState_Net()!=='GND')) throw Error('unexpected pours');
+    for (const z of zones) if (!await z.rebuildCopperRegion()) throw Error('repour GND');
+    await guard(board.pcb.uuid);
+    if (!await eda.pcb_Document.save()) throw Error('save J1');
+    return {all:await pcbs(),errors:await eda.pcb_Drc.check(true,false,true)};
+}
 if (phase === 'copper') {
     await open(board.pcb.uuid);
     if ((await eda.pcb_PrimitivePour.getAll()).length || (await eda.pcb_PrimitiveVia.getAll()).length ||

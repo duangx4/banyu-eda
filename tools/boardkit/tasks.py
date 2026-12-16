@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from hashlib import sha256
 import os
 import re
+from pathlib import Path
 from tempfile import NamedTemporaryFile
 from uuid import uuid4
 
@@ -27,7 +28,7 @@ def record(state, status, **changes):
     new['sha256'] = wish.digest(new)
     # Publish a complete file without replacement. Two writers on the same revision cannot both win.
     with NamedTemporaryFile(dir=folder,delete=False) as tmp:
-        path = folder/tmp.name
+        path = Path(tmp.name)
     try:
         save(path,new)
         os.link(path,folder/f"{new['revision']:08}.json")
@@ -65,6 +66,7 @@ def assess(state):
 
 def answer(task,revision,answers,source):
     state = current(task,revision)
+    require('parent' not in state,'入口变更请从原任务重新发起改版')
     require(state['status'] not in ('planning','building'),'任务正在执行')
     require(isinstance(source,str) and 0<len(source.strip())<=120,'请标明答复来源')
     require(isinstance(answers,dict) and answers and answers.keys()<=intake.QUESTIONS.keys(),'答复字段缺失或未知')
@@ -108,6 +110,7 @@ def propose(state,plan):
 
 def plan(task,revision,bun):
     state = current(task,revision)
+    require('parent' not in state,'入口变更不允许重新选择模块')
     require(state['status'] in ('ready','blocked','awaiting_confirmation'),'当前条件不允许规划')
     ready(state)
     for key in ('proposal','approval','outcome','error','modelQuestion','planning'):
@@ -132,7 +135,10 @@ def approved_plan(state,code):
     require(state['status']=='awaiting_confirmation','该任务没有可执行的待确认方案')
     ready(state)
     proposal = state['proposal']
-    check = propose(dict(state,revision=state['revision']-1),proposal['plan'])
+    if 'parent' in state:
+        check = inlet_proposal(state)
+    else:
+        check = propose(dict(state,revision=state['revision']-1),proposal['plan'])
     require(proposal==check and code==check['code'],'答复、程序或确认编号已变化，请重新规划')
     return proposal
 
@@ -142,6 +148,12 @@ def build(task,revision,code,bun,*,source):
     proposal = approved_plan(state,code)
     state = record(state,'building',approval=dict(source=source,code=code,revision=revision))
     try:
+        if 'parent' in state:
+            from .inlet import execute
+            outcome = execute(parent_folder(state),proposal['inlet'],state['limits'])
+            state['outcome'] = outcome
+            outcome['checks'] = verify(state)
+            return record(state,'verified')
         log = run_model(bun,state,proposal)
         outcome = dict(summary(log),attempts=len(log['attempts']))
         if log['status']!='verified':
@@ -157,26 +169,84 @@ def build(task,revision,code,bun,*,source):
         raise
 
 
-def verify(state):
-    from .delivery import snapshot
+def parent_folder(state):
+    parent = state['parent']
+    baseline = current(parent['id'],parent['revision'])
+    require('parent' not in baseline and baseline['status']=='verified' and baseline['sha256']==parent['sha256'],
+            '原版任务已变化')
+    require(verify(baseline)==baseline['outcome']['checks'],'原版未通过复核')
+    return local(baseline['outcome']['folder'],'boardkit-')
+
+
+def inlet_proposal(state):
+    from .inlet import preview
+    base = parent_folder(state)
+    plan,data,_ = preview(base,state['limits'])
+    table = intake.interface(data,state['answers'])
+    table['risks'].append('12 V 输入走线加长，线束长度、回流路径、压降和抗干扰需实物复核。')
+    binding = dict(id=state['id'],revision=1,parent=state['parent'],limits=state['limits'],
+                   answers=state['answers'],sources=state['sources'],inlet=plan,
+                   sourceSha256=wish.digest(wish.implementation()),interface=table)
+    return dict(binding,code=wish.digest(binding))
+
+
+def revise(task,revision,limits,source,channel):
+    from .inlet import constraints
+    original = current(task,revision)
+    require(original['status']=='verified' and 'parent' not in original,'请从已复验的首版发起改版')
+    require(isinstance(source,str) and 0<len(source.strip())<=120,'请提供新的机械条件来源')
+    constraints(original['answers'],limits)
+    parent = dict(id=task,revision=revision,sha256=original['sha256'])
+    child = 'task-'+uuid4().hex[:16]
+    answers = dict(original['answers'],side=limits['side'],freeMm=limits['freeMm'])
+    sources = dict(original['sources'])
+    for key in limits:
+        sources[key] = dict(source=source,revision=1)
+    state = dict(id=child,revision=0,channel=channel,request='仅将电源入口换边，保持线束、板框和排针',
+                 parent=parent,limits=limits,answers=answers,sources=sources)
+    proposal = inlet_proposal(state)
+    (RUNS/child).mkdir()
+    return record(state,'awaiting_confirmation',proposal=proposal)
+
+
+def check_session(state,data):
     outcome,proposal = state['outcome'],state['proposal']
-    folder = local(outcome['folder'],'boardkit-')
     log = load(local(outcome['session'],'wish-')/'session.json')
     require(log['status']=='verified' and log['build'] is True and log['model']==wish.MODEL and
             log['sourceSha256']==proposal['sourceSha256'] and log['approvedDesignSha256']==proposal['designSha256']
             and log['interfaceSha256']==wish.digest(state['answers']) and log['inputSha256']==wish.digest(ready(state))
             and log['plan']==proposal['plan'] and log['tools']==outcome['tools'],'试建记录不匹配')
     item = log['attempts'][-1]
-    data,board,_,run = checked_run(folder)
     intake.check_scope(data,proposal,state['answers'])
+    require(item['folder']==outcome['folder'] and item['review']==outcome['review'] and
+            item['design']==wish.digest(data) and item['archiveSha256']==outcome['archiveSha256'],'候选记录不符')
+
+
+def verify(state,*,with_report=False):
+    from .delivery import snapshot
+    outcome,proposal = state['outcome'],state['proposal']
+    binding = {k:v for k,v in proposal.items() if k!='code'}
+    require(wish.digest(binding)==proposal['code']==state['approval']['code'] and state['id']==proposal['id']
+            and state['approval']['revision']==proposal['revision'] and state['answers']==proposal['answers']
+            and state['sources']==proposal['sources'],'确认记录不匹配')
+    folder = local(outcome['folder'],'boardkit-')
+    data,board,_,run = checked_run(folder)
+    report = None
+    if 'parent' in state:
+        from .inlet import retained
+        require(state['parent']==proposal['parent'] and state['limits']==proposal['limits'],'改版条件已变化')
+        report = retained(parent_folder(state),folder,proposal['inlet'],state['limits'])
+        require(outcome['retained']==run['retained'],'改版差异记录不符')
+    else:
+        check_session(state,data)
     page = local(outcome['review'],data['name']+'-review-')
-    require(item['folder']==folder.name and item['review']==page.name and item['design']==wish.digest(data)
-            and item['archiveSha256']==run['archiveSha256']==outcome['archiveSha256']
+    require(run['archiveSha256']==outcome['archiveSha256']
             and sha256((page/run['archive']).read_bytes()).hexdigest()==run['archiveSha256']
             and snapshot(page/data['name'])==run['files'],'交付工程或归档已变化')
-    for name in ('BOM.csv','pinout.csv','checks.json','Gerber.zip'):
+    for name in ('BOM.csv','pinout.csv','checks.json','Gerber.zip','integrity.json','assembly.png','silk.png','sheet.png'):
         require((page/name).read_bytes()==(folder/name).read_bytes(),'评审文件已变化 '+name)
-    require((page/'index.html').is_file() and run['sessionsClosed']==8,'缺少评审页或会话未关闭')
+    require((page/'index.html').is_file() and run['sessionsClosed']==(3 if 'parent' in state else 8),
+            '缺少评审页或会话未关闭')
     checks = run['checks']
     require(checks['breakout']['pins']==48 and checks['terminalMarks']==5 and checks['spacing']['status']=='clear'
             and checks['strictDrc']==checks['erc']==0 and checks['groups']==8,'工程检查不全')
@@ -185,16 +255,19 @@ def verify(state):
         part = board.describe(board.parts[ref])
         require([round(part[k],4) for k in ('xMm','yMm')]==expected['xyMm'] and part['angle']==expected['angle']
                 and {p['pin']:p['net'] for p in part['pads']}==expected['pins'],'接口位置、角度或针序不符 '+ref)
-    return dict(wish.verified_result(checks),pads=checks['pads'],tracks=checks['tracks'],vias=checks['vias'])
+    summary = dict(wish.verified_result(checks),pads=checks['pads'],tracks=checks['tracks'],vias=checks['vias'])
+    return (summary,report) if with_report else summary
 
 
 def result(task):
     state = current(task)
     require(state['status']=='verified','当前版本还没有通过复验的交付物')
     outcome = state['outcome']
-    require(verify(state)==outcome['checks'] and current(task)['sha256']==state['sha256'],'结果或任务已变化')
+    checks,report = verify(state,with_report=True)
+    require(checks==outcome['checks'] and current(task)['sha256']==state['sha256'],'结果或任务已变化')
     page = 'native-replay/'+outcome['review']+'/'
     return dict(id=task,revision=state['revision'],status='verified',checks=outcome['checks'],
+                retained=report,
                 archiveSha256=outcome['archiveSha256'],risks=state['proposal']['interface']['risks'],
                 files={name:page+name for name in ('index.html','BanyuWish/BanyuWish.eprj3','BOM.csv','pinout.csv',
                                                    'checks.json','BanyuWish-review.zip')})

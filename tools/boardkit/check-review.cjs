@@ -103,6 +103,12 @@ async function check(browser,file,width) {
     await page.screenshot({path:out+'-spacing.png',fullPage:true});
   }
   if(data.retained)assert.match(await page.locator('#items').innerText(),/局部重布/);
+  if(data.retained?.sweep){
+    const values=await page.locator('#items').innerText();
+    assert(values.includes('48 针保留') && values.includes(data.retained.afterMm.toFixed(2)+' mm'));
+    await page.locator('.values h2').filter({hasText:'局部重布'}).scrollIntoViewIfNeeded();
+    await page.screenshot({path:out+'-inlet.png',fullPage:true});
+  }
   await verifyImage(data.checks.spacing?'assembly':'sheet');
   for(const href of await page.locator('a').evaluateAll(links=>links.map(a=>a.href)))assert(fs.statSync(fileURLToPath(href)).size>0);
   const [download]=await Promise.all([page.waitForEvent('download'),page.locator('#archive').click()]);

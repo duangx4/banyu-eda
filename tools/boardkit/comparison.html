@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>板语 · J1 换边对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 'Segoe UI','Microsoft YaHei',sans-serif;font-variant-numeric:tabular-nums;color:#172e34;--line:#dce4e4;--muted:#526770;--green:#006b5a;--old:#ff9858;--new:#58ceff}
+header,nav,.tools,.group,.status,.legend,a,button,h2,label,footer{display:flex;align-items:center;gap:8px}header{padding:12px 22px;min-height:66px;border-bottom:1px solid var(--line);gap:18px}header strong{font-size:19px;color:var(--green)}header strong svg{width:26px;height:26px}h1{font-size:17px;padding-left:18px;border-left:1px solid var(--line);margin:0}.status{margin-left:auto;color:var(--green);font-size:13px;font-weight:600}nav,.group{gap:4px}svg{width:17px;height:17px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;fill:none;flex:none}
+button,a,input{color:inherit;font:inherit}button,a{background:transparent;border:0;padding:7px 11px;border-radius:5px;white-space:nowrap;justify-content:center;text-decoration:none}button,a,label,input,summary{cursor:pointer}button:hover,a:hover{background:#eff4f5}button[aria-pressed=true]{background:#e0f3ed;color:var(--green);font-weight:600}nav button{border-radius:0;border-bottom:2px solid transparent}nav button[aria-pressed=true]{background:transparent;border-color:var(--green)}:focus-visible{outline:2px solid #2779b1;outline-offset:1px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 370px;height:calc(100dvh - 66px);min-height:550px}section{display:flex;flex-direction:column;min-width:0}.tools,footer{padding:11px 18px;justify-content:space-between;flex-wrap:wrap}.tools{border-bottom:1px solid var(--line)}label{font-size:13px;gap:5px}input{accent-color:var(--green)}input[type=checkbox]{width:16px;height:16px;margin:0}#viewport{background:#eff4f3;display:grid;place-items:center;flex:1;min-height:0;overflow:hidden}#plane{position:relative;--cut:46%;isolation:isolate}#plane img,canvas,#split{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none}#before{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}#split{opacity:0;cursor:ew-resize;margin:0;touch-action:pan-y}#plane:has(:focus-visible){outline:2px solid var(--green)}#divider{position:absolute;left:var(--cut);inset-block:0;width:2px;transform:translateX(-50%);background:white;box-shadow:0 0 3px #102a34a6}#divider:after{content:'‹  ›';position:absolute;top:50%;transform:translate(-50%,-50%);left:50%;background:white;box-shadow:0 1px 5px #102a3445;border-radius:50%;width:36px;text-align:center;font:600 22px/36px 'Segoe UI',sans-serif;white-space:pre}
+[hidden],#split[hidden]{display:none}footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);min-height:52px}.legend{gap:6px}.legend:before{content:'';width:19px;height:4px;background:var(--old)}.legend.new:before{background:var(--new)}footer b{color:#213941}.swatches{gap:22px;flex-wrap:wrap}
+aside{border-left:1px solid var(--line);overflow:auto;min-height:0;padding:0 20px 16px;scrollbar-width:thin}h2{font-size:15px;margin:0;padding:16px 0 10px}h2 svg{color:var(--green)}.row,.file{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:32px;font-size:13px;color:var(--muted)}.row b{font-weight:600;color:#1d333b;text-align:right}article{padding-bottom:12px;border-bottom:1px solid var(--line)}.metric{display:flex;gap:12px;align-items:baseline;font-size:22px;font-weight:600}.metric small{font-size:13px;font-weight:400;color:var(--muted)}.metric span{color:#9d4e0e;font-size:14px}.warn{border-left:3px solid #db8d34;background:#fff6e9;color:#834408;margin:10px 0 0;padding:9px 12px;font-size:13px}.note{font-size:12px;color:var(--muted);margin:6px 0}.file{justify-content:flex-start;gap:0}.file a{color:var(--green);padding:6px 9px}.file b{color:#1d333b;flex:1}details{padding:10px 0 0}summary{font-size:13px;color:var(--green)}details p{font-size:13px;margin:8px 0;color:var(--muted)}code{font-size:12px;overflow-wrap:anywhere}table{width:100%;font-size:13px;border-collapse:collapse;margin-top:10px;text-align:left}th,td{padding:5px 3px;border-bottom:1px solid var(--line)}
+@media(max-width:1020px){header{gap:10px;flex-wrap:wrap;padding:10px 14px}h1{padding-left:10px}main{grid-template-columns:minmax(0,1fr) 324px;height:auto;min-height:calc(100dvh - 66px)}section{position:sticky;top:0;align-self:start;height:calc(100dvh - 66px);min-height:410px}aside{padding:0 12px 16px}.tools,footer{padding:10px 12px}.swatches{gap:10px}.file a{padding:6px}}
+@media(max-width:760px){header{padding:10px 12px 0;gap:10px 8px}header strong,h1{font-size:15px}header strong svg{width:21px;height:21px}.status{font-size:12px;gap:3px}nav{order:4;width:100%;flex-wrap:wrap}nav button{flex:1;font-size:13px;padding:8px 4px}main{display:block}section{height:auto;min-height:0;position:static}#viewport{flex:none;padding:8px 0;min-height:120px}.tools{gap:6px;font-size:13px}.tools button{padding:6px 9px}footer{font-size:12px;gap:7px}aside{border:none;border-top:1px solid var(--line);padding:0 16px 20px}.metric{font-size:20px}.swatches{justify-content:space-between;width:100%}#divider:after{width:28px;font:600 18px/28px 'Segoe UI',sans-serif}}
+</style>
+<body>
+<!--ICONS-->
+<header>
+  <strong class="group"><svg><use href="#CircuitBoard"/></svg>板语</strong><h1>J1 换边对照</h1>
+  <nav aria-label="工程"></nav>
+  <div class="status"><svg><use href="#Check"/></svg>重开复验通过 · 未打样</div>
+</header>
+<main>
+  <section aria-label="装配对比">
+    <div class="tools">
+      <div class="group" aria-label="装配图版本">
+        <button data-view="old">原版</button><button data-view="both"><svg><use href="#Layers"/></svg>对照</button><button data-view="new">改版</button>
+      </div>
+      <label><input id="traces" type="checkbox" checked><span id="traceLabel">双版 V12</span></label>
+    </div>
+    <div id="viewport">
+      <div id="plane">
+        <img id="after" alt="改版装配图"><img id="before" alt="原版装配图">
+        <canvas aria-label="J1 焊盘、输入走线及改版插头包络"></canvas>
+        <div id="divider"></div><input id="split" type="range" aria-label="装配图分界" min="0" max="100" value="36">
+      </div>
+    </div>
+    <footer><div class="group swatches"><span class="legend" id="oldKey"></span><span class="legend new" id="newKey"></span></div><span>元件面 · 左上角为原点 · mm</span></footer>
+  </section>
+  <aside>
+    <article>
+      <h2><svg><use href="#Waypoints"/></svg>12 V 输入走线</h2>
+      <div class="metric" id="lengths"></div>
+      <div id="copper"></div>
+      <p class="warn">输入线加长。压降、回流路径和抗干扰待测，线束弯折与外壳配合待核。</p>
+    </article>
+    <article><h2><svg><use href="#CircuitBoard"/></svg>J1 · 顶插电源口</h2><div id="mechanical"></div><p class="note" id="source"></p></article>
+    <article><h2><svg><use href="#ListChecks"/></svg>复验结果</h2><div id="checks"></div><details><summary id="pinTitle"></summary><table><thead><tr><th>排针</th><th>引脚</th><th>丝印</th><th>网络</th></tr></thead><tbody></tbody></table></details></article>
+    <h2><svg><use href="#FileText"/></svg>工程文件</h2>
+    <div id="files"></div>
+    <details><summary>适用限制与归档 SHA-256</summary><div id="notes"></div></details>
+  </aside>
+</main>
+<script type="application/json" id="payload"><!--PAIRS--></script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), pairs=JSON.parse($('#payload').textContent);
+const plane=$('#plane'),canvas=$('canvas'),split=$('#split'),viewport=$('#viewport');
+const tabs=[],names=['原版','改版'];
+let pair,view='both';
+function el(tag,text){const node=document.createElement(tag);node.textContent=text;return node}
+function list(selector,rows){
+  $(selector).replaceChildren(...rows.map(([key,value])=>{
+    const row=el('div',key);row.className='row';row.append(el('b',value));return row;
+  }));
+}
+function draw(){
+  const [w,h]=pair.versions[0].size;
+  const ctx=canvas.getContext('2d');
+  ctx.setTransform(canvas.width/(w+2),0,0,canvas.height/(h+2),0,0);
+  ctx.clearRect(0,0,w+2,h+2);ctx.translate(1,1);
+  if(!$('#traces').checked)return;
+  const unit=(w+2)/plane.clientWidth;
+  ctx.lineCap='round';ctx.lineJoin='round';
+  for(const [i,version] of pair.versions.entries()){
+    if(view!=='both'&&view!==(i?'new':'old'))continue;
+    const color=getComputedStyle(document.body).getPropertyValue(i?'--new':'--old');
+    for(const [,layer,x,y,u,v,width] of version.lines){
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);
+      ctx.strokeStyle='#122834a8';ctx.lineWidth=Math.max(width,unit*2)+unit*2;ctx.stroke();
+      ctx.strokeStyle=color;ctx.lineWidth=Math.max(width,unit*2);ctx.stroke();
+    }
+    for(const pad of version.pads){
+      ctx.beginPath();ctx.arc(pad.xMm,pad.yMm,.64,0,2*Math.PI);
+      ctx.fillStyle=pad.net==='V12'?color:'#203539';ctx.fill();
+      ctx.strokeStyle='#fff';ctx.lineWidth=unit;ctx.stroke();
+    }
+    if(i){
+      const [x,y,u,v]=pair.retained.sweep.boundsMm;
+      ctx.strokeStyle=color;ctx.setLineDash([.6,.4]);ctx.lineWidth=unit*1.8;ctx.strokeRect(x,y,u-x,v-y);ctx.setLineDash([]);
+    }
+  }
+}
+function fit(){
+  const [w,h]=pair.versions[0].size, ratio=(w+2)/(h+2);
+  const narrow=matchMedia('(max-width:760px)').matches;
+  const width=Math.max(1,Math.min(viewport.clientWidth-(narrow?8:22),narrow?Infinity:(viewport.clientHeight-22)*ratio));
+  plane.style.width=width+'px';plane.style.height=width/ratio+'px';
+  canvas.width=Math.round(width*devicePixelRatio);canvas.height=Math.round(width/ratio*devicePixelRatio);draw();
+}
+function setView(mode){
+  view=mode;
+  for(const button of document.querySelectorAll('[data-view]'))button.setAttribute('aria-pressed',mode===button.dataset.view);
+  split.hidden=$('#divider').hidden=mode!=='both';
+  $('#oldKey').hidden=mode==='new';$('#newKey').hidden=mode==='old';
+  $('#traceLabel').textContent=mode==='both'?'双版 V12':'V12';
+  plane.style.setProperty('--cut',(mode==='both'?split.value:mode==='old'?100:0)+'%');draw();
+}
+function select(index){
+  pair=pairs[index];
+  tabs.forEach((button,i)=>button.setAttribute('aria-pressed',i===index));
+  const {versions:[before,after],limits,retained:r}=pair;
+  $('#before').src=before.path+'assembly.png';$('#after').src=after.path+'assembly.png';
+  $('#oldKey').textContent=`原版 J1 (${r.fromMm.join(', ')})`;
+  $('#newKey').textContent=`改版 J1 (${r.toMm.join(', ')})`;
+  const delta=r.afterMm-r.beforeMm;
+  $('#lengths').replaceChildren(`${r.beforeMm.toFixed(2)} → ${r.afterMm.toFixed(2)}`,el('small','mm'),el('span',(delta>0?'+':'')+delta.toFixed(2)+' mm'));
+  $('.warn').textContent=(delta>0?'输入线加长。':'')+'压降、回流路径和抗干扰待测，线束弯折与外壳配合待核。';
+  list('#copper',[['改版顶层最小线宽',Math.min(...after.lines.map(line=>line[6]))+' mm'],['保留铜线与过孔',`${r.lines} 段 · ${r.vias} 孔`]]);
+  list('#mechanical',[['板端极性','1 脚 +12 V · 2 脚 GND'],['位移 / 允许上限',`${pair.displacement.toFixed(2)} / ${limits.reachMm} mm`],
+    ['插头平面包络',`${limits.plugWidthMm} × ${limits.plugDepthMm} mm`],['包络最小净距',r.sweep.gapMm.toFixed(2)+' mm'],['垂直插拔余量',pair.verticalMargin+' mm']]);
+  $('#source').textContent=(pair.fixture?'合成试题 · ':'')+'按插座本体中心计算矩形包络，未验证三维配合。';
+  list('#checks',[['原理图、BOM 与板框','一致'],['其他器件',`${r.unchangedParts} 件未移动`],['原版 → 改版走线段',`${before.checks.tracks} → ${after.checks.tracks}`],
+    ['改版封装净距',`${after.checks.outlines} 件通过`],['两版 ERC / 严格 DRC','均为 0']]);
+  $('#pinTitle').textContent=`${pair.pins.length} 针位置、针序和丝印一致`;
+  $('tbody').replaceChildren(...pair.pins.map(pin=>{
+    const row=el('tr','');for(const text of [pin.header+'.'+pin.slot,pin.source+'.'+pin.pin,pin.label,pin.net])row.append(el('td',text));return row;
+  }));
+  $('#files').replaceChildren();$('#notes').replaceChildren(...pair.risks.map(text=>el('p',text)));
+  for(const [i,v] of pair.versions.entries()){
+    const row=el('div','');row.className='file';row.append(el('b',names[i]));
+    for(const [title,file] of [['评审','index.html'],['引脚表','pinout.csv'],['BOM','BOM.csv'],['ZIP',v.archive]]){
+      const a=el('a',title);a.href=v.path+file;a.setAttribute('aria-label',names[i]+title);
+      if(file!=='index.html')a.download=file;
+      row.append(a);
+    }
+    $('#files').append(row);$('#notes').append(el('p',names[i]),el('code',v.archiveSha256));
+  }
+  for(const detail of document.querySelectorAll('details'))detail.open=false;
+  $('aside').scrollTop=0;split.value=split.defaultValue;fit();setView('both');
+}
+for(const [i,p] of pairs.entries()){
+  const button=el('button',`${p.channel==='terminal'?'终端':'委托'} · ${p.versions[0].size.join(' × ')} mm`);
+  button.onclick=()=>select(i);tabs.push(button);$('nav').append(button);
+}
+for(const button of document.querySelectorAll('[data-view]'))button.onclick=()=>setView(button.dataset.view);
+split.oninput=()=>plane.style.setProperty('--cut',split.value+'%');$('#traces').onchange=draw;
+select(0);new ResizeObserver(fit).observe(viewport);
+</script>
+</body>
+</html>

@@ -57,9 +57,16 @@ def issues(facts, request):
         if key in facts and key not in conflicts and facts[key]<minimum:
             conflicts[key] = f'当前全引出模块至少需要 {minimum} mm'
     text = request.upper()
-    parts = set(re.findall(r'STM32[A-Z]\d{3}[A-Z0-9]+',text))
+    parts = set(re.findall(r'STM32[A-Z]\d{3}[A-Z0-9]*',text))
     volts = {float(v) for v in re.findall(r'(\d+(?:\.\d+)?)\s*(?:V|伏)',text)}
-    if (parts-{'STM32F103C8T6'} or volts-{12,5,3.3} or
+    # Input and output rails share the same units. Only explicit input phrases bind the source.
+    compact = re.sub(r'\s+','',text)
+    voltage = r'(?<![\d.])(\d+(?:\.\d+)?)(?:V|伏)'
+    inputs = re.findall(voltage+r'(?:直流|DC)?(?:电源)?(?:输入|直供)',compact)
+    inputs += re.findall(r'(?:输入(?:电源|电压)?|VIN)(?:为|是|[:：=])?(?:直流|DC)?'+voltage,compact)
+    if any(float(value)!=12 for value in inputs):
+        conflicts['request'] = '题面明确指定了其他输入电压。当前模块仅支持 12 V 输入，5 V 和 3.3 V 为输出。'
+    elif (any(not 'STM32F103C8T6'.startswith(part) for part in parts) or volts-{12,5,3.3} or
             re.search(r'不要主控|无需主控|不需要主控|升压|另接电池|外接电池|不[用要]指示灯',text)):
         conflicts['request'] = '题面与当前 12 V 输入、STM32F103C8T6 全引出双灯样板不兼容'
     if not missing and not conflicts:

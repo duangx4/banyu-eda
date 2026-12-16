@@ -2,6 +2,8 @@
 
 **跨轮办理 STM32 主控板**　运行 `./banyu.ps1 task submit '做块 STM32 主控板，接现有电源，能看供电状态。'`。终端和 JSON 委托共用任务编号。可分轮补充负载、线束和安装条件，先规划、本机确认，再试建新工程。[完整命令、委托协议和重开实测](../../evidence/omp/toolchain/terminal-pilot.md)
 
+已复验的首版可用 `task revise` 预览 J1 换边，本机确认后在副本上重布 V12。`task compare` 生成两版装配图与输入铜线的离线对照，附原版与改版归档及共用排针表。[改版工况、局限和复跑步骤](../../evidence/omp/toolchain/terminal-pilot.md#电源入口换边)
+
 从赛项目录运行 [banyu.ps1](../../banyu.ps1)。本页包含 STM32 主控板集成样例和赛事案例 03 双路指示板供电改版。两者共用 [BoardKit](../../tools/boardkit/) 和 [统一入口](../../experiments/omp-base/banyu.py)，没有按案例名分支。图示见[工具箱](../../docs/banyu-tools.html)和[项目规划](../../docs/项目规划.html)。
 
 从自然语言开始可走 [OMP 题面建板](../../experiments/omp-base/README.md#题面建板)。模型选择模块和布局参数，本机从器件库生成设计，出现布线故障时回传受阻网络。下文 `kit` 沿用结构化规格，便于精确复现已确认的尺寸、接口或局部改版。两种入口的验收记录分开。

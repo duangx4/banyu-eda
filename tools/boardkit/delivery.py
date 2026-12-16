@@ -217,7 +217,7 @@ def inspect_export(folder, phase, pcb, data, route, picks):
     return checks
 
 
-def deliver(job):
+def deliver(job, *, inlet=False):
     folder, data = job.folder,job.data
     route = load(folder/'routing.json')
     picks = load(folder/'devices.json')['picks']
@@ -250,7 +250,8 @@ def deliver(job):
         require((folder/'pinout.csv').read_bytes() == (out/'pinout.csv').read_bytes(),'重开后引脚表改变')
     require(snapshot(candidate) == files == snapshot(job.root),'重开后原生工程漂移')
     require(bill(folder/'BOM.csv') == bill(out/'BOM.csv') and first == second,'重开后物料、几何或制造文件变化')
-    require(job.log['stages'] == ['init','devices','wire','sync','placeboard','copper','verify','reopen'],'构建阶段不完整')
+    initial = ['inlet'] if inlet else ['init','devices','wire','sync','placeboard','copper']
+    require(job.log['stages'] == [*initial,'verify','reopen'],'构建阶段不完整')
     for stage in job.log['stages']:
         session, = load((out if stage=='reopen' else folder)/(stage+'-session.json'))['sessions']
         require(session['closed'] is True,'编辑会话未关闭')

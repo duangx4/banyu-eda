@@ -1,5 +1,7 @@
 '''Offline tests for two task transports, the local consent boundary and native delivery checks.'''
 from copy import deepcopy
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 from pathlib import Path
 import sys
@@ -49,6 +51,13 @@ class ContractTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 intake.design(plan,FACTS)
 
+    def test_explicit_source_voltage_is_not_an_output(self):
+        for text in ('用 5 V 输入做 STM32 主控板','直流输入：3.3伏','VIN=5V','5 V 直供','STM32F407'):
+            with self.subTest(text=text):
+                self.assertIn('request',intake.issues(FACTS,text)[1])
+        for text in ('STM32F103，12 V 输入，5 V 和 3.3 V 输出',intake.brief(FACTS),'输入电压为 DC 12 V'):
+            self.assertEqual(intake.issues(FACTS,text),([],{}))
+
 
 class TaskTests(unittest.TestCase):
     def setUp(self):
@@ -89,6 +98,13 @@ class TaskTests(unittest.TestCase):
         self.assertEqual(second['sources']['pin1'],dict(source='ME',revision=3))
         self.assertEqual(second['sources']['vin'],dict(source='EE',revision=2))
         self.assertEqual(task_cli.dispatch(dict(action='status',id=self.task)),second)
+
+    def test_local_review_shows_live_power_and_harness_values(self):
+        proposal = self.proposal()
+        with redirect_stdout(StringIO()) as text:
+            task_cli.review_summary(tasks.current(self.task),proposal)
+        for value in ('1 脚 V12','2 脚 GND','127.24 mA','305.375 mW','223.21 mW','余量 5 mm','48 脚','VBAT'):
+            self.assertIn(value,text.getvalue())
 
     def test_missing_conflicting_and_unknown_inputs_do_not_call_model(self):
         with patch.object(wish,'run') as model:

@@ -180,7 +180,17 @@ function validation(list){
       if(item)row(`${label} · ${item.a}${item.b?' / '+item.b:''}`,`${item.mm.toFixed(3)} mm`);
     }
   }else box.append(el('p','该归档未记录封装间距。','warn'));
-  if(data.retained){heading('局部重布');row('目标网络',data.retained.rerouted.join('、'));row('保持原样',`${data.retained.lines} 段线 · ${data.retained.vias} 孔`)}
+  if(data.retained){
+    const r=data.retained;
+    heading('局部重布');row('目标网络',r.rerouted.join('、'));
+    row('其他网络',`${data.lines.filter(line=>!r.rerouted.includes(line[0])).length} 段线 · ${r.vias} 孔`);
+    if(r.sweep){
+      row('J1 原位置',r.fromMm.join(', ')+' mm');row('J1 新位置',r.toMm.join(', ')+' mm');
+      row('排针与丝印',`${r.positions} 针保留`);row('插拔包络净距',r.sweep.gapMm.toFixed(3)+' mm');
+      row('12 V 总线长',`${r.beforeMm.toFixed(2)} → ${r.afterMm.toFixed(2)} mm`);
+      box.append(el('p','输入走线加长，需复核压降、回流与线束弯折。','warn'));
+    }
+  }
   heading('制造初筛 · 最小净距');
   for(const [name,value] of [['丝印到阻焊开口',c.dfm.silkToMaskMm],['孔环到阻焊开口',c.dfm.ringToMaskMm],['钻孔到钢网开口',c.dfm.drillToPasteMm]])row(name,value==null?'无过孔':value+' mm');
   if(Object.keys(data.analysis.rails).length){heading('电源预算 · 估算电流');for(const [name,p] of Object.entries(data.analysis.rails))row(name,p.loadMa+' mA')}
