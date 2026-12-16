@@ -70,6 +70,7 @@ python -m pip install -r tools/boardkit/requirements.txt
 ./banyu.ps1 kit --design cases/boardkit/indicator.toml --build
 $run = Read-Host '输入刚生成的指示板验收目录'
 ./banyu.ps1 kit --run $run '审板'
+./banyu.ps1 kit --run $run --rule-profile cases/boardkit/indicator-rules.toml
 ./banyu.ps1 kit --run $run --pair R11.2 LED1.1 --use optimize
 ./banyu.ps1 kit --run $run --changes cases/boardkit/widen.toml --nets AUX --use diff reroute
 ./banyu.ps1 kit --run $run --changes cases/boardkit/widen.toml --nets AUX --build
@@ -77,6 +78,12 @@ $run = Read-Host '输入刚生成的指示板验收目录'
 ```
 
 最后一条为指定版本重新导出本地评审页。要查看加宽版，传入该版的验收目录。重布只重新规划目标网络，随后在新原生工程重建全部数据、重铺铜并重开复验。预期 7 件、15 脚、5 网，AUX 的 4 段线为 0.45 mm，其他 10 段线和 4 个过孔保留。`retained` 记录保留数量。将 `--nets AUX` 改为 `--nets LOGIC` 应在进入编辑器前拒绝。改位号、引脚或孔径请完整重建。
+
+### 用项目要求复核
+
+`--rule-profile` 单独读取已验收的 `--run`。上例原板的 ERC 和严格 DRC 都为零，4 段 AUX 只有 0.30 mm，低于题设 0.45 mm。该条命令预期返回 1，打印建议及报告路径。将 `$run` 换为加宽版后复查同一份要求，应返回 0。此命令不调用模型、不写入原生工程。要执行改版，单独审核变更文件和授权范围。
+
+[规则建议与实测](../../evidence/omp/toolchain/rule-advice.md)记录输入来源、允许字段和缺少证据时的行为。[STM32 线长对照样例](inlet-rules.toml)用于复核同题换边的代价，不能直接用作其他工程的线长上限。
 
 ## 已有工程布局
 
@@ -92,7 +99,7 @@ $pcb = Read-Host '输入本机 .epcb2 路径'
 
 ## 工具范围
 
-| 类别 | 3 项能力 | 输入及限制 |
+| 类别 | 工具 | 输入及限制 |
 | --- | --- | --- |
 | 工程 | `project`、`create`、`diff` | 查询规格或已验收版本。新建走 `--build`，对比用 `--changes` |
 | 器件 | `search`、`datasheet`、`pinout` | `--keyword` 筛本地表。`--library C86735` 用新空工程查实际库。`--pdf` 加关键词检索可提取文字的本机 PDF |
@@ -100,7 +107,7 @@ $pcb = Read-Host '输入本机 .epcb2 路径'
 | 电路分析 | `power`、`calculate`、`compatibility` | 电源预算、LED 限流及声明的电压范围。未作模拟电路仿真 |
 | 布局 | `outline`、`layout`、`optimize` | 板框与禁布区、放置和焊盘、指定两脚靠近预览。优化指标为焊盘中心直距 |
 | 布线 | `route`、`reroute`、`copper` | 建板时执行，已验收版本可读回。支持矩形双层、顶面贴装与通孔、矩形禁布和显式线宽 |
-| 检查 | `rules`、`integrity`、`dfm`、`spacing` | ERC 与 8 组严格 DRC、走线几何、制造净距和封装间距。旧归档可按当前间距目标另查 |
+| 检查 | `rules`、`integrity`、`dfm`、`spacing` | ERC 与 8 组严格 DRC、走线几何、制造净距和封装间距。`--rule-profile` 在原生检查后核对项目要求，旧归档可按当前间距目标另查 |
 | 交付 | `bom`、`gerber`、`recheck` | 物料、制造摘要及自动重开复验。`--run` 复查归档一致性，`--build` 实际启动编辑器 |
 
 目录中的 25 项含查询、预览和执行阶段，读写权限不同。默认只读。可用 `--use` 一次串联多个可读项，报告在 `native-replay/kit-report-*/report.json`。已改规格不会沿用旧工程的检查结果。原有 X1 专项脚本另作回归，不重复计入。

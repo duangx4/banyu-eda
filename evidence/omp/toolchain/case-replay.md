@@ -60,6 +60,8 @@ if ($LASTEXITCODE) { throw '依赖检查失败' }
 
 本次索引所在的目录内，`missing/result.json` 是 R4 缺参记录，`r4/plan.json` 和 `r4/verification.json` 是电气计算和几何对照。`j2/result.json`、`j2/Schematic.png` 与 `fit/result.json` 对应接口改版、原理图预览和三个装配工况。`fit` 下每个工况都保留工程、逐针表和判定。
 
+后续加入 [A05 规则建议](rule-advice.md) 后，索引中的 `cases.AUX.ruleReports` 指向同目录的 `aux-before-rules.json` 和 `aux-after-rules.json`。分别记录基准板 4 段低于项目要求，以及加宽后的同条件复查。上述 `b16542d` 的历史运行未生成这两份报告。
+
 指示板的 `original`、`modified` 和 `review` 相对仓库的 `native-replay/` 解析。两次构建分别保留 `run.json`、归档、解压重开的副本、BOM 和制造文件。首轮通过的改版包 SHA-256 为 `bc7bbd9fc0223f072c67416c04dddc5aa822cd899a6f46698e8eb01301696a96`。新建工程标识、时间及包摘要可能变化。复跑以本轮生成的原生文件和检查结果为准。
 
 ## Windows 换行复现

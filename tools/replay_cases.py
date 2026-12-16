@@ -13,8 +13,9 @@ from tools.boardkit.command import build_box
 from tools.boardkit.delivery import bill, copper
 from tools.boardkit.design import read_design, require, revise
 from tools.boardkit.native import CLI, RUNS, load, save
-from tools.boardkit.operations import Toolbox, checked_run, local_plan
+from tools.boardkit.operations import Toolbox, local_plan
 from tools.boardkit.report import render_report
+from tools.boardkit.rule_advice import advise
 
 
 def run_script(script,*args,expected=0):
@@ -63,8 +64,16 @@ def indicator(folder):
     source = ROOT/'cases/boardkit'
     data = read_design(source/'indicator.toml')
     with (source/'widen.toml').open('rb') as f:
-        updated = revise(data,tomllib.load(f)['changes'])
+        changes = tomllib.load(f)['changes']
+    updated = revise(data,changes)
+    profile = (source/'indicator-rules.toml').read_bytes()
     original,_ = build_box(Toolbox(data),None)
+    before = Toolbox(data,original)
+    first = advise(before,profile,before.read('rules'))
+    save(folder/'aux-before-rules.json',first)
+    issues = [row for row in first['project']['checks'] if row['status']!='met']
+    require(len(issues)==1 and issues[0]['scope']=='AUX' and issues[0].get('below')==4
+            and first['project']['suggestedChanges']==changes,'AUX 原板线宽建议与指定变更不一致')
     change = Toolbox(updated,original,base=data,nets=['AUX'])
     try:
         local_plan(change.previous,updated,['LOGIC'])
@@ -73,14 +82,17 @@ def indicator(folder):
     else:
         raise ValueError('错选 LOGIC 未拦截')
     modified,_ = build_box(change,['AUX'])
-    _,before,_,base = checked_run(original)
-    _,after,_,result = checked_run(modified)
-    lines,vias = frozen_copper(before,.30)
-    require((lines,vias)==frozen_copper(after,.45) and (len(lines),len(vias))==(10,4),'原生非目标走线或过孔改变')
-    require(bill(original/'BOM.csv')==bill(modified/'BOM.csv') and base['files'].keys()==result['files'].keys(),
+    after = Toolbox(updated,modified)
+    second = advise(after,profile,after.read('rules'))
+    save(folder/'aux-after-rules.json',second)
+    require(second['project']['status']=='met' and not second['project']['suggestedChanges'],'AUX 改版未满足项目规则')
+    lines,vias = frozen_copper(before.board,.30)
+    require((lines,vias)==frozen_copper(after.board,.45) and (len(lines),len(vias))==(10,4),'原生非目标走线或过孔改变')
+    require(bill(original/'BOM.csv')==bill(modified/'BOM.csv') and before.report['files'].keys()==after.report['files'].keys(),
             '物料或原生文件集合改变')
     return dict(original=original.name,modified=modified.name,otherLines=len(lines),vias=len(vias),wrongNetRejected=True,
-                archiveSha256=result['archiveSha256'],review=render_report(modified).relative_to(RUNS).as_posix())
+                ruleReports=['aux-before-rules.json','aux-after-rules.json'],archiveSha256=after.report['archiveSha256'],
+                review=render_report(modified).relative_to(RUNS).as_posix())
 
 
 def main():

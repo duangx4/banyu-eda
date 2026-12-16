@@ -90,6 +90,7 @@ def main(argv, select_omp):
     action.add_argument('--list',action='store_true',help='按类别列出工具')
     action.add_argument('--build',action='store_true',help='授权新建独立工程、自动布线、打包并重开复验')
     action.add_argument('--report',action='store_true',help='为已验收的 --run 导出独立的本地评审页和工程副本')
+    action.add_argument('--rule-profile',type=Path,help='在已验收的 --run 上只读核对 TOML 中的项目与制造要求')
     action.add_argument('--library',nargs='+',help='在空工程实时查询嘉立创器件库')
     action.add_argument('--use',nargs='+',choices=list(MATCH),help='依次执行本机只读工具')
     action.add_argument('--model',choices=['deepseek','astra','sol'],help='仅发送题面与计数，让模型选择只读工具')
@@ -101,6 +102,9 @@ def main(argv, select_omp):
                 print(group,'  '.join(f'{name} {label}' for name,label in tools.items()))
             return 0
         require(args.design or args.run,'请选择 --design 或 --run')
+        if args.rule_profile:
+            require(args.run and not (args.changes or args.nets or args.request or args.pdf or args.mpn or args.pair or args.keyword),
+                    '规则建议只接受 --run 和 --rule-profile')
         if args.mpn:
             require(args.pdf and not (args.keyword or args.build or args.report or args.library),
                     '指定 --mpn 需要 --pdf 且仅用于本机读取')
@@ -141,8 +145,11 @@ def main(argv, select_omp):
         if args.model:
             def select(plan,call):
                 return select_omp(args.model,args.request,plan,call)
-        default = ['datasheet'] if args.mpn else ['project']
+        default = ['rules'] if args.rule_profile else ['datasheet'] if args.mpn else ['project']
         result = choose(box,args.request or '',args.use or (default if not args.request else None),select)
+        if args.rule_profile:
+            from .rule_advice import advise, describe as describe_advice
+            result['ruleAdvice'] = advise(box,args.rule_profile.read_bytes(),result['results']['rules'])
         require(not args.mpn or 'datasheet' in result['results'],'指定型号但未执行规格书解析')
         RUNS.mkdir(exist_ok=True)
         path = Path(mkdtemp(dir=RUNS,prefix='kit-report-'))/'report.json'
@@ -154,7 +161,11 @@ def main(argv, select_omp):
                 continue
             text = json.dumps(value,ensure_ascii=False)
             print(name,text if len(text) <= 500 else f'{len(value)} 项，详见报告')
+        if args.rule_profile:
+            print(describe_advice(result['ruleAdvice']))
         print('报告',path)
+        if args.rule_profile:
+            return int(result['ruleAdvice']['project']['status']!='met')
         info = result['results'].get('datasheet',{}) if args.mpn else {}
         return int(bool(info.get('issues') or info.get('review')) or result['results'].get('spacing',{}).get('status','clear')!='clear')
     except (ImportError,OSError,KeyError,IndexError,TypeError,ValueError,RuntimeError,BadZipFile) as error:

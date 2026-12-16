@@ -1,0 +1,3 @@
+board = 'BanyuWish'
+source = 'STM32 合成试题两份左侧入口首版的 V12 全网长度，仅用于改版对照'
+maxLengthMm = { V12 = 15.2642 }

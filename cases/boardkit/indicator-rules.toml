@@ -1,0 +1,9 @@
+board = 'RailCheck'
+source = '案例 03 AUX 加宽要求和合成制造工况 v1，实际板厂能力待核'
+minWidthMm = { AUX = 0.45 }
+
+[fabrication]
+minTrackMm = 0.15
+minDrillMm = 0.25
+minAnnularRingMm = 0.12
+minSilkToMaskMm = 0.05
