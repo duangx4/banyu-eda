@@ -53,6 +53,25 @@ function reply(name, args, id='a') {
   return {model:'deepseek-v4.1-flash',choices:[{message,finish_reason:name?'tool_calls':'stop'}]};
 }
 
+test('approved task only exposes trial, bounded repair and clarification',async()=>{
+  const queue = [reply('trial',{}),reply('repair',{action:'first',net:'PA12'},'b'),reply('trial',{},'c'),reply()];
+  const responses = [{status:'failed',net:'PA12',actions:['first']},{status:'ready'},{status:'verified'}];
+  const trace = await design('公开设计条件', async()=>responses.shift(), async body=>{
+    expect(body.tools.map(t=>t.function.name)).toEqual(['trial','repair','clarify']);
+    expect(JSON.stringify(body)).not.toContain('native-replay');
+    return queue.shift();
+  },true,true);
+  expect(trace.tools).toEqual(['trial','repair','trial']);
+});
+
+test('a resumed model cannot move headers or grant itself access',async()=>{
+  for(const call of [reply('layout',{side:'left',turn:90,pitch:20,margin:0}),reply('trial',{approve:true})]){
+    let executed=false;
+    await expect(design('公开设计条件',async()=>{executed=true},async()=>call,true,true)).rejects.toThrow();
+    expect(executed).toBeFalse();
+  }
+});
+
 test('reject model changes and incomplete calls before execution', () => {
   const answer = reply('trial',{});
   expect(()=>decode({...answer,model:'other'})).toThrow();

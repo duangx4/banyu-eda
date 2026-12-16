@@ -161,7 +161,7 @@ def attempt(data, record):
 
 
 class Designer:
-    def __init__(self,request,build,folder):
+    def __init__(self,request,build,folder,*,facts=None,approved=None):
         self.folder = folder
         self.request = request
         self.build = build
@@ -170,9 +170,19 @@ class Designer:
         self.failure = None
         self.attempts = []
         self.finished = None
+        self.facts = facts
+        self.approved = approved
+        if approved is not None:
+            from .intake import design
+            require(build and facts,'续建需要已确认的接口表')
+            self.plan = deepcopy(approved['plan'])
+            self.data = design(self.plan,facts)
+            require(digest(self.data)==approved['designSha256'],'确认后的设计已变化')
 
     def call(self,name,args):
         require(not self.finished, '任务已结束')
+        if self.approved is not None:
+            require(name in ('trial','repair','clarify'),'本次只允许试建和布线修复')
         if name=='clarify':
             return dict(status='clarify',question=args['question'][:300])
         if name in ('supply','controller','indicators','layout'):
@@ -182,7 +192,11 @@ class Designer:
                 require('supply' in self.plan, '请先选供电')
             updated = {**self.plan,name:args}
             if name=='layout':
-                data = compose(updated)
+                if self.facts is not None:
+                    from .intake import design
+                    data = design(updated,self.facts)
+                else:
+                    data = compose(updated)
                 check_request(self.request,data)
                 self.plan,self.data,self.failure = updated,data,None
                 return dict(status='ready',mm=data['size'],parts=len(data['parts']),
@@ -194,6 +208,9 @@ class Designer:
         require(name=='trial' and not args and self.data is not None,'请先完成模块与布局选择')
         require(not self.failure,'请先处理上一轮故障')
         check_request(self.request,self.data)
+        if self.approved is not None:
+            from .intake import check_scope
+            check_scope(self.data,self.approved,self.facts)
         key = digest(self.data)
         require(key not in {a['design'] for a in self.attempts},'方案已试过，请更换参数')
         require(len(self.attempts)<ATTEMPTS,'试建次数用尽')
@@ -203,6 +220,10 @@ class Designer:
         record = dict(design=key)
         self.attempts.append(record)
         result = attempt(self.data,record)
+        if self.approved is not None and result['status']=='failed':
+            result['actions'] = [a for a in result['actions'] if a in ('first','bridge')]
+            if not result['actions']:
+                result.update(status='blocked',reason='需要重新规划并确认布局')
         record['result'] = result
         if result['status']=='failed':
             self.failure = result
@@ -249,17 +270,21 @@ class Designer:
         return result
 
 
-def run(bun,request,build):
+def run(bun,request,build,*,facts=None,approved=None):
     require(0<len(request.strip())<=1500,'请输入简短的公开题面')
     RUNS.mkdir(exist_ok=True)
     folder = Path(mkdtemp(prefix='wish-',dir=RUNS))
     print('设计记录',folder,flush=True)
-    agent = Designer(request,build,folder)
+    agent = Designer(request,build,folder,facts=facts,approved=approved)
     start = monotonic()
     source = implementation()
     log = dict(request=request,build=build,attempts=agent.attempts,steps=[],status='running',
                implementation=source,sourceSha256=digest(source),inputSha256=digest(request))
     path = folder/'session.json'
+    if facts is not None:
+        log.update(interfaceSha256=digest(facts),session=folder.name)
+    if approved is not None:
+        log['approvedDesignSha256'] = approved['designSha256']
     save(path,log)
     try:
         if build:
@@ -272,7 +297,7 @@ def run(bun,request,build):
                               cwd=ROOT,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
                               encoding='utf8',env=env) as proc:
             try:
-                response = dict(request=request,build=build)
+                response = dict(request=request,build=build,resume=approved is not None)
                 for i in range(1,17):
                     print(json.dumps(response,allow_nan=False),file=proc.stdin,flush=True)
                     line = proc.stdout.readline(8192)

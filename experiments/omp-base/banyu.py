@@ -375,6 +375,10 @@ def confirm(code, reject=False, test=False):
 
 
 def main():
+    if sys.argv[1:2] == ['task']:
+        sys.path.insert(0, str(ROOT))
+        from tools.boardkit.task_cli import main as tasks
+        return tasks(sys.argv[2:], bun_runtime())
     if sys.argv[1:2] == ['datasheet']:
         sys.path.insert(0, str(ROOT))
         from tools.boardkit.part_review import main as datasheet

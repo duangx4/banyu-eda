@@ -82,7 +82,13 @@ export async function choose(request, catalog, inspect, send) {
   return {...trace,rounds:used.size+1};
 }
 
-export function design(request, inspect, send, build=false) {
+export function design(request, inspect, send, build=false, resume=false) {
+  if (resume) {
+    assert.equal(build,true);
+    const {trial,repair,clarify} = definitions;
+    const system = '板语已在本机确认模块、接口和布局。先调用 trial。遇到 failed 仅用返回的 actions 选择 repair，成功后再 trial。无法处理时使用 clarify。每轮只调用一个工具，收到 verified、blocked、clarify 后立即以一句话结束，禁止继续调用。';
+    return runTools(request,inspect,send,true,{trial,repair,clarify},system,budget,deadline);
+  }
   const system = prompt + (build ? ' 本次允许独立试建。' : ' 本次只做规划。');
   return runTools(request,inspect,send,build,definitions,system,budget,deadline);
 }
@@ -173,7 +179,7 @@ if (import.meta.main) {
   const timeout = setTimeout(()=>process.exit(1),review || sheet ? 195_000 : deadline+10_000);
   let status = '未能初始化 OMP 或 OpenCode Go';
   try {
-    const {request,build,catalog} = await read();
+    const {request,build,catalog,resume} = await read();
     const key = account(), sessionId = crypto.randomUUID();
     assert.ok(!request.includes(key));
     status = 'OMP 工具会话未通过校验';
@@ -194,7 +200,7 @@ if (import.meta.main) {
       return data;
     };
     const done = sheet ? await citeSheet(request,send) : review ? await choose(request,catalog,name=>inspect({name}),send) :
-      await design(request,inspect,send,build);
+      await design(request,inspect,send,build,resume);
     console.log(JSON.stringify({done}));
   } catch {
     console.log(JSON.stringify({failure:status}));
