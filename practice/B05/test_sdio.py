@@ -23,10 +23,13 @@ class SDIOTest(unittest.TestCase):
             vias.remove(row)
         self.before = board
         self.after = dict(lines=lines + ADD, vias=vias + NEW_VIAS)
+        self.index_routes(self.after)
+
+    def index_routes(self, board):
         self.traces, self.holes = defaultdict(list), defaultdict(list)
-        for net, layer, x, y, a, b, _ in self.after['lines']:
+        for net, layer, x, y, a, b, _ in board['lines']:
             self.traces[net, layer].append(LineString([(x, y), (a, b)]))
-        for net, x, y in self.after['vias']:
+        for net, x, y in board['vias']:
             self.holes[net].append(Point(x, y))
 
     def route(self, net, start, end):
@@ -48,13 +51,30 @@ class SDIOTest(unittest.TestCase):
         self.assertEqual(introduced(before, after), [])
         self.assertFalse(any(h['net'] == 'SD_D3' for h in after))
 
-    def test_timing_screen_and_clock(self):
+    def timing(self):
         data = [self.route(f'SD_D{i}', start, (x, 16.7)) for i, (start, x) in enumerate([
             ((28.75, 16.8), 45.75), ((28.25, 16.8), 46.85), ((22.3, 19.75), 39.15), ((22.3, 20.25), 40.25)])]
         cmd = self.route('SD_CMD', (22.3, 21.25), (41.35, 16.7))
         source = self.route('SD_CLK', (22.3, 20.75), (20.8, 20.75))
         clock = self.route('SD_CK', (19.3, 20.75), (43.55, 16.7))
-        result = sdio(data, cmd, source, clock)
+        return data, sdio(data, cmd, source, clock)
+
+    def test_d2_pullup_would_hide_clock_mismatch(self):
+        self.index_routes(self.before)
+        data, result = self.timing()
+        d2 = data[2]
+        self.assertAlmostEqual(d2['mm'], 18.857, places=3)
+        self.assertAlmostEqual(d2['off_path_mm'], 10.025, places=3)
+        self.assertAlmostEqual(result['delta_mm']['d2_ck'], 13.199, places=3)
+        self.assertIn('d2_ck', result['at_least_10mm'])
+        # Treating the branch to R19 as part of the path would clear the screen.
+        whole_net = d2['mm'] + d2['off_path_mm']
+        self.assertAlmostEqual(abs(result['clock_mm'] - whole_net), 3.175, places=3)
+
+    def test_timing_screen_and_clock(self):
+        data, result = self.timing()
+        self.assertAlmostEqual(data[2]['off_path_mm'], 10.025, places=3)
+        self.assertAlmostEqual(result['delta_mm']['d2_ck'], 9.149, places=3)
         self.assertEqual(result['at_least_10mm'], [])
         self.assertTrue(result['equal_data_vias'])
         self.assertAlmostEqual(result['clock_mm'], 30.512, places=3)

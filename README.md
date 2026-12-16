@@ -52,7 +52,7 @@ GitHub Pages 从 `main` 分支的 `docs/` 发布。只在该目录放置可公�
 | `practice/B05/` | 记录仪原生脚本、冻结走线、阻抗估算、模型投影和器件级检查 |
 | `evidence/banyu-bench/B05/` | 首测、分版工程验收、回流定位图与改版记录 |
 | `experiments/astra-pcb/` | 独立的布局对照实验，使用外部布线器；不属于原生重建流程 |
-| `evidence/` | CLI、课程资料和开源资料的运行证据 |
+| `evidence/` | CLI、课程资料和开源资料的运行证据，包括[硬件设计 15 集审板索引与 X1 反例](evidence/2026-12-16-硬件设计干货/README.md) |
 | `tools/` | 官方 CLI 复跑脚本 |
 | `.agents/skills/easyeda-pcb-layout/` | 本项目使用的嘉立创EDA布局布线 Skill |
 | `cases/README.md` | 面向赛事提交的三案例规划与状态 |
