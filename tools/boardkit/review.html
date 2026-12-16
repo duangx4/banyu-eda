@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>板语 · 工程评审</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#192d34;background:#fff;font:14px/1.5 'Segoe UI','Microsoft YaHei',sans-serif;--edge:#dce3e5;--accent:#006b5a;--muted:#5d6c76}
+header,nav,.group,.status,footer,button,a,summary,.filter{display:flex;align-items:center;gap:8px}header{min-height:64px;padding:12px 22px;border-bottom:1px solid var(--edge);gap:18px}
+header strong{font-size:19px;color:var(--accent)}header svg.logo{width:26px;height:26px}h1{font-size:17px;line-height:1.3;margin:0;overflow-wrap:anywhere}header .group{min-width:0}header .title{border-left:1px solid var(--edge);padding-left:18px;flex:1}
+button,input,a{font:inherit;color:inherit}button,a,summary{background:none;border:0;cursor:pointer;text-decoration:none;padding:7px 10px;border-radius:5px;justify-content:center;white-space:nowrap}svg{width:17px;height:17px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;fill:none;flex:none}
+button:hover,a:hover,summary:hover{background:#eff3f5}button:disabled{color:#b0b9bd;cursor:default}button[aria-pressed=true]{color:var(--accent);background:#e0f3ed;font-weight:600}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #137eaa;outline-offset:-2px}
+a.primary{background:var(--accent);color:white;padding:9px 16px;font-weight:600}a.primary:hover{background:#024e43}.status{font-size:13px;color:var(--accent);font-weight:600;white-space:nowrap}
+main{display:grid;grid-template-columns:minmax(0,1fr) 356px;height:calc(100dvh - 66px);min-height:510px}section,aside{display:flex;flex-direction:column;min-height:0;min-width:0}aside{border-left:1px solid var(--edge)}nav{padding:10px 16px;justify-content:space-between;flex-wrap:wrap;border-bottom:1px solid var(--edge);min-height:59px}.group{gap:4px}nav .group:first-child{gap:2px}#zoom button{width:34px;height:34px}#scale{font:13px Consolas,monospace;min-width:40px;text-align:center}
+#viewport{flex:1;overflow:auto;background-color:#f2f5f4;background-image:radial-gradient(#cdd7d5 .85px,transparent .85px);background-size:18px 18px;display:flex;min-height:0;overscroll-behavior:contain}#plane{flex:none;position:relative;margin:auto}#picture,canvas{position:absolute;width:100%;height:100%;display:block;inset:0}#picture{object-fit:contain}canvas{cursor:crosshair}canvas[hidden],.filter[hidden],#detail[hidden],button[hidden]{display:none}
+footer{padding:13px 18px;gap:9px 22px;color:var(--muted);font-size:13px;flex-wrap:wrap;border-top:1px solid var(--edge);font-variant-numeric:tabular-nums}footer b{font-weight:600;color:#293b43}footer span{white-space:nowrap}.legend{display:flex;align-items:center;gap:6px}.legend:before{content:'';width:13px;height:4px;background:#ff946b;border-radius:1px}.legend.back:before{background:#63bff9}
+aside nav{gap:4px;justify-content:space-around;padding:10px 8px}aside nav button{flex:1}.filter{border:1px solid #c9d3d6;border-radius:5px;color:var(--muted);margin:14px 16px 8px;padding:0 10px}.filter input{width:100%;min-width:0;background:none;border:none;padding:8px;color:#192d34}.filter:focus-within{border-color:#188978}.filter input:focus-visible{outline:none}
+#items{overflow:auto;flex:1;padding:0 12px;scrollbar-width:thin}.entry{width:100%;min-height:52px;display:grid;grid-template-columns:60px 1fr;gap:8px;text-align:left;border-bottom:1px solid #edf0f1;border-radius:0;white-space:normal;overflow-wrap:anywhere}.entry strong{font:600 14px Consolas,monospace}.entry span{font-size:13px;font-weight:500}.entry small{display:block;color:var(--muted);font-size:12px}.network{grid-template-columns:1fr auto}.network span{text-align:right;font-variant-numeric:tabular-nums}
+#detail{border-top:1px solid var(--edge);background:#f6faf9;padding:12px 20px;font-size:13px;overflow:auto;max-height:34%;overflow-wrap:anywhere}#detail button{float:right;padding:4px}#detail strong{color:var(--accent);font-size:15px}#detail p{margin:5px 0}.values{font-variant-numeric:tabular-nums;padding:6px}.values h2{font-size:14px;margin:16px 0 7px}.values p{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #eef0f3;margin:0;padding:9px 0;font-size:13px}.values b{font-weight:600;text-align:right}.values .warn{padding:10px 0;color:#94510b}.files{padding:10px 8px;border-top:1px solid var(--edge);justify-content:space-around;color:var(--accent);font-size:13px}.empty{color:var(--muted);text-align:center;padding:24px 0}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr) 300px}header{gap:12px;padding:12px}nav{padding:8px}nav button{padding:7px}header .title{padding-left:12px}.files a{padding:7px 4px}}
+@media(max-width:760px){header{flex-wrap:wrap;gap:8px}header .title{font-size:15px;padding-left:8px}.status{order:4;flex-basis:100%;font-size:12px}header strong{font-size:17px}a.primary{font-size:13px;padding:7px 10px}main{display:block;height:auto}#viewport{flex:auto;height:clamp(235px,42dvh,460px)}footer{padding:10px 12px;gap:5px 14px;font-size:12px}aside{border:0;border-top:1px solid var(--edge)}#items{flex:auto;max-height:350px}aside #detail{max-height:170px;order:0}.files{justify-content:space-evenly}nav{min-height:0}section nav{gap:2px}section nav button{font-size:13px;padding:7px 6px}#zoom{gap:0}#zoom button{width:29px}#scale{font-size:12px;min-width:32px}.filter{margin:10px 12px 4px}}
+#panels.hasPins{gap:2px;padding-inline:6px}#panels.hasPins button{padding-inline:4px;gap:4px}.pinrow{grid-template-columns:62px 1fr auto}.pinrow b{font:600 13px Consolas,monospace;color:var(--accent)}.files a[hidden]{display:none}
+@media(max-width:1100px){#panels.hasPins svg{display:none}}
+</style>
+<body>
+<!--ICONS-->
+<header>
+  <strong class="group"><svg class="logo"><use href="#CircuitBoard"/></svg>板语</strong>
+  <h1 class="title" id="name"></h1>
+  <span class="status"><svg><use href="#Check"/></svg>重开复验通过 · 未打样</span>
+  <a class="primary" id="archive" download><svg><use href="#Download"/></svg>评审包</a>
+</header>
+<main>
+  <section aria-label="工程图">
+    <nav aria-label="图层">
+      <div class="group" id="views"><button data-mode="assembly">装配</button><button data-mode="silk">丝印</button><button data-mode="route">走线</button><button data-mode="sheet">原理图</button></div>
+      <div class="group" id="zoom">
+        <button id="out" title="缩小" aria-label="缩小"><svg><use href="#ZoomOut"/></svg></button><span id="scale"></span>
+        <button id="in" title="放大" aria-label="放大"><svg><use href="#ZoomIn"/></svg></button>
+        <button id="fit" title="适应窗口" aria-label="适应窗口"><svg><use href="#Maximize"/></svg></button>
+      </div>
+    </nav>
+    <div id="viewport"><div id="plane"><img id="picture" alt="工程图" draggable="false"><canvas></canvas></div></div>
+    <footer id="stats"></footer>
+  </section>
+  <aside aria-label="工程数据">
+    <nav id="panels" aria-label="数据类型">
+      <button data-tab="parts"><svg><use href="#Cpu"/></svg>器件</button>
+      <button data-tab="pinout" hidden><svg><use href="#CircuitBoard"/></svg>排针</button>
+      <button data-tab="nets"><svg><use href="#Waypoints"/></svg>网络</button>
+      <button data-tab="checks"><svg><use href="#ListChecks"/></svg>验收</button>
+    </nav>
+    <label class="filter"><svg><use href="#Search"/></svg><input type="search" id="query" aria-label="筛选"></label>
+    <div id="detail" hidden><button id="clear" title="清除选择" aria-label="清除选择"><svg><use href="#X"/></svg></button><div id="selection"></div></div>
+    <div id="items"></div>
+    <div class="files group"><a href="pinout.csv" download hidden>引脚表</a><a href="BOM.csv" download>BOM</a><a href="Gerber.zip" download>Gerber</a><a href="checks.json" target="_blank">验收数据</a></div>
+  </aside>
+</main>
+<script type="application/json" id="payload"><!--DATA--></script>
+<script>
+'use strict';
+const $=q=>document.querySelector(q), data=JSON.parse($('#payload').textContent);
+const {parts,bom,nets,checks:c,lines,vias,size:[w,h]}=data;
+const viewport=$('#viewport'), plane=$('#plane'), image=$('#picture'), canvas=$('canvas'), ctx=canvas.getContext('2d');
+const el=(tag,text,style)=>{const node=document.createElement(tag);node.textContent=text;if(style)node.className=style;return node};
+const entries=Object.entries(parts), pins=entries.flatMap(([ref,part])=>part.pads.map(p=>({...p,ref})));
+const allNets=[...new Set(pins.map(p=>p.net).filter(Boolean))];
+const pinout=new Map((data.pinout||[]).map(p=>[`${p.header}.${p.slot}`,p]));
+if(pinout.size){
+  $('#panels').classList.add('hasPins');
+  $('[data-tab=pinout]').hidden=$('[href="pinout.csv"]').hidden=false;
+}else{
+  $('[href="pinout.csv"]').remove();
+  $('[data-tab=pinout]').remove();
+}
+const collator=new Intl.Collator('zh-CN',{numeric:true});
+let mode='assembly',tab='parts',selected='',zoom=1;
+$('#name').textContent=data.name;
+document.title=`${data.name} · 板语工程评审`;
+$('#archive').href=data.archive;
+function draw(){
+  if(mode==='sheet')return;
+  const scale=canvas.width/(w+2);
+  ctx.setTransform(scale,0,0,canvas.height/(h+2),scale,canvas.height/(h+2));
+  ctx.clearRect(-1,-1,w+2,h+2);
+  const mapping=tab==='pinout'&&pinout.get(selected);
+  const route=mode==='route', net=mapping?mapping.net:tab==='nets'&&selected;
+  function dot(x,y,r,color){ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fillStyle=color;ctx.fill()}
+  if(route){
+    ctx.lineCap='round';
+    for(const layer of [2,1])for(const [name,side,x,y,a,b,width] of lines){
+      if(side!==layer || (net&&name!==net))continue;
+      ctx.strokeStyle=side===1?'#ff946b':'#63bff9';ctx.lineWidth=width;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.stroke();
+    }
+    for(const [name,x,y,drill,diameter] of vias)if(!net||name===net){dot(x,y,diameter/2,'#f2daa0');dot(x,y,drill/2,'#102b31')}
+  }
+  if(selected){
+    const hit=pins.filter(p=>mapping?((p.ref===mapping.source&&p.pin===mapping.pin)||(p.ref===mapping.header&&p.pin===mapping.slot)):net?p.net===net:p.ref===selected);
+    if(mapping)for(const p of hit){
+      ctx.strokeStyle='#ffed69';ctx.lineWidth=.22;ctx.beginPath();ctx.arc(p.xMm,p.yMm,p.ref===mapping.header?1.1:.63,0,Math.PI*2);ctx.stroke();
+    }
+    if(!net&&hit.length){
+      const xs=hit.map(p=>p.xMm), ys=hit.map(p=>p.yMm), l=Math.min(...xs), t=Math.min(...ys);
+      ctx.strokeStyle='#fff46e';ctx.lineWidth=.15;
+      ctx.strokeRect(l-.9,t-.9,Math.max(...xs)-l+1.8,Math.max(...ys)-t+1.8);
+    }
+    for(const p of hit){dot(p.xMm,p.yMm,.23,'#042735');dot(p.xMm,p.yMm,.16,'#fff46e')}
+  }
+}
+function fit(amount=zoom){
+  if(!image.complete||!image.naturalWidth)return;
+  const x=(viewport.scrollLeft+viewport.clientWidth/2)/Math.max(plane.clientWidth,viewport.clientWidth);
+  const y=(viewport.scrollTop+viewport.clientHeight/2)/Math.max(plane.clientHeight,viewport.clientHeight);
+  zoom=Math.max(1,Math.min(5,amount));
+  const scale=zoom*Math.min((viewport.clientWidth-12)/image.naturalWidth,(viewport.clientHeight-12)/image.naturalHeight);
+  plane.style.width=image.naturalWidth*scale+'px';plane.style.height=image.naturalHeight*scale+'px';
+  viewport.scrollLeft=x*plane.clientWidth-viewport.clientWidth/2;
+  viewport.scrollTop=y*plane.clientHeight-viewport.clientHeight/2;
+  $('#scale').textContent=Math.round(zoom*100)+'%';$('#out').disabled=zoom===1;$('#in').disabled=zoom===5;
+}
+image.onload=()=>{canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;fit();draw()};
+new ResizeObserver(()=>fit()).observe(viewport);
+$('#out').onclick=()=>fit(zoom-.5);$('#in').onclick=()=>fit(zoom+.5);$('#fit').onclick=()=>fit(1);
+function view(key){
+  mode=key;zoom=1;canvas.hidden=mode==='sheet';
+  for(const btn of document.querySelectorAll('[data-mode]')){
+    btn.setAttribute('aria-pressed',btn.dataset.mode===mode);
+    if(btn.dataset.mode===mode)image.alt=btn.textContent;
+  }
+  image.src=(mode==='route'?'silk':mode)+'.png';
+  const stats=$('#stats');stats.replaceChildren();
+  for(const v of [`${w} × ${h} mm`,`${c.components} 件`,`${c.pads} 焊盘`,`${c.nets} 网`,`${c.tracks} 段线`,`${c.vias} 过孔`])stats.append(el('span',v));
+  if(mode==='route')stats.append(el('span','顶层','legend'),el('span','底层','legend back'));
+  else stats.append(el('b',`ERC ${c.erc}  /  DRC ${c.strictDrc}`));
+  fit();draw();
+}
+function select(key){
+  selected=key;
+  $('#detail').hidden=!key;
+  for(const btn of document.querySelectorAll('.entry'))btn.setAttribute('aria-pressed',btn.dataset.key===key);
+  if(key){
+    const info=$('#selection');info.replaceChildren(el('strong',key));
+    if(tab==='pinout'){
+      const p=pinout.get(key);
+      info.append(el('p',`${p.source}.${p.pin}  ·  ${p.name}`),el('p',`丝印 ${p.label}  ·  网络 ${p.net}`),
+        el('p',`排针孔心  ${p.xMm.toFixed(2)}, ${p.yMm.toFixed(2)} mm`));
+      const peers=pins.filter(q=>q.net===p.net && !(q.ref===p.header&&q.pin===p.slot) && !(q.ref===p.source&&q.pin===p.pin));
+      if(peers.length)info.append(el('p','同网  '+peers.map(q=>`${q.ref}.${q.pin}`).join(' · ')));
+      if(mode==='sheet')view('silk');
+    }else if(tab==='parts'){
+      const b=bom[key],p=parts[key];
+      info.append(el('p',`${b['Manufacturer Part']} · ${b['Supplier Part']}`),el('p',b.Footprint),
+        el('p',`${p.xMm.toFixed(2)}, ${p.yMm.toFixed(2)} mm · ${p.angle}°`),
+        el('p',p.pads.filter(p=>p.net).map(p=>`${p.pin} ${p.net}`).join(' · ')));
+      const near=c.spacing?.neighbors[key];
+      if(near)info.append(el('p',`最近封装 ${near.ref} · 净距 ${near.mm.toFixed(3)} mm · 目标 ${near.limitMm} mm`));
+      if(mode==='sheet')view('assembly');
+    }else{
+      info.append(el('p',pins.filter(p=>p.net===key).map(p=>`${p.ref}.${p.pin}`).join(' · ')));
+      if(mode!=='route')view('route');
+    }
+  }
+  draw();
+}
+function validation(list){
+  const box=el('div','','values');list.append(box);
+  const heading=text=>box.append(el('h2',text));
+  function row(k,v){const p=el('p',k);p.append(el('b',v));box.append(p)}
+  heading('原生工程复验');row('ERC 错误',c.erc);row(`严格 DRC · ${c.groups} 组`,c.strictDrc);
+  row('原理图 / PCB 引脚',`${c.schPins} / ${c.pcbPins}`);row('制造文件一致',Object.keys(c.physical).length);
+  if(c.breakout)row('排针与丝印核对',`${c.breakout.headers} 排 · ${c.breakout.pins} 针`);
+  row('开口与孔心外直角',c.rightOutside);row('开口与孔心外锐角',c.acuteOutside);
+  heading('装配初筛 · 二维净距');
+  if(c.spacing){
+    const s=c.spacing, hit=s.limiting;
+    row('已核对封装',`${s.checked} / ${s.total}`);row('低于目标',`${s.pairs} 组`);
+    if(hit)row(`${hit.a} 至 ${hit.b||'板边'}${hit.kind==='pad'?' 焊盘':''}`,`${hit.mm.toFixed(3)} mm · 目标 ${hit.limitMm} mm`);
+    for(const [k,label] of [['body','封装之间'],['pad','至其他焊盘'],['edge','至板边']]){
+      const item=s.closest[k];
+      if(item)row(`${label} · ${item.a}${item.b?' / '+item.b:''}`,`${item.mm.toFixed(3)} mm`);
+    }
+  }else box.append(el('p','该归档未记录封装间距。','warn'));
+  if(data.retained){heading('局部重布');row('目标网络',data.retained.rerouted.join('、'));row('保持原样',`${data.retained.lines} 段线 · ${data.retained.vias} 孔`)}
+  heading('制造初筛 · 最小净距');
+  for(const [name,value] of [['丝印到阻焊开口',c.dfm.silkToMaskMm],['孔环到阻焊开口',c.dfm.ringToMaskMm],['钻孔到钢网开口',c.dfm.drillToPasteMm]])row(name,value==null?'无过孔':value+' mm');
+  if(Object.keys(data.analysis.rails).length){heading('电源预算 · 估算电流');for(const [name,p] of Object.entries(data.analysis.rails))row(name,p.loadMa+' mA')}
+  box.append(el('p','装配、温升和实板功能待验证。','warn'));
+}
+function filter(){
+  const list=$('#items'),input=$('#query').value.trim().toLowerCase();list.replaceChildren();
+  if(tab==='checks')return validation(list);
+  if(tab==='pinout'){
+    for(const [key,p] of pinout){
+      const source=`${p.source}.${p.pin}`;
+      if(![key,source,p.name,p.label,p.net].join(' ').toLowerCase().includes(input))continue;
+      const btn=el('button','','entry pinrow');btn.dataset.key=key;btn.setAttribute('aria-pressed',selected===key);
+      const label=el('span',p.label);label.append(el('small',source));
+      btn.append(el('strong',key),label,el('b',p.net));btn.onclick=()=>select(selected===key?'':key);list.append(btn);
+    }
+    if(!list.children.length)list.append(el('p','无匹配项','empty'));
+    return;
+  }
+  const components=tab==='parts';
+  const keys=(components?Object.keys(parts):allNets).sort(collator.compare);
+  for(const key of keys){
+    const part=bom[key],metric=nets[key];
+    const match=components?[key,...Object.values(part)]:[key,...pins.filter(p=>p.net===key).map(p=>p.ref)];
+    if(!match.join(' ').toLowerCase().includes(input))continue;
+    const btn=el('button','',components?'entry':'entry network');btn.dataset.key=key;btn.setAttribute('aria-pressed',selected===key);
+    const label=components?part['Manufacturer Part']:metric?`${metric.lengthMm.toFixed(2)} mm`:'仅焊盘与铺铜';
+    const text=el('span',label);
+    text.append(el('small',components?[part['Supplier Part'],part.Value].filter(v=>v&&v!==label).join(' · '):metric?`最小线宽 ${metric.minWidthMm} mm · ${metric.vias} 孔`:''));
+    btn.append(el('strong',key),text);btn.onclick=()=>select(selected===key?'':key);list.append(btn);
+  }
+  if(!list.children.length)list.append(el('p','无匹配项','empty'));
+}
+function panel(key){
+  tab=key;select('');$('#query').value='';$('.filter').hidden=key==='checks';
+  $('#query').placeholder=key==='parts'?'位号、料号或型号':key==='pinout'?'排针、脚号、丝印或网络':'网络名或位号';
+  for(const btn of document.querySelectorAll('[data-tab]'))btn.setAttribute('aria-pressed',key===btn.dataset.tab);
+  filter();$('#items').scrollTop=0;
+}
+for(const btn of document.querySelectorAll('[data-tab]'))btn.onclick=()=>{panel(btn.dataset.tab);if(tab==='nets')view('route');if(tab==='pinout'&&mode==='sheet')view('silk');if(tab==='parts'&&mode==='route')view('assembly')};
+for(const btn of document.querySelectorAll('[data-mode]'))btn.onclick=()=>{if(btn.dataset.mode==='route'&&tab!=='pinout')panel('nets');else if(tab==='nets'||(tab==='pinout'&&btn.dataset.mode==='sheet'))panel('parts');view(btn.dataset.mode)};
+$('#clear').onclick=()=>select('');$('#query').oninput=()=>{select('');filter()};
+canvas.onclick=e=>{
+  const x=e.offsetX/canvas.clientWidth*(w+2)-1,y=e.offsetY/canvas.clientHeight*(h+2)-1;
+  let key='',distance=2;
+  const lookup=tab==='pinout'?'pinout':mode==='route'?'nets':'parts';
+  if(lookup==='pinout'){
+    for(const [id,row] of pinout){
+      const src=parts[row.source].pads.find(p=>p.pin===row.pin);
+      const d=Math.min(Math.hypot(x-row.xMm,y-row.yMm),Math.hypot(x-row.textXmm,y-row.textYmm),Math.hypot(x-src.xMm,y-src.yMm));
+      if(d<distance){distance=d;key=id}
+    }
+  }else{
+  for(const p of pins){const d=Math.hypot(x-p.xMm,y-p.yMm);if(d<distance){distance=d;key=lookup==='nets'?p.net:p.ref}}
+  if(lookup==='parts')for(const [ref,p] of entries){const d=Math.hypot(x-p.xMm,y-p.yMm);if(d<distance){distance=d;key=ref}}
+  }
+  if(!key)return select('');
+  if(tab!==lookup||$('#query').value)panel(lookup);
+  select(key);const active=$('.entry[aria-pressed=true]');if(active)active.scrollIntoView({block:'nearest'});
+};
+panel('parts');view('assembly');
+</script>
+</body>
+</html>

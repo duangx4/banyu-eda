@@ -1,0 +1,141 @@
+name = 'BanyuCore'
+title = 'BANYU   /   CORE      STM32F103C8T6     |     12 V DC   /   5 V   /   3V3       REV A'
+size = [64,42]
+keepouts = [[0,0,3,3],[61,0,3,3],[0,39,3,3],[61,39,3,3]]
+ground = 'GND'
+clearance = 0.185
+silkInset = {'LQFP-48_L7.0-W7.0-P0.50-LS9.0-BL'=0.12}
+priority = ['VIN12','V5','V33','SWCLK','SWDIO','NRST']
+widths = {VIN12=0.50,V5=0.40,V33=0.24,GND=0.24}
+legends = [
+  ['BANYU   /   CORE', 14,3,52],['STM32F103    R1',54,38,33],
+  ['12V IN',5,10.6,34],['-    +',5,19,32],['5V',8,33,32],['3V3',17,33,32],['RESET',28,36,30],
+  ['SWD',59.5,4.5,34],['UART',59.5,21,33],['I2C',43,2,34],['ADC',40,33.5,32],
+  ['G    5V   3V   G',12,24.6,26],['NO HOT PLUG',13,38,28],
+  ['3V',56,6.92,26],['CLK',56,9.46,26],['DIO',56,12,26],['RST',56,14.54,26],['G',56,17.08,26],
+  ['3V',56,24.19,26],['RX',56,26.73,26],['TX',56,29.27,26],['G',56,31.81,26],
+  ['3V   CL   DA    G',43,7.75,25],['G    A0    A1    A2    A3    3V',40,35.7,25]]
+
+[devices]
+# Supplier ID, manufacturer part, native footprint, sheet caption, optional search term.
+mcu = ['C8734','STM32F103C8T6','LQFP-48_L7.0-W7.0-P0.50-LS9.0-BL','STM32F103C8T6','STM32F103C8T6']
+buck = ['C86735','K7805-500R3','PWRM-TH_K78XX-500R3','K7805-500R3','K7805-500R3']
+ldo = ['C51118','AP2112K-3.3TRG1','SOT-25-5_L2.9-W1.6-P0.95-LS2.8-BL','AP2112K-3.3']
+input = ['C131337','B2B-PH-K-S(LF)(SN)','CONN-TH_B2B-PH-K-S','12 V DC']
+hdr4 = ['C124378','B-2100S04P-A110','HDR-TH_4P-P2.54-V-M','HDR 1x4']
+hdr5 = ['C124379','B-2100S05P-A110','HDR-TH_5P-P2.54-V-M','SWD 1x5']
+hdr6 = ['C124380','B-2100S06P-A110','HDR-TH_6P-P2.54-V_Z-211-0611-0021-001','ADC 1x6']
+red = ['C72037','17-21SURC/S530-A3/TR8','LED0805-R-RD','RED']
+sw = ['C318884','TS-1187A-B-A-B','SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5','RESET']
+c10 = ['C13585','CL31A106KBHNNNE','C1206','10u / 50V']
+c22 = ['C29277','CL21A226MPQNNNE','C0805','22u / 10V']
+c1 = ['C15849','CL10A105KB8NNNC','C0603','1u']
+c100n = ['C14663','CC0603KRX7R9BB104','C0603','100n']
+c10n = ['C1589','CL10B103KB8NNNC','C0603','10n','CL10B103KB8NNNC']
+c4 = ['C19666','CL10A475KO8NNNC','C0603','4.7u']
+r1 = ['C21190','0603WAF1001T5E','R0603','1k']
+r10 = ['C25804','0603WAF1002T5E','R0603','10k']
+r47 = ['C23162','0603WAF4701T5E','R0603','4.7k']
+
+[parts]
+# Each row supplies a device key, pin-number order, then x, y (mm) and angle.
+J1 = ['input','VIN12 GND',5,16,0]
+U2 = ['buck','VIN12 GND V5',15,13,180]
+C1 = ['c10','VIN12 GND',13.1,17.6,0]
+C2 = ['c22','V5 GND',18.3,17.6,180]
+U3 = ['ldo','V5 GND V5 - V33',25,16,270]
+C3 = ['c1','V5 GND',21.55,15.75,270]
+C4 = ['c1','V33 GND',28.45,15.75,270]
+R1 = ['r1','V5 LED5',8,26,270]
+D1 = ['red','LED5 GND',8,30,90]
+R2 = ['r1','V33 LED33',17,26,270]
+D2 = ['red','LED33 GND',17,30,90]
+U1 = ['mcu','V33 - - - - - NRST GND V33 PA0 PA1 PA2 PA3 - - - - - - BOOT1 - - GND V33 - - - - - TX RX - - SWDIO GND V33 SWCLK - - - - SCL SDA BOOT0 - - GND V33',41,20,270]
+C5 = ['c100n','V33 GND',38.95,13.65,0]
+C6 = ['c100n','V33 GND',43.05,26.35,180]
+C7 = ['c100n','V33 GND',47.5,17.95,270]
+C8 = ['c10n','V33 GND',34.55,20.55,90]
+C9 = ['c1','V33 GND',32.55,20.55,90]
+C10 = ['c4','V33 GND',34.5,16,90]
+R3 = ['r10','BOOT0 GND',40.9,11.55,0]
+R4 = ['r10','BOOT1 GND',39.5,26.25,180]
+R5 = ['r10','V33 NRST',30,25,0]
+C11 = ['c100n','NRST GND',33,25,90]
+SW1 = ['sw','NRST NRST GND GND',28,31,0]
+J2 = ['hdr5','V33 SWCLK SWDIO NRST GND',59.5,12,270]
+J3 = ['hdr4','V33 RX TX GND',59.5,28,270]
+J4 = ['hdr4','V33 SCL SDA GND',43,5,0]
+R6 = ['r47','V33 SCL',44.5,10,180]
+R7 = ['r47','V33 SDA',44.5,12,180]
+J5 = ['hdr6','GND PA0 PA1 PA2 PA3 V33',40,38.5,0]
+J6 = ['hdr4','GND V5 V33 GND',12,22,0]
+
+[manufacturers]
+mcu = 'ST(意法半导体)'
+buck = 'MORNSUN(金升阳)'
+ldo = 'DIODES(美台)'
+
+[pinNames]
+U1 = {'1'='VBAT','7'='NRST','8'='VSSA','9'='VDDA','20'='PB2','24'='VDD_1','30'='PA9','31'='PA10','34'='PA13','36'='VDD_2','37'='PA14','42'='PB6','43'='PB7','44'='BOOT0','48'='VDD_3'}
+U2 = {'1'='VIN','2'='GND','3'='+VO'}
+U3 = {'1'='VIN','2'='GND','3'='EN','4'='NC','5'='VOUT'}
+D1 = {'1'='A','2'='C'}
+D2 = {'1'='A','2'='C'}
+
+[refs]
+U1=[41,20]
+U2=[15,6.5]
+U3=[25,13]
+R1=[6.4,26]
+R2=[18.6,26]
+R3=[38,11.5]
+R4=[39.5,28]
+R5=[30,23.65]
+R6=[47.1,10]
+R7=[47.1,12]
+C1=[9.5,17.6]
+C2=[18,19.35]
+C3=[21.55,13.3]
+C4=[28.45,13.3]
+C5=[36.15,13.65]
+C6=[43.05,28]
+C7=[49.5,17.95]
+C8=[34.55,23]
+C9=[30.65,20.55]
+C10=[32.3,16]
+C11=[33,27.4]
+D1=[5.7,30]
+D2=[19.3,30]
+J6=[19,22]
+
+[sections]
+'01    DC INPUT   /   5 V' = ['J1','U2','C1','C2']
+'02    3.3 V   /   OUTPUT' = ['U3','C3','C4','J6']
+'03    POWER INDICATORS' = ['R1','D1','R2','D2']
+'04    MCU   /   INTERNAL CLOCK' = ['U1']
+'05    VDD   /   VDDA' = ['C5','C6','C7','C8','C9','C10']
+'06    BOOT   /   RESET' = ['R3','R4','R5','C11','SW1']
+'07    DEBUG   /   SERIAL   /   ANALOG' = ['J2','J3','J5']
+'08    I2C' = ['J4','R6','R7']
+
+[rails]
+VIN12 = [12,500,0]
+V5 = [5,500,150,'VIN12',0.80]
+V33 = [3.3,600,100,'V5',1.0]
+
+[limits]
+'U2.1' = [6.5,36]
+'U3.1' = [2.5,6]
+'U1.24' = [2.0,3.6]
+'U1.9' = [2.4,3.6]
+'C1.1' = [0,50]
+'C2.1' = [0,10]
+
+[led]
+R1 = ['D1',1000,2.0]
+R2 = ['D2',1000,2.0]
+
+[datasheets]
+mcu = 'https://www.st.com/resource/en/datasheet/stm32f103c8.pdf'
+buck = 'https://www.mornsun-power.com/public/uploads/pdf/K78xx-500R3.pdf'
+ldo = 'https://www.diodes.com/assets/Datasheets/AP2112.pdf'

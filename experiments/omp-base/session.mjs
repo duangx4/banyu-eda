@@ -22,6 +22,11 @@ export async function withPreviewSession(model, tool, use) {
   const names = tools.map(t => t.name);
   const policy = Array.isArray(tool) ? 'board' : tool.name;
   const budget = policy === 'board' ? names.length + 1 : policy === 'banyu_preview_555' ? 2 : 1;
+  return withToolSession(model, tools, use, promptFor(policy), budget, 180_000);
+}
+
+export async function withToolSession(model, tools, use, systemPrompt, budget, timeout) {
+  const names = tools.map(t => t.name);
   const settings = Settings.isolated({ "models.offline": true, "retry.enabled": false });
   const auth = await AuthStorage.create(":memory:");
   // The SDK needs a provider entry. Only the gateway transport handles real credentials.
@@ -35,7 +40,7 @@ export async function withPreviewSession(model, tool, use) {
     let rounds = 0;
     ({ session } = await createAgentSession({
       cwd, agentDir: cwd, settings, modelRegistry, model,
-      sessionManager: SessionManager.inMemory(cwd), deadline: Date.now() + 180_000,
+      sessionManager: SessionManager.inMemory(cwd), deadline: Date.now() + timeout,
       assertDispatchModel(active) {
         assert.ok(++rounds <= budget, "Exceeded the preview budget");
         for (const key of ["api", "provider", "baseUrl", "id"]) assert.equal(active[key], model[key]);
@@ -43,7 +48,7 @@ export async function withPreviewSession(model, tool, use) {
       bindProcessState: false, disableModelFallback: true, disableServerSideFallback: true,
       disableExtensionDiscovery: true, enableMCP: false, enableLsp: false, skipPythonPreflight: true,
       noContextFiles: true, skills: [], rules: [], slashCommands: [], promptTemplates: [],
-      systemPrompt: promptFor(policy),
+      systemPrompt,
       restrictToolNames: true, toolNames: names, allowRestrictedCustomTools: true,
       customTools: tools,
     }));
@@ -59,7 +64,7 @@ export async function withPreviewSession(model, tool, use) {
 export function promptFor(toolName) {
   switch (toolName) {
     case 'board':
-      return '你是板语。工程与范围已在本机选定。根据需求从只读检查中选择，每轮只调用一个工具，每项至多一次。只读时仅查所问，要求审板时查全部。要求改线时先定位目标，目标直角为零就停止，否则在提出方案前还需要检查回流路径和过孔制造间距。最后用中文简短总结。禁止猜测、批准或写入。';
+      return '你是板语。工程与范围已在本机选定。根据需求从只读检查中选择，每轮只调用一个工具，每项至多一次。只读时仅查所问，要求审板时查全部。布局先读取，移动或旋转先预览再查影响。要求改线时先定位目标，目标直角为零就停止，否则在提出方案前还需要检查回流路径和过孔制造间距。最后用中文简短总结。禁止猜测、批准或写入。';
     case "banyu_preview_j2":
       return "只预览 555 板 J2 侧插测试工况。题面明确给出 PHR-2 两脚网络和 +Y 内壁距 1 脚的毫米数时，按原文调用一次工具，反接也须如实提取。缺参时直接用中文追问线序和外壳尺寸。禁止猜测、批准或写入。";
     case "banyu_preview_pcb":

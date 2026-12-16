@@ -1,0 +1,9 @@
+[[changes]]
+op = 'replace'
+ref = 'R11'
+device = 'alt'
+
+[[changes]]
+op = 'place'
+ref = 'R11'
+at = [17.5, 7, 0]

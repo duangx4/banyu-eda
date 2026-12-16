@@ -53,6 +53,25 @@ test('unknown, repeated or parameterised checks never reach the host twice', asy
   }
 });
 
+test('layout previews and design reviews compose without exposing host data', async () => {
+  for (const [request, names] of [
+    ['预览 R4 向右移动 0.1 mm', ['layout','move','impact']],
+    ['检查物料和电源', ['bom','power']],
+  ]) {
+    let i = 0;
+    const catalog = Object.fromEntries(names.map(name => [name, name]));
+    const trace = await choose({ ...board, request, catalog }, async () => ({ items: 12 }), (_url, init) => {
+      const wire = JSON.parse(init.body);
+      for (const row of wire.input.filter(m => m.type === 'function_call_output'))
+        assert.deepEqual(JSON.parse(row.output), { items: 12 });
+      assert.ok(!init.body.includes('native-replay'));
+      const name = names[i++];
+      return stream(name ? { ...tool, name, id:`fc_${i}`, call_id:`call_${i}`, arguments:'{}' } : '完成');
+    });
+    assert.deepEqual(trace.tools,names);
+  }
+});
+
 test("OMP sends one restricted tool and returns matching output in round two", async () => {
   const wire = [];
   const trace = await runCase("ready", id, key, async (url, init) => {

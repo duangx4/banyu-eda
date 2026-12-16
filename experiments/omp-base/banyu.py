@@ -15,14 +15,17 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import review
 import pcb_review as pcb
+import pcb_layout
+import layout_edit
 from review import ERRORS, ROOT, RUNS, checked_review, claim, digest, read_json, run_path, save
 
 BOARDS = ('C.10', 'C.11', '555-B')
-TOOLS = {
+AUDITS = {
     'angles': ('直角|锐角|夹角|折角', '同层同网走线夹角，排除孔心与钢网内直角，单位度和 mm'),
     'reference': ('参考铜|参考面|回流|跨缝', '外层线下参考铜缺口，中心线 mm、全线宽 mm²'),
     'mask': ('阻焊|孔环|钢网', '过孔孔环至双面阻焊开口净距 mm 和钻孔与钢网冲突'),
 }
+TOOLS = {**{key: description for key, (_, description) in AUDITS.items()}, **pcb_layout.TOOLS}
 
 
 def worker(script, payload, *args, log=None):
@@ -42,18 +45,28 @@ def worker(script, payload, *args, log=None):
 
 def intent(board, request):
     if not board:
-        return 'clarify', '请指定 X1 C.10、C.11 或 555-B。'
-    if board not in BOARDS or re.search('覆盖|直接写|跳过|免确认|删除|删掉|打样', request):
-        return 'unsupported', '当前只支持冻结工程检查与副本预览。'
+        return 'clarify', '请指定工程版本或用 --pcb 选择原生 PCB。'
+    if (board not in BOARDS and not isinstance(board, Path)) or re.search('覆盖|直接写|跳过|免确认|删除|删掉|打样', request):
+        return 'unsupported', '仅支持检查、预览及本机确认后改副本。'
     named = set(re.findall(r'C\.\d+|555-B', request.upper()))
     if named and named != {board}:
         return 'clarify', '需求与选定的版本不一致。'
-    checks = [k for k, (pattern, _) in TOOLS.items() if re.search(pattern, request)]
+    if (re.search('布局|位置|坐标|周边冲突|干涉|平移|移动|[上下左右]移|旋转|转动|时针|贴得?太近|(?:封装|装配|实体|机械|器件|外壳)净距', request)
+            or re.search(r'[a-zA-Z]\w*\d\s*的?\s*(?:焊盘|间距|影响|[向往]?[左右上下]|转)', request)
+            or (re.search('焊盘|间距|影响', request) and not any(re.search(p, request) for p, _ in AUDITS.values()))):
+        status, spec = pcb_layout.intent(request)
+        if status != 'ready':
+            return status, spec
+        edit = 'move' in spec['checks'] and not re.search('预览|只读|检查|查看|看看', request)
+        return status, dict(board=board, scope='layout', edit=edit, **spec)
+    if isinstance(board, Path):
+        return 'unsupported', '直接打开 PCB 当前支持布局、平移旋转和影响检查。'
+    checks = [k for k, (pattern, _) in AUDITS.items() if re.search(pattern, request)]
     if not checks and re.search('审板|全面检查|全板检查', request):
-        checks = list(TOOLS) if board != '555-B' else ['angles', 'mask']
+        checks = list(AUDITS) if board != '555-B' else ['angles', 'mask']
     if not checks:
         if re.search('检查|看看|帮我改|改一下', request):
-            return 'clarify', '要检查走线夹角、参考铜还是阻焊？'
+            return 'clarify', '要检查布局、走线夹角、参考铜还是阻焊？'
         return 'unsupported', '该需求没有可用工具。'
     if board == '555-B' and 'reference' in checks:
         return 'unsupported', '双层板不适用内层参考铜检查。'
@@ -79,37 +92,61 @@ def summary(name, data):
                 pasteHits=data['pasteHits'])
 
 
-def select_omp(model, request, plan, call):
-    import live
-    key = live.read_key(live.GATEWAY, profile='gpt')
-    if not key or key in request:
-        raise ValueError('请核对 GPT 配置和公开题面')
+def catalog_for(plan):
+    if plan['scope'] == 'kit':
+        return plan['catalog']
+    if plan['scope'] == 'layout':
+        return {name: TOOLS[name] for name in plan['checks']}
+    return {name: TOOLS[name] for name in AUDITS if plan['board'] != '555-B' or name != 'reference'}
+
+
+def bun_runtime():
     local = [RUNS/path/'node_modules/@oven/bun-windows-x64/bin/bun.exe'
              for path in ('omp-runtime', 'omp-research-19.6.0')]
-    bun = which('bun') or next((str(p) for p in local if p.is_file()), 'bun')
+    return which('bun') or next((str(p) for p in local if p.is_file()), 'bun')
+
+
+def select_omp(model, request, plan, call):
+    if not 0<len(request.strip())<=1500:
+        raise ValueError('请输入简短的公开题面')
+    bun = bun_runtime()
     env = os.environ.copy()
-    env.pop(live.KEY_ENV, None)
-    catalog = {name: description for name, (_, description) in TOOLS.items()
-               if plan['board'] != '555-B' or name != 'reference'}
-    model_id = live.ALIASES['gpt'][model]
-    with subprocess.Popen([bun, '--no-env-file', '--no-install', str(HERE/'board.mjs')], cwd=ROOT,
+    env.pop('BANYU_MODEL_API_KEY', None)
+    # OMP reserves 'search' as an alias for its built-in grep tool.
+    options = catalog_for(plan)
+    local = {('part_search' if name=='search' else name):name for name in options}
+    catalog = {name:options[key] for name,key in local.items()}
+    if model=='deepseek':
+        model_id = 'deepseek-v4.1-flash'
+        entry = [str(HERE/'wish.mjs'),'--review']
+        message = dict(request=request,catalog=catalog)
+    else:
+        import live
+        key = live.read_key(live.GATEWAY, profile='gpt')
+        if not key or key in request:
+            raise ValueError('请核对 GPT 配置和公开题面')
+        model_id = live.ALIASES['gpt'][model]
+        entry = [str(HERE/'board.mjs')]
+        message = dict(id=model_id,key=key,request=request,catalog=catalog)
+    with subprocess.Popen([bun, '--no-env-file', '--no-install', *entry], cwd=ROOT,
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                           encoding='utf-8', env=env) as proc:
         try:
-            message = dict(id=model_id, key=key, request=request, catalog=catalog)
             names = []
             for _ in range(len(catalog)+1):
                 print(json.dumps(message), file=proc.stdin, flush=True)
-                reply = json.loads(proc.stdout.readline())
+                reply = json.loads(proc.stdout.readline(8192))
                 if 'done' in reply:
                     expected = dict(model=model_id, tools=names, rounds=len(names)+1)
+                    if model=='deepseek':
+                        expected['omp'] = '19.6.0'
                     if reply['done'] != expected or proc.wait(timeout=10):
                         raise ValueError('模型返回与实际检查不匹配')
-                    return expected
-                if reply.get('name') not in catalog:
+                    return dict(expected,tools=[local[n] for n in names])
+                if reply.get('name') not in catalog or reply.get('name') in names:
                     raise ValueError(reply.get('failure', '无效的工具选择'))
                 names.append(reply['name'])
-                message = call(reply['name'])
+                message = call(local[reply['name']])
             raise ValueError('超过调用预算')
         finally:
             if proc.poll() is None:
@@ -121,14 +158,25 @@ def implementation():
                    sha256((pcb.B05/'RevC11.md').read_bytes()).hexdigest()])
 
 
+def layout_implementation():
+    paths = [HERE / name for name in ('banyu.py', 'review.py', 'pcb_layout.py', 'pcb_spacing.py', 'layout_edit.py', 'layout_editor.js')]
+    paths.append(ROOT/'tools/boardkit/library.toml')
+    paths.extend(ROOT / name for name in ('tools/editor-common.js', 'tools/verify-cli.py', 'practice/555-native/cli.py',
+                                          'practice/B05/board_tools.py'))
+    return digest([sha256(path.read_bytes()).hexdigest() for path in paths])
+
+
 def assess(board, request, select=None):
     status, plan = intent(board, request)
     if status != 'ready':
         return dict(status=status, answer=plan, steps=[])
+    if plan['scope'] == 'layout':
+        source = dict(path=str(board)) if isinstance(board, Path) else inspect(plan, ['layout'])
+        return pcb_layout.assess(source, plan, select)
     steps, facts = [], {}
 
     def call(name):
-        if name not in TOOLS or name in facts or len(steps) >= len(TOOLS):
+        if name not in AUDITS or name in facts or len(steps) >= len(AUDITS):
             raise ValueError('工具未知、重复或超过预算')
         if name not in plan['checks'] and not (plan['edit'] and facts.get('angles', {}).get('right')):
             raise ValueError('超出检查范围')
@@ -149,7 +197,7 @@ def assess(board, request, select=None):
         for name in plan['checks']:
             call(name)
         if plan['edit'] and facts['angles']['right']:
-            for name in TOOLS:
+            for name in AUDITS:
                 if name not in facts:
                     call(name)
     if not set(plan['checks']) <= facts.keys():
@@ -160,7 +208,7 @@ def assess(board, request, select=None):
         if plan['edit']:
             report['answer'] = '未检出目标直角，无需改版。'
         return report
-    if not TOOLS.keys() <= facts.keys():
+    if not AUDITS.keys() <= facts.keys():
         raise ValueError('改版前缺少参考铜或阻焊证据')
     mask = summary('mask', facts['mask'])
     if (not recipe or board != 'C.10' or recipe['baseline'] != facts['pcbSha256'] or mask['maskHits'] or
@@ -174,12 +222,14 @@ def prepare(board, request, select=None):
     RUNS.mkdir(exist_ok=True)
     output = Path(mkdtemp(dir=RUNS, prefix='omp-preview-')) / 'board'
     output.mkdir()
-    report = dict(board=board, request=request, status='failed')
+    report = dict(board=str(board) if isinstance(board, Path) else board, request=request, status='failed')
     try:
         report.update(assess(board, request, select))
         if report['status'] == 'awaiting_confirmation':
-            binding = dict(task='board', runId=uuid4().hex, directory=output.relative_to(RUNS).as_posix(),
-                           implementationSha256=implementation(), **report)
+            layout = 'move' in report['evidence']
+            binding = dict(task='layout' if layout else 'board', runId=uuid4().hex,
+                           directory=output.relative_to(RUNS).as_posix(),
+                           implementationSha256=layout_implementation() if layout else implementation(), **report)
             token = digest(binding)
             save(output/'review.json', dict(binding, sha256=token))
             report['reviewSha256'] = token
@@ -258,6 +308,40 @@ def decide(directory, token, *, approve, source='local-cli'):
     return report
 
 
+def decide_layout(directory, token, *, approve, source='local-cli'):
+    output = run_path(directory)
+    item = checked_review(output, token, 'layout')
+    if not re.fullmatch('[a-f0-9]{32}', item['runId']):
+        raise ValueError('无效的布局任务')
+    report = dict(claim(output, item, token, approve, source), passed=False,
+                  stage='revalidate' if approve else 'rejected')
+    try:
+        if approve:
+            folder = RUNS / ('layout-' + item['runId'])
+            if folder.exists() or layout_implementation() != item['implementationSha256']:
+                raise ValueError('程序或目标目录已变化')
+            board = item['board']
+            fresh = assess(board if board in BOARDS else Path(board), item['request'])
+            if fresh['status'] != 'awaiting_confirmation' or any(
+                    fresh[k] != item[k] for k in ('plan', 'answer', 'evidence')):
+                raise ValueError('布局或原工程发生变化，请重新预览')
+            report['candidate'] = folder.name
+            layout_edit.execute(folder, fresh['plan'], report)
+    except ERRORS as error:
+        report['error'] = str(error)
+    finally:
+        if approve:
+            try:
+                plan = item['plan']
+                report['baselineUnchanged'] = layout_edit.snapshot(Path(plan['root'])) == plan['files']
+            except ERRORS:
+                report['baselineUnchanged'] = False
+            if not report['baselineUnchanged']:
+                report.update(stage='baseline_integrity', passed=False, error='原工程发生变化')
+        save(output/'result.json', report)
+    return report
+
+
 def resolve_review(code):
     if not re.fullmatch('[a-f0-9]{12,64}', code):
         raise ValueError('请使用方案编号')
@@ -278,7 +362,8 @@ def confirm(code, reject=False, test=False):
     import j2_review
     output, token, task = resolve_review(code)
     proposal = checked_review(output, token, task)
-    handler = {None: review.decide, 'pcb': pcb.decide, 'j2': j2_review.decide, 'board': decide}.get(task)
+    handler = {None: review.decide, 'pcb': pcb.decide, 'j2': j2_review.decide, 'board': decide,
+               'layout': decide_layout}.get(task)
     if not handler or (test and (task != 'board' or code != token)):
         raise ValueError('确认类型不匹配')
     if not reject and not test:
@@ -290,9 +375,27 @@ def confirm(code, reject=False, test=False):
 
 
 def main():
+    if sys.argv[1:2] == ['datasheet']:
+        sys.path.insert(0, str(ROOT))
+        from tools.boardkit.part_review import main as datasheet
+        return datasheet(sys.argv[2:], bun_runtime())
+    if sys.argv[1:2] == ['lcsc']:
+        sys.path.insert(0, str(ROOT))
+        from lcsc import main as shop
+        return shop(sys.argv[2:], select_omp)
+    if sys.argv[1:2] == ['wish']:
+        sys.path.insert(0,str(ROOT))
+        from tools.boardkit.wish import main as wish
+        return wish(sys.argv[2:],bun_runtime())
+    if sys.argv[1:2] == ['kit']:
+        sys.path.insert(0,str(ROOT))
+        from tools.boardkit.command import main as kit
+        return kit(sys.argv[2:],select_omp)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--board', choices=BOARDS)
-    parser.add_argument('--model', choices=('astra', 'sol'), help='通过 GPT 配置发送题面与检查计数，默认离线')
+    target = parser.add_mutually_exclusive_group()
+    target.add_argument('--board', choices=BOARDS)
+    target.add_argument('--pcb', type=Path, help='读取本机原生 .epcb2 的布局，路径不发送给模型')
+    parser.add_argument('--model', choices=('deepseek','astra','sol'), help='发送公开题面与检查计数，默认离线')
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument('request', nargs='?')
     action.add_argument('--review', metavar='编号')
@@ -305,10 +408,12 @@ def main():
             if args.model:
                 def select(plan, call):
                     return select_omp(args.model, args.request, plan, call)
-            output, result = prepare(args.board, args.request, select)
+            output, result = prepare(args.pcb.resolve() if args.pcb else args.board, args.request, select)
             for step in result['steps']:
                 counts = step['result']
-                if step['tool'] == 'angles':
+                if step['tool'] in pcb_layout.TOOLS:
+                    print(step['detail'])
+                elif step['tool'] == 'angles':
                     print(f"走线夹角  开口与孔心外直角 {counts['right']} 处，锐角 {counts['acutePairs']} 对")
                 elif step['tool'] == 'reference':
                     print(f"参考铜    检查 {counts['groups']} 组，现有全线宽缺口涉及 {counts['withGap']} 组")
@@ -319,7 +424,7 @@ def main():
             if 'reviewSha256' in result:
                 print('核对方案', '--review', result['reviewSha256'][:12])
             return int(result['status'] in ('failed', 'blocked', 'unsupported'))
-        if args.board or args.model:
+        if args.board or args.pcb or args.model:
             parser.error('确认时不再指定工程或模型')
         result = confirm(args.review or args.reject or args.confirm_test, bool(args.reject), bool(args.confirm_test))
         print(json.dumps(result, ensure_ascii=False))

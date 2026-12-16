@@ -1,0 +1,77 @@
+# Job.schematic checks the live supplier/MPN/footprint and pin names.
+# Project screening targets in mm. These are not supplier or fabrication tolerances.
+[spacing]
+body = 0.5
+pad = 0.25
+edge = 0.25
+
+[spacing.footprints]
+'PWRM-TH_K78XX-500R3' = 2.0
+
+[devices]
+ph2 = ['C131337','B2B-PH-K-S(LF)(SN)','CONN-TH_B2B-PH-K-S','DC IN']
+hdr3 = ['C124376','B-2100S03P-A110','HDR-TH_3P-P2.54-V-M-1','OUTPUT']
+hdr5 = ['C124379','B-2100S05P-A110','HDR-TH_5P-P2.54-V-M','SWD']
+hdr12 = ['C49423287','B-2100S12P-A110','HDR-TH_12P-P2.54-V-M','HDR 1x12','B-2100S12P-A110']
+buck = ['C86735','K7805-500R3','PWRM-TH_K78XX-500R3','K7805-500R3','K7805-500R3']
+ldo = ['C51118','AP2112K-3.3TRG1','SOT-25-5_L2.9-W1.6-P0.95-LS2.8-BL','AP2112K-3.3']
+f103 = ['C8734','STM32F103C8T6','LQFP-48_L7.0-W7.0-P0.50-LS9.0-BL','STM32F103C8T6','STM32F103C8T6']
+led = ['C72037','17-21SURC/S530-A3/TR8','LED0805-R-RD','RED']
+button = ['C318884','TS-1187A-B-A-B','SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5','RESET']
+10u = ['C13585','CL31A106KBHNNNE','C1206','10u / 50V']
+22u = ['C29277','CL21A226MPQNNNE','C0805','22u / 10V']
+1u = ['C15849','CL10A105KB8NNNC','C0603','1u']
+100n = ['C14663','CC0603KRX7R9BB104','C0603','100n']
+10n = ['C1589','CL10B103KB8NNNC','C0603','10n','CL10B103KB8NNNC']
+4u7 = ['C19666','CL10A475KO8NNNC','C0603','4.7u']
+1000 = ['C21190','0603WAF1001T5E','R0603','1k']
+10000 = ['C25804','0603WAF1002T5E','R0603','10k']
+
+[manufacturers]
+f103 = 'ST(意法半导体)'
+buck = 'MORNSUN(金升阳)'
+ldo = 'DIODES(美台)'
+
+[datasheets]
+f103 = 'https://www.st.com/resource/en/datasheet/stm32f103c8.pdf'
+buck = 'https://www.mornsun-power.com/public/uploads/pdf/K78xx-500R3.pdf'
+ldo = 'https://www.diodes.com/assets/Datasheets/AP2112.pdf'
+
+[pins]
+buck = 'VIN GND +VO'
+ldo = 'VIN GND EN NC VOUT'
+led = 'A C'
+f103 = '''VBAT PC13-TAMPER-RTC PC14-OSC32_IN PC15-OSC32_OUT PD0-OSC_IN PD1-OSC_OUT NRST VSSA VDDA PA0-WKUP PA1 PA2
+PA3 PA4 PA5 PA6 PA7 PB0 PB1 PB2 PB10 PB11 VSS_1 VDD_1
+PB12 PB13 PB14 PB15 PA8 PA9 PA10 PA11 PA12 PA13 VSS_2 VDD_2
+PA14 PA15 PB3 PB4 PB5 PB6 PB7 BOOT0 PB8 PB9 VSS_3 VDD_3'''
+
+[regulators.'K7805-500R3']
+device = 'buck'
+input = 12
+output = 5
+range = [6.5,36]
+capacity = 500
+efficiency = 0.8
+caps = ['10u','22u']
+
+[regulators.'AP2112K-3.3']
+device = 'ldo'
+input = 5
+output = 3.3
+range = [3.6,6]
+capacity = 600
+efficiency = 1
+caps = ['1u','1u']
+
+[processors.STM32F103C8T6]
+device = 'f103'
+vdd = 3.3
+range = [2,3.6]
+positive = ['VDD_1','VDD_2','VDD_3','VDDA','VBAT']
+negative = ['VSS_1','VSS_2','VSS_3','VSSA']
+debug = ['PA14','PA13','NRST']
+pullDown = ['BOOT0','PB2']
+reset = 'NRST'
+silkInset = 0.12
+pinOneSide = 0 # At native zero rotation, pin 1 starts on the bottom edge.

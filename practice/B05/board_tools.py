@@ -97,6 +97,10 @@ def scan(folder, name, tools, scope):
 
 
 def measure(board, tools, scope):
+    if tools == ['layout'] and scope == 'layout':
+        folder, name = frozen(board)
+        pcb = folder / name / 'pcb/PCB1.epcb2'
+        return dict(path=str(pcb), pcbSha256=sha256(pcb.read_bytes()).hexdigest())
     require(__debug__ and scope in ('all', 'power') and tools and set(tools) <= {'angles', 'reference', 'mask'},
             'invalid measurement request')
     folder, name = frozen(board)

@@ -1,0 +1,48 @@
+name = 'RailCheck'
+title = 'RAIL CHECK     /     5 V   +   3V3     |     POWER INDICATOR     REV A'
+size = [32,20]
+ground = 'RETURN'
+priority = ['AUX','LOGIC']
+widths = {AUX=0.30,LOGIC=0.30,RETURN=0.25}
+legends = [['RAIL CHECK',16,2,38],['5V',26,4,30],['3V3',26,16,30],['5',7,7.46,28],['G',7,10,28],['3',7,12.54,28]]
+
+[devices]
+header = ['C124376','B-2100S03P-A110','HDR-TH_3P-P2.54-V-M-1','POWER']
+red = ['C72037','17-21SURC/S530-A3/TR8','LED0805-R-RD','RED']
+r = ['C21190','0603WAF1001T5E','R0603','1k']
+alt = ['C25804','0603WAF1002T5E','R0603','10k']
+cap = ['C14663','CC0603KRX7R9BB104','C0603','100n']
+
+[parts]
+P7 = ['header','AUX RETURN LOGIC',4,10,270]
+R11 = ['r','AUX HIGH',17,7,0]
+R12 = ['r','LOGIC LOW',17,13,0]
+LED1 = ['red','HIGH RETURN',26,7,180]
+LED2 = ['red','LOW RETURN',26,13,180]
+C20 = ['cap','AUX RETURN',11,7,270]
+C21 = ['cap','LOGIC RETURN',11,13,90]
+
+[sections]
+'01    INPUT' = ['P7','C20','C21']
+'02    LEDS' = ['R11','LED1','R12','LED2']
+
+[pinNames]
+LED1 = {'1'='A','2'='C'}
+LED2 = {'1'='A','2'='C'}
+
+[rails]
+AUX = [5,20,0]
+LOGIC = [3.3,20,0]
+
+[led]
+R11 = ['LED1',1000,2.0]
+R12 = ['LED2',1000,2.0]
+
+[refs]
+R11 = [17,5.5]
+R12 = [17,14.5]
+C20 = [13,7]
+C21 = [13,13]
+P7 = [4,4.5]
+LED1 = [22,7]
+LED2 = [22,13]
