@@ -106,6 +106,33 @@ class TaskTests(unittest.TestCase):
         for value in ('1 脚 V12','2 脚 GND','127.24 mA','305.375 mW','223.21 mW','余量 5 mm','48 脚','VBAT'):
             self.assertIn(value,text.getvalue())
 
+    def test_host_records_one_resume_and_blocks_unfinished_plans(self):
+        self.filled()
+        with patch.object(wish,'RUNS',self.root),patch.object(wish.subprocess,'Popen') as spawn,\
+                patch.object(wish,'attempt') as attempt,redirect_stdout(StringIO()):
+            worker = spawn.return_value.__enter__.return_value
+            worker.wait.return_value = 0
+            worker.poll.return_value = 0
+            def respond(actions):
+                worker.stdin = StringIO()
+                steps = [dict(model=wish.MODEL,omp='19.6.0',round=i,name=name,args=args)
+                         for i,(name,args) in enumerate(actions.items(),1)]
+                done = dict(model=wish.MODEL,omp='19.6.0',tools=list(actions),continuedAfter=1)
+                worker.stdout = StringIO(''.join(json.dumps(msg)+'\n' for msg in [*steps,dict(done=done)]))
+            respond({'supply':PLAN['supply']})
+            with self.assertRaisesRegex(ValueError,'续问后'):
+                tasks.plan(self.task,2,'mock')
+            stopped = tasks.current(self.task)
+            self.assertEqual(stopped['status'],'blocked')
+            self.assertNotIn('proposal',stopped)
+            respond({**PLAN,'trial':{}})
+            complete = tasks.plan(self.task,stopped['revision'],'mock')
+            self.assertEqual(complete['status'],'awaiting_confirmation')
+            self.assertEqual(complete['planning']['continuedAfter'],1)
+            self.assertEqual(complete['planning']['tools'],[*PLAN,'trial'])
+            self.assertEqual(complete['proposal']['plan'],PLAN)
+            attempt.assert_not_called()
+
     def test_missing_conflicting_and_unknown_inputs_do_not_call_model(self):
         with patch.object(wish,'run') as model:
             with self.assertRaises(ValueError):

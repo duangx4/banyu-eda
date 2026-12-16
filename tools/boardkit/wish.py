@@ -270,6 +270,17 @@ class Designer:
         return result
 
 
+def checked_trace(done,steps,build):
+    expected = dict(model=MODEL,omp='19.6.0',tools=[step['name'] for step in steps])
+    if 'continuedAfter' in done:
+        position = done['continuedAfter']
+        require(not build and type(position) is int and 1<=position<=min(13,len(steps)) and len(steps)+2<=16
+                and steps[position-1]['result']['status'] in ('selected','ready'),'规划续问记录或轮数不符')
+        expected['continuedAfter'] = position
+    require(done==expected,'模型调用与本机执行不符')
+    return expected
+
+
 def run(bun,request,build,*,facts=None,approved=None):
     require(0<len(request.strip())<=1500,'请输入简短的公开题面')
     RUNS.mkdir(exist_ok=True)
@@ -304,11 +315,12 @@ def run(bun,request,build,*,facts=None,approved=None):
                     require(line.endswith('\n'),'OMP 会话中断')
                     call = json.loads(line)
                     if 'done' in call:
-                        expected = dict(model=MODEL,omp='19.6.0',tools=[step['name'] for step in log['steps']])
-                        require(call['done']==expected and proc.wait(timeout=10)==0,'模型调用与本机执行不符')
-                        require(agent.finished,'模型未完成设计或追问')
+                        expected = checked_trace(call['done'],log['steps'],build)
+                        require(proc.wait(timeout=10)==0,'OMP 会话异常退出')
+                        log.update(expected)
+                        require(agent.finished,'规划续问后仍未完成设计或追问' if 'continuedAfter' in expected else '模型未完成设计或追问')
                         require(implementation()==source,'运行期间程序或器件库变化')
-                        log.update(expected,**agent.finished)
+                        log.update(agent.finished)
                         return log
                     require(call.get('round')==i and i<16 and call.get('model')==MODEL and call.get('omp')=='19.6.0',
                             call.get('failure','模型身份、版本或轮数不符'))

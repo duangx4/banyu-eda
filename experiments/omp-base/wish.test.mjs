@@ -53,6 +53,72 @@ function reply(name, args, id='a') {
   return {model:'deepseek-v4.1-flash',choices:[{message,finish_reason:name?'tool_calls':'stop'}]};
 }
 
+const supply=()=>reply('supply',{vin:12,stages:'K7805-500R3 AP2112K-3.3',output:true});
+
+test('an early planning stop preserves selected modules and resumes once inside OMP',async()=>{
+  const stop=reply();
+  stop.choices[0].message.content='unverified prose';
+  const queue=[supply(),stop,reply('controller',{part:'STM32F103C8T6',pins:'all'},'b'),
+    reply('indicators',{volts:'5 3.3',ohms:1000},'c'),reply('layout',{side:'left',turn:0,pitch:18,margin:0},'d'),
+    reply('trial',{},'e'),reply()];
+  const sent=[],steps=[];
+  const trace=await design('公开试题',async call=>{
+    steps.push(call);
+    if(call.name==='trial')return {status:'planned'};
+    if(call.name==='layout')return {status:'ready'};
+    return {status:'selected',modules:steps.map(item=>item.name)};
+  },async body=>{sent.push(body);return queue.shift()});
+  expect(trace.continuedAfter).toBe(1);
+  expect(trace.tools).toEqual(['supply','controller','indicators','layout','trial']);
+  expect(steps.map(call=>call.round)).toEqual([1,2,3,4,5]);
+  expect(sent).toHaveLength(7);
+  expect(sent[2].messages.slice(0,-1)).toEqual(sent[1].messages);
+  expect(sent[2].messages.at(-1).content).toContain('尚未收到完整规划');
+  expect(JSON.stringify(sent)).not.toContain('unverified prose');
+});
+
+test('a second stop ends planning and does not execute more tools',async()=>{
+  let sent=0;
+  const trace=await design('公开试题',async()=>({status:'selected'}),async()=>++sent===1?supply():reply());
+  expect(sent).toBe(3);
+  expect(trace.tools).toEqual(['supply']);
+  expect(trace.continuedAfter).toBe(1);
+});
+
+test('only an incomplete read-only plan may receive the reminder',async()=>{
+  for(const [status,build] of [['clarify',false],['planned',false],['invalid',false],['ready',true],['blocked',true]]){
+    let sent=0;
+    const trace=await design('公开试题',async()=>({status}),async()=>++sent===1?supply():reply(),build);
+    expect(sent).toBe(2);
+    expect(trace.continuedAfter).toBeUndefined();
+  }
+  let executed=0;
+  await expect(design('公开试题',async()=>{executed++;return {status:'planned'}},async()=>supply())).rejects.toThrow();
+  expect(executed).toBe(1);
+});
+
+test('a transport error or wrong model after a selection is never a planning stop',async()=>{
+  for(const transportError of [true,false]){
+    let sent=0;
+    await expect(design('公开试题',async()=>({status:'selected'}),async()=>{
+      if(++sent===1)return supply();
+      if(transportError)throw Error('offline');
+      return {...reply(),model:'other'};
+    })).rejects.toThrow();
+    expect(sent).toBe(2);
+  }
+});
+
+test('a planning reminder cannot extend the sixteen request budget',async()=>{
+  let sent=0;
+  const trace=await design('公开试题',async()=>({status:'selected'}),async()=>{
+    if(++sent===15)return reply();
+    return reply('supply',{vin:12,stages:'',output:false},String(sent));
+  });
+  expect(sent).toBe(15);
+  expect(trace.continuedAfter).toBeUndefined();
+});
+
 test('approved task only exposes trial, bounded repair and clarification',async()=>{
   const queue = [reply('trial',{}),reply('repair',{action:'first',net:'PA12'},'b'),reply('trial',{},'c'),reply()];
   const responses = [{status:'failed',net:'PA12',actions:['first']},{status:'ready'},{status:'verified'}];

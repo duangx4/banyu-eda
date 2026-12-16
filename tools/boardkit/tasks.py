@@ -96,7 +96,10 @@ def run_model(bun,state,proposal=None):
 
 
 def summary(log):
-    return {key:log[key] for key in ('session','model','omp','tools','elapsedSec','status')}
+    result = {key:log[key] for key in ('session','model','omp','tools','elapsedSec','status')}
+    if 'continuedAfter' in log:
+        result['continuedAfter'] = log['continuedAfter']
+    return result
 
 
 def propose(state,plan):

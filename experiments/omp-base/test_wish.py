@@ -30,6 +30,18 @@ class DesignTests(unittest.TestCase):
             self.assertIn(agent.step(key,args)['status'],('selected','ready'))
         return agent
 
+    def test_planning_continuation_is_bound_to_a_valid_local_step_and_the_budget(self):
+        steps = [dict(name='supply',result={'status':'selected'}),dict(name='trial',result={'status':'planned'})]
+        done = dict(model=wish.MODEL,omp='19.6.0',tools=['supply','trial'],continuedAfter=1)
+        self.assertEqual(wish.checked_trace(done,steps,False),done)
+        for invalid in [0,True,2,3,1.0]:
+            with self.assertRaises(ValueError):
+                wish.checked_trace(dict(done,continuedAfter=invalid),steps,False)
+        with self.assertRaises(ValueError):
+            wish.checked_trace(done,steps,True)
+        with self.assertRaises(ValueError):
+            wish.checked_trace(dict(done,tools=['supply']*15),steps[:1]*15,False)
+
     def test_rotations_and_power_sides(self):
         for turn in (0,90,180,270):
             for side in ('left','right'):

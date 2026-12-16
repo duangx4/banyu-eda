@@ -11,6 +11,8 @@ import { classifyModel } from '@oh-my-pi/pi-catalog/compat/taxonomy';
 const id = 'deepseek-v4.1-flash', provider = 'opencode-go', api = 'banyu-go';
 const baseUrl = 'https://opencode.ai/inference/go/v1';
 const budget = 16, deadline = 2_700_000;
+const terminal = new Set(['planned','verified','blocked','clarify']);
+const reminder = '本机尚未收到完整规划。保留已选模块，继续调用下一个必要工具，直到 trial 返回 planned 或需要 clarify。每轮只调用一个工具。';
 const definitions = {
   supply: ['定义输入直流电压 vin 和按顺序串接的降压器 stages（空格分隔，直供填空字符串）。K7805-500R3 接12出5，AP2112K-3.3 接5出3.3。output 为额外引出低压电源排针。', {vin:'number',stages:'string',output:'boolean'}],
   controller: ['选择主控及接口。当前支持 STM32F103C8T6，内部时钟，VBAT 并 3.3V，含启动和复位电路。pins=all 引出所有物理脚并标注丝印，swd 只装调试排针。', {part:'string',pins:'string'}],
@@ -90,7 +92,7 @@ export function design(request, inspect, send, build=false, resume=false) {
     return runTools(request,inspect,send,true,{trial,repair,clarify},system,budget,deadline);
   }
   const system = prompt + (build ? ' 本次允许独立试建。' : ' 本次只做规划。');
-  return runTools(request,inspect,send,build,definitions,system,budget,deadline);
+  return runTools(request,inspect,send,build,definitions,system,budget,deadline,!build);
 }
 
 export async function citeSheet(request,send) {
@@ -109,20 +111,23 @@ export async function citeSheet(request,send) {
   return {...trace,citations};
 }
 
-async function runTools(request,inspect,send,build,allowed,system,rounds,timeout) {
+async function runTools(request,inspect,send,build,allowed,system,rounds,timeout,planning=false) {
   const model = { id, name:id, api, provider, baseUrl, identity:classifyModel(provider,id,{lenient:true}),
     compat:{}, reasoning:false, input:['text'], contextWindow:32768, maxTokens:1024,
     cost:{ input:0, output:0, cacheRead:0, cacheWrite:0 } };
   const trace = [], calls = [];
+  let lastStatus,continuedAfter;
   const tools = Object.entries(allowed).map(([name, [description, fields]]) => ({
     name, label:name, description, approval:build && name==='trial' ? 'write' : 'read', strict:true,
     parameters:type({...fields, '+':'reject'}),
     async execute(_id, args) {
+      assert.ok(!terminal.has(lastStatus));
       const original = calls.at(-1);
       assert.equal(calls.length, trace.length + 1);
       assert.equal(original.name,name);
       assert.deepEqual(args,original.arguments);
       const details = await inspect({name,args,round:trace.length+1,model:id,omp:version});
+      lastStatus=details.status;
       trace.push(name);
       return {content:[{type:'text',text:JSON.stringify(details)}], details};
     },
@@ -139,9 +144,11 @@ async function runTools(request,inspect,send,build,allowed,system,rounds,timeout
         function:{name:call.name,arguments:JSON.stringify(call.arguments)}}]},
         {role:'tool',tool_call_id:call.id,content:result.content[0].text});
     }
+    if(continuedAfter!==undefined)messages.splice(2+2*continuedAfter,0,{role:'user',content:reminder});
     const data = await send({model:id,messages,tools:Object.entries(allowed).map(wireTool),
       stream:false,thinking:{type:'disabled'},temperature:0,max_tokens:model.maxTokens},signal);
     const block = decode(data,allowed), tool = block.type==='toolCall';
+    assert.ok(!tool || !terminal.has(lastStatus));
     if (tool) calls.push(block);
     const usage = {input:data.usage?.prompt_tokens || 0, output:data.usage?.completion_tokens || 0,
       totalTokens:data.usage?.total_tokens || 0,cacheRead:0,cacheWrite:0,cost:{...model.cost,total:0}};
@@ -162,12 +169,22 @@ async function runTools(request,inspect,send,build,allowed,system,rounds,timeout
     return stream;
   },provider);
   await withToolSession(model,tools,async session => {
-    await session.prompt(request);
-    if (failure) throw failure;
-    assert.equal(session.state.messages.at(-1)?.stopReason,'stop');
-    assert.equal(trace.length,calls.length);
+    async function turn(text) {
+      await session.prompt(text);
+      if (failure) throw failure;
+      assert.equal(session.state.messages.at(-1)?.stopReason,'stop');
+      assert.equal(trace.length,calls.length);
+    }
+    await turn(request);
+    // Reserve one tool call and the final answer in the original session budget.
+    if (planning && ['selected','ready'].includes(lastStatus) && trace.length+3<=rounds) {
+      continuedAfter=trace.length;
+      await turn(reminder);
+    }
   },system,rounds,timeout);
-  return {model:id,omp:version,tools:trace};
+  const result={model:id,omp:version,tools:trace};
+  if(continuedAfter!==undefined)result.continuedAfter=continuedAfter;
+  return result;
 }
 
 if (import.meta.main) {
