@@ -375,6 +375,10 @@ def confirm(code, reject=False, test=False):
 
 
 def main():
+    if sys.argv[1:2] == ['handoff']:
+        sys.path.insert(0, str(ROOT))
+        from tools.boardkit.handoff import main as handoff
+        return handoff(sys.argv[2:])
     if sys.argv[1:2] == ['task']:
         sys.path.insert(0, str(ROOT))
         from tools.boardkit.task_cli import main as tasks
