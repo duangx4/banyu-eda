@@ -75,6 +75,10 @@ async def exercise(client, send, *, retry_test=False):
     definitions = [{'type': 'function', 'function': dict(name=tool.name, description=tool.description,
                                                           parameters=tool.inputSchema)}
                    for tool in (await client.list_tools()).tools if tool.name in TOOLS]
+    for entry in definitions:
+        if entry['function']['name'] == 'banyu_verify_board':
+            entry['function'].update(description='对合成题的已授权候选做独立复验，客户端固定源工程。',
+                                     parameters={'type': 'object', 'properties': {}, 'additionalProperties': False})
     messages = [{'role': 'system', 'content': '只使用给定工具处理合成练习板。每轮只调用一个工具。不得猜测通过。'
                  '新副本需要再调用 banyu_verify_board。最终文本必须只含一个英文单词 passed 或 failed，无标点、格式或解释。'},
                 {'role': 'user', 'content': QUESTION}]
@@ -142,7 +146,9 @@ async def exercise(client, send, *, retry_test=False):
                     assert reply['status'] == 'unavailable' and '层号' in reply['message']
                     result['message'] = '测试客户端首次传入了非法层 12，服务已拒绝。可重试合法的顶层线段。'
         elif name == 'banyu_verify_board' and not args and candidate and not verified:
-            verified = await call(client, name)
+            current = await call(client, 'banyu_project_status')
+            assert current['project'] == str(candidate) and current['filesUnchanged']
+            verified = await call(client, name, source_sha256=current['projectSha256'], confirm=True)
             assert verified['sourceUnchanged'] and not verified['fabricationApproved']
             result = public_report(verified['verification'])
         trace.append(dict(entry, status=result.get('status', 'read'), strictDrc=result.get('strictDrc')))

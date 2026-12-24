@@ -46,7 +46,8 @@ main(['--workspace', {str(workspace)!r}])
             project = str((source / (project_folder.name + '.eprj3')).resolve())
             opened = (await client.call_tool('banyu_open_project', {'project': project})).structuredContent
             assert opened['status'] == 'bound', opened
-            failed = (await client.call_tool('banyu_verify_board', {})).structuredContent
+            failed = (await client.call_tool('banyu_verify_board', dict(
+                source_sha256=opened['projectSha256'], confirm=True))).structuredContent
             assert failed['status'] == 'failed' and failed['sourceUnchanged'], failed
             assert failed['errorType'] == 'RuntimeError' and failed['failureStage'] == 'verify', failed
             assert failed['attemptedCopy'] and Path(failed['runPath']).is_file(), failed
@@ -81,9 +82,10 @@ async def main(workspace=None):
         expected = {'banyu_list_projects', 'banyu_open_project', 'banyu_project_status',
                     'banyu_pin', 'banyu_net', 'banyu_changes', 'banyu_ticket',
                     'banyu_inspect_verification', 'banyu_resume_failed_board', 'banyu_trace',
-                    'banyu_verify_board', 'banyu_plan_route'}
+                    'banyu_verify_board', 'banyu_plan_route', 'banyu_preview_board', 'banyu_create_board',
+                    'banyu_read_reference', 'banyu_project_overview'}
         assert {tool.name for tool in tools} == expected
-        writes = {'banyu_resume_failed_board', 'banyu_verify_board'}
+        writes = {'banyu_resume_failed_board', 'banyu_verify_board', 'banyu_create_board'}
         assert all(tool.annotations.readOnlyHint == (tool.name not in writes) for tool in tools)
         listed = (await client.call_tool('banyu_list_projects', {})).structuredContent
         assert any(item['project'] == str(project) for item in listed['projects']), listed

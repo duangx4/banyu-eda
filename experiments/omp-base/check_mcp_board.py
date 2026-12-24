@@ -73,7 +73,7 @@ async def verify_copy(client, project, expected):
     before = snapshot(project.parent)
     opened = await call(client, 'banyu_open_project', project=str(project))
     assert opened['status'] == 'bound', opened
-    result = await call(client, 'banyu_verify_board')
+    result = await call(client, 'banyu_verify_board', source_sha256=opened['projectSha256'], confirm=True)
     assert result['status'] == expected and result['sourceUnchanged'], result
     assert result['verification']['reopened'] and result['verification']['reopenStatus'] == expected
     assert result['geometry']['changedNets'] == [] and not result['fabricationApproved']

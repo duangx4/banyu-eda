@@ -296,11 +296,11 @@ class VerificationReportTests(unittest.TestCase):
         self.assertEqual(result['status'], 'unverified')
         self.assertEqual(result['currentPcbSha256'], 'a' * 64)
 
-    def test_stamped_current_pass_report_is_passed(self):
+    def test_stamped_current_report_without_reopen_is_unverified(self):
         path = self.write_report()
         stamp_report_fingerprints(path, self.current)
         result = inspect_report(self.project, self.workspace, self.current)
-        self.assertEqual(result['status'], 'passed')
+        self.assertEqual(result['status'], 'unverified')
         self.assertEqual(result['reportProjectSha256'], project_fingerprint(self.current['files']))
         self.assertEqual(result['reportPcbSha256'], 'a' * 64)
 

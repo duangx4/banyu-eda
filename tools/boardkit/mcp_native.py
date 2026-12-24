@@ -24,12 +24,31 @@ class CopyFailed(RuntimeError):
         self.folder, self.log = job.folder, job.log
 
 
+def output_folder(workspace, version):
+    """A version is one new job under the fixed workspace, never an arbitrary path."""
+    require(workspace.is_dir() and workspace.resolve(strict=True) == workspace,
+            '工作区已改变，请重新选择')
+    require(not any(p.suffix.lower() == '.eprj3' for p in workspace.iterdir()),
+            '请选择工程上级工作区，不能把副本写进原工程。')
+    if not version:
+        return None
+    require(re.fullmatch(r'[\w-]{1,48}', version), '版本名限 1 至 48 个字母、数字、中文、下划线或连字符')
+    folder = workspace / ('boardkit-' + version)
+    require(not folder.exists() and not folder.is_symlink() and not folder.is_junction(),
+            '版本目录已存在，请另选版本名。')
+    return folder
+
+
 class McpScratchProject(native.ScratchProject):
     """Keep MCP copies inside the caller's fixed workspace and stdout on stdio protocol stderr."""
-    def __init__(self, name, *, parent):
-        parent = Path(parent).resolve()
-        require(parent.is_dir(), 'MCP 工作目录不可用')
-        self.folder = Path(mkdtemp(dir=parent, prefix='boardkit-')).resolve()
+    def __init__(self, name, *, parent, version=''):
+        selected = output_folder(parent, version)
+        if selected is None:
+            selected = Path(mkdtemp(dir=parent, prefix='boardkit-'))
+        else:
+            selected.mkdir()
+        require(selected.resolve(strict=True) == selected, '副本目录已变化')
+        self.folder = selected
         self.root = self.folder / name
         self.project = self.root / (name + '.eprj3')
         self.log = dict(passed=False, stages=[], sessionIds=[])
@@ -188,14 +207,16 @@ def _verify(job, before, repair):
     return passed
 
 
-def run_copy(project, workspace, *, repairs=None, expected_files=None):
+def run_copy(project, workspace, *, repairs=None, expected_files=None, version=''):
     """Preflight before allocating a copy. Never run the editor on the source."""
-    project, workspace = Path(project).absolute(), Path(workspace).resolve()
+    project, workspace = Path(project).absolute(), Path(workspace).absolute()
+    require(workspace.resolve(strict=True) == workspace, '工作区已变化')
     plan, before, repair, data = _preflight(project, workspace, repairs, expected_files)
-    job = McpScratchProject(project.parent.name, parent=workspace)
+    job = McpScratchProject(project.parent.name, parent=workspace, version=version)
     job.log.update(schema='banyu.verify.v1', current='copy', sessionIds=[],
                    sourceProjectSha256=project_fingerprint(plan['files']),
-                   sourcePcbSha256=before.digest, fabricationApproved=False)
+                   sourcePcbSha256=before.digest, fabricationApproved=False,
+                   sourceProject=project.relative_to(workspace).as_posix(), version=job.folder.name)
     if repair:
         job.log.update(resumedFrom=project.parent.parent.name,
                        repair=dict(lines=len(repair['lines']), vias=len(repair['vias']),

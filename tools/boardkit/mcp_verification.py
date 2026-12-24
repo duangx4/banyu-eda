@@ -166,7 +166,15 @@ def _check_evidence(folder, run, current, result):
             or 'stale' in (result['status'], reopened['status'])):
         result.update(status='stale')
         return
-    if (run.get('reopened') is not True or run.get('sourceUnchanged') is not True
+    is_build = run.get('operation') == 'create'
+    if is_build:
+        path = folder / 'design.json'
+        if path.resolve() != path or sha256(path.read_bytes()).hexdigest() != run['designSha256']:
+            result.update(status='stale', message='建板规格与复验时不同。')
+            return
+    if (run.get('reopened') is not True
+            or (run.get('designMatched') if is_build else run.get('sourceUnchanged')) is not True
+            or len(rounds) != 2
             or [r['phase'] for r in rounds] != ['verify', 'reopen']
             or not all(r['bomMatch'] is True and r['netlistMatch'] is True for r in rounds)):
         result.update(status='unverified', message='缺少独立重开、BOM 或网表核对证据。')
@@ -180,7 +188,9 @@ def _check_evidence(folder, run, current, result):
         if reopened['status'] == 'failed':
             result['reopenSamples'] = reopened['samples']
     elif (reopened['status'] != 'passed' or run.get('passed') is not True
-          or not all(row['passed'] is True for row in rounds)):
+          or not all(row['passed'] is True and row['erc'] == row['strictDrc'] == 0
+                     and set(row['groups']) == DRC_GROUPS and not any(row['groups'].values())
+                     for row in rounds)):
         result['status'] = 'unverified'
 
 
@@ -215,6 +225,8 @@ def inspect_report(project, workspace, current):
                 _check_evidence(folder, run, current, result)
             if (error or category or run.get('passed') is False) and result['status'] == 'passed':
                 result['status'] = 'unverified'
+        if result['status'] == 'passed' and result.get('reopened') is not True:
+            result.update(status='unverified', message='只有单轮报告，缺少独立重开、BOM 与逐脚网表证据。')
         return result
     except (OSError,ValueError,TypeError,KeyError,AttributeError,OverflowError,RecursionError,RuntimeError):
         return dict(project=str(project), status='unavailable', fabricationApproved=False,

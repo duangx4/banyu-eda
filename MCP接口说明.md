@@ -32,12 +32,12 @@ MCP 客户端配置应把 Python 可执行文件、参数和工作目录分别�
 1. 客户端按初始化的 `instructions` 调用 `banyu_list_projects()`。支持 MCP Prompts 的客户端也可选用 `banyu_start`（板语 · 开始工作）。客户端负责发起对话，单独启动 stdio 进程不会弹窗。
 2. 目标不明时，Agent 根据 `summary`、`question` 和 `options` 提一个问题并等待回复。用户可说编号或直接描述。按当时展示的顺序解释编号，不能把编号当成固定意图。
 3. 已明确目标时直接传 `intent`。例如 `{"intent":"new_design"}` 跳过菜单，继续了解需求。`{"intent":"modify"}` 在缺工程时提示放入完整工程，多工程且目标不明时只询问工程。用户已点名时可直接调用 `banyu_open_project`，失败后不得继续处理旧绑定。
-4. 文件变化后重新扫描。只读发现不会创建或切换工程。选项表示用户想完成的任务，不能当作写入授权。新建、一般性改版和生产资料整理仍需后续工具支持。
+4. 文件变化后重新扫描。只读发现不会创建或切换工程。选项表示用户想完成的任务，不能当作写入授权。新板需要已确认的规格与设计数据，一般性改版仍受工具能力限制。
 
 | 返回字段 | 含义 |
 |---|---|
 | `workspaceState` | `empty` 无工程或资料，`references` 有资料，`single` 或 `multiple` 有工程候选，`incomplete` 单一工程缺配套文件，`project_files` 有工程相关文件但无 `.eprj3`，`other` 有其他文件或链接，`partial` 扫描未完成 |
-| `referenceCounts` | 按扩展名统计可能的文档、表格、图片和 PDF，不读内容或列出资料名 |
+| `referenceCounts` | 按扩展名统计文档、表格、图片和 PDF。仅 `intent=references` 时另给出最多 80 个资料相对路径，不读内容 |
 | `projects[].missingFiles` | 目录中未发现的配套文件类型。扫描报错时为 `null`。空数组仅表示找到了对应类型，完整性在绑定时核对 |
 | `boundProject` | 仍在列表中的绑定工程相对路径，未找到时为 `null` |
 | `nextAction` | `ask_intent` 询问目标，`discuss_requirements` 继续需求讨论，`provide_project` 或 `provide_references` 补输入，`choose_project` 确认工程，`open_project` 打开目标，`check_binding` 核实绑定，`retry_scan` 重扫，`continue` 按其他明确需求继续 |
@@ -54,17 +54,47 @@ MCP 客户端配置应把 Python 可执行文件、参数和工作目录分别�
 | 工具 | 参数 | 作用 |
 |---|---|---|
 | `banyu_list_projects(intent)` | `intent` 可省略 | 只读列出固定工作目录中的 `.eprj3` 候选，返回工作区状态及首轮问题 |
+| `banyu_read_reference` | `path`、可选 `page`、`start` | 只读指定资料，返回来源、行号、待确认项和摘要 |
+| `banyu_preview_board` | `requirement`、`design`、`version`、可选 `references` | 只在内存预览新设计，返回一次性 `planId` 和目标目录 |
+| `banyu_create_board` | `plan_id`、`confirm` | 在新版本中建板、保存、独立重开复验，成功后生成评审包 |
 | `banyu_open_project(project)` | `project` 为工作目录内工程路径或工程目录 | 校验并切换本会话绑定 |
+| `banyu_project_overview` | `offset` 默认 0，`limit` 默认 30，最大 60 | 核对版本，列出板框、网络、焊盘数和分页器件布局 |
 | `banyu_project_status()` | 无 | 返回绑定状态、当前文件是否变化及报告状态 |
 | `banyu_inspect_verification()` | 无 | 读取绑定工程的 `verify.json` 摘要、指纹和最多 12 条违规样例 |
 | `banyu_trace(identifier)` | 保存版 Track ID | 返回原线网络、层、毫米坐标、线宽和锁定状态 |
 | `banyu_plan_route(net, start, end, widthMm)` | 网络名、两个毫米坐标、线宽 | 在当前双层 PCB 上给出保守同层走线建议，不写工程 |
 | `banyu_resume_failed_board(source_run, repairs)` | 失败任务目录名和修复对象 | 在新副本执行局部修复、原生复验和保存重开核对 |
-| `banyu_verify_board()` | 无 | 创建独立副本，执行两轮 ERC、严格 DRC、保存重开、BOM 与网表核对 |
+| `banyu_verify_board` | `source_sha256`、`version`、`confirm` 均可省略 | 默认只预览，明确确认后在副本执行双轮原生复验并打包 |
 | `banyu_pin(ref, pin)` | 位号和脚号字符串 | 返回保存版焊盘网络及最多 10 个同网焊盘 |
 | `banyu_net(net)` | 准确网络名 | 返回网络焊盘，最多列出 12 项 |
 | `banyu_changes()` | 无 | 只读检查已绑定编辑副本的保存差异 |
 | `banyu_ticket(ticket)` | 完整交接单号 | 核验交接单与当前副本指纹 |
+
+## 建板与复验
+
+**旧客户端需要更新**。`banyu_verify_board()` 现在返回 `requires_confirmation`。宿主负责取得用户对目标工程和写入位置的授权。`confirm=true` 是调用方的声明，MCP 服务无法证明真人已经点击确认。
+
+### 空目录新建
+
+1. Agent 先核对用途、供电、机械条件与交付目标，按实际库件准备设计。调用 `banyu_preview_board`，传入需求文本 `requirement`、版本名 `version` 和设计对象 `design`。[已实建的双路指示板规格](cases/boardkit/indicator.toml)用 Python `tomllib` 解析为字典即可传入。设计数据由调用方提供，服务不会从自然语言直接猜电路。
+2. 简写设计可直接给出 `name`、`size`、`ground` 和 `parts`。工程名以英文字母开头，最多 48 字符。`size` 为宽和高，范围各 5 至 160 mm。器件按位号给出 `[C料号, 型号, 封装, 脚号到网络的映射, x, y, 旋转角度, 可选显示名]`。坐标单位为 mm，未连接脚填 `-`。还可传入 `rails`、`widths`、`priority`、`pinNames`、`limits`、`refs`、`legends` 和 `keepouts` 等。预览校验设计结构及已声明的电源约束。真实库脚、可布通性和制造能力不能由预览保证。
+3. 确认后，在同一会话向 `banyu_create_board` 传 `{"plan_id":"返回的 planId","confirm":true}`。新预览、切换绑定或一次执行都会使旧计划失效。`--project` 不接受建板。原生 CLI 查库可能联网，请按项目数据边界选择允许的工作区。较慢机器请为客户端预留足够的工具调用时间，布线计算单独限时 240 秒。
+
+### 已有工程
+
+把完整工程子目录放入工作区，保留 `.eprj3`、`pcb` 和 `sch`。若工作区根部就是工程，可只读查询。复验需改用它的上级目录作为工作区，避免新副本被写进源工程。
+
+1. `banyu_open_project` 绑定选中工程，`banyu_project_overview` 核实板框和版本，`banyu_pin`、`banyu_net` 查保存版事实。源文件改变后重新绑定。
+2. `banyu_verify_board` 先传 `{"version":"review-A"}` 查看源工程、指纹和目标位置。获准后传 `{"version":"review-A","source_sha256":"返回的 sourceProjectSha256","confirm":true}`。未指定版本名时，复验会分配随机新目录。
+3. 版本名限 1 至 48 个字母、数字、中文、下划线或连字符。目标固定为工作区下 `boardkit-版本名`，已有目录拒绝覆盖。源绑定保持不变，可用返回的 `project` 另行绑定新版本。
+
+两条路径均先验证原生工程，再在新会话重开核对。只有 `status=passed` 才返回 `archive`、`archiveSha256` 和 `bomPath`。`review.zip` 含可编辑工程、BOM 和 `review.json`，解压后保持目录结构打开。复验报告、原始日志和参考资料不在压缩包里。失败看 `failureStage`、`attemptedCopy` 和 `runPath`。工具结果不批准制造。
+
+### 参考资料
+
+仅在用户选择资料后传 `intent=references` 列出相对路径，再用 `banyu_read_reference` 读取选中路径。最大 16 MiB，支持 TXT、Markdown、CSV、TSV、DOCX 段落、XLSX 缓存值、文字 PDF 和 Windows 本地图片 OCR。旧 XLS 和 SVG 请先转换。`page` 为 PDF 页或工作表序号，`start` 为起始行，均从 1 开始。每次最多 40 行，长行截断后不能引用。无文字时报告 `no_text`，不会从图形推断几何尺寸。
+
+`pendingLines` 提醒核对，不能用作自动授权。引用时把已确认的 `{path,sha256,page,line,confirmed:true}` 放入预览的 `references` 数组。工具会检查原文摘要，明确标注的板框尺寸、最大宽长和输入电压会与设计比较。其他文字仅作溯源。执行前若资料变化则停止，须重读并重新预览。将资料交给外部模型前还应确认客户端的数据策略。
 
 ## 局部修复格式
 
@@ -106,7 +136,7 @@ MCP 客户端配置应把 Python 可执行文件、参数和工作目录分别�
 - 路由建议限局部同层八方向搜索，不执行拆线、换层、打孔、器件移动或铜区重算。
 - 原生接续限本机 `native-replay/boardkit-*` 失败任务和当前双层 BoardKit EPRO。
 - MCP 本身不会代替设计语义审查，也不会放行制造。
-- 当前测试使用临时目录与公开合成练习板。用户 EPRO 的真实改版尚待验收。
+- 当前测试包括双路指示板新建和指定的历史 555 工程接手。陌生工程泛化、用户实际改版仍待验收。
 - OMP 未加载该 MCP 服务。当前接入方式是由任意兼容 stdio 的 MCP 客户端独立启动。
 
 ## 复跑命令
@@ -115,10 +145,11 @@ MCP 客户端配置应把 Python 可执行文件、参数和工作目录分别�
 
 ```powershell
 $py = "$env:LOCALAPPDATA/Programs/Python/Python312/python.exe"
+& $py -I -B -X utf8 experiments/omp-base/check_mcp_m6.py
 & $py -I -B -X utf8 experiments/omp-base/test_mcp.py
 & $py -I -B -X utf8 experiments/omp-base/check_mcp_workspace.py
 & $py -I -B -X utf8 experiments/omp-base/check_mcp_stdio.py --workspace practice/555-breathing/native-checked/v1/Breathe
 & $py -I -B -X utf8 experiments/omp-base/check_mcp_board.py
 ```
 
-`check_mcp_board.py` 会在 `native-replay/` 中生成隔离测试副本并调用本机嘉立创 CLI。`check_mcp_flash.py --retry-test` 会通过本机配置的 OpenCode Go 账户调用 DeepSeek Flash，仅对公开合成练习板发起模型请求。在线联测可能产生账户用量，运行前应确认当前模型和账户策略。
+按需选择。`check_mcp_m6.py` 默认在 `native-replay/` 新建工作区，从零建双路指示板并用公开 555 V1 验证已有工程，调用本机 CLI。可单独指定 `--only build`、`--only existing` 或 `--only references`，最后一种只验证资料。`check_mcp_board.py` 另做隔离修复。`check_mcp_flash.py --retry-test` 通过 OpenCode Go 调用 DeepSeek Flash，仅使用公开练习板，可能产生账户用量。
