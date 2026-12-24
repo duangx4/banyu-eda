@@ -6,6 +6,8 @@
 
 本分支包含独立的本机 stdio MCP 服务，可供兼容客户端读取工程、检查报告，并在隔离副本上运行原生复验。公开的 555 呼吸灯练习板已通过 SDK 往返和两轮原生闭环。OMP 尚未集成该服务，用户 EPRO、真人试用和实物制造仍待单独验收。
 
+已推送到 GitHub [独立功能分支](https://github.com/duangx4/banyu-eda/tree/feature/mcp-release-2026-12-23)，尚未合并主分支。
+
 [启动参数与工具边界](MCP接口说明.md) · [实现规划](MCP规划书.md) · [当前进度](MCP项目进度.md) · [验收证据](evidence/mcp/README.md)
 
 [STM32 主控板试用与复跑](evidence/omp/toolchain/terminal-pilot.md) · 终端和 JSON 委托已用同一合成题完成跨轮接单、原生工程交付、电源口换边和重开复验。真人独立试用和实板验证待做。
