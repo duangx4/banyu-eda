@@ -129,7 +129,7 @@ def _copy_inputs(job, project, plan):
             '复制后工程配对改变')
 
 
-def _preflight(project, workspace, repairs, expected_files):
+def _preflight(project, workspace, repairs, expected_files, *, allow_project_repair=False):
     require(project.resolve() == project and project.is_relative_to(workspace)
             and project.parent != workspace, '必须以 --workspace 绑定包含工程的上级目录，副本不能写入源工程')
     plan, _ = work.project_inventory(project)
@@ -140,25 +140,30 @@ def _preflight(project, workspace, repairs, expected_files):
     if repairs is None:
         return plan, board, None, None
     source = project.parent.parent
-    require(workspace == native.RUNS.resolve() and source.parent == workspace
-            and re.fullmatch(r'boardkit-[a-z0-9_-]{4,64}', source.name)
-            and project == source / 'BanyuDesign' / 'BanyuDesign.eprj3',
-            '接续只支持本机失败任务的 BanyuDesign 工程')
-    record = _load(source / 'run.json')
-    require(record.get('passed') is False, '只能接续明确失败的 BoardKit 工程')
-    if record.get('projectSha256'):
-        require(record['projectSha256'] == project_fingerprint(plan['files']),
-                '源工程与上次运行记录指纹不一致')
-    if (source / 'verify.json').exists():
-        summary = _summary(_load(source / 'verify.json'), plan)
-        require(summary['status'] != 'stale', '失败报告已过期，请先重新复验')
-    design = source / 'resolved-design.json'
-    if not design.exists():
-        design = source / 'design.json'
-    if not design.exists() and record.get('schema') == 'banyu.verify.v1':
-        data = None  # Standalone EPROs verified by this service have no BoardKit design spec.
+    if allow_project_repair:
+        require(project.parent != workspace and project.parent.is_relative_to(workspace),
+                '局部改版必须绑定工作区内的工程子目录')
+        data = None
     else:
-        data = _load(design)
+        require(workspace == native.RUNS.resolve() and source.parent == workspace
+                and re.fullmatch(r'boardkit-[a-z0-9_-]{4,64}', source.name)
+                and project == source / 'BanyuDesign' / 'BanyuDesign.eprj3',
+                '接续只支持本机失败任务的 BanyuDesign 工程')
+        record = _load(source / 'run.json')
+        require(record.get('passed') is False, '只能接续明确失败的 BoardKit 工程')
+        if record.get('projectSha256'):
+            require(record['projectSha256'] == project_fingerprint(plan['files']),
+                    '源工程与上次运行记录指纹不一致')
+        if (source / 'verify.json').exists():
+            summary = _summary(_load(source / 'verify.json'), plan)
+            require(summary['status'] != 'stale', '失败报告已过期，请先重新复验')
+        design = source / 'resolved-design.json'
+        if not design.exists():
+            design = source / 'design.json'
+        if not design.exists() and record.get('schema') == 'banyu.verify.v1':
+            data = None  # Standalone EPROs verified by this service have no BoardKit design spec.
+        else:
+            data = _load(design)
     nets = {net for _, net in board.nets.values() if net}
     return plan, board, validate_repairs(repairs, nets, board.edge, board=board), data
 
@@ -207,20 +212,26 @@ def _verify(job, before, repair):
     return passed
 
 
-def run_copy(project, workspace, *, repairs=None, expected_files=None, version=''):
+def run_copy(project, workspace, *, repairs=None, expected_files=None, version='',
+              allow_project_repair=False):
     """Preflight before allocating a copy. Never run the editor on the source."""
     project, workspace = Path(project).absolute(), Path(workspace).absolute()
     require(workspace.resolve(strict=True) == workspace, '工作区已变化')
-    plan, before, repair, data = _preflight(project, workspace, repairs, expected_files)
+    plan, before, repair, data = _preflight(project, workspace, repairs, expected_files,
+                                             allow_project_repair=allow_project_repair)
     job = McpScratchProject(project.parent.name, parent=workspace, version=version)
     job.log.update(schema='banyu.verify.v1', current='copy', sessionIds=[],
                    sourceProjectSha256=project_fingerprint(plan['files']),
                    sourcePcbSha256=before.digest, fabricationApproved=False,
                    sourceProject=project.relative_to(workspace).as_posix(), version=job.folder.name)
     if repair:
-        job.log.update(resumedFrom=project.parent.parent.name,
-                       repair=dict(lines=len(repair['lines']), vias=len(repair['vias']),
+        job.log.update(repair=dict(lines=len(repair['lines']), vias=len(repair['vias']),
                                    replaced=1 if 'originalLine' in repair else 0))
+        if allow_project_repair:
+            job.log['changeType'] = 'localized_project_revision'
+            job.log['sourceProject'] = project.relative_to(workspace).as_posix()
+        else:
+            job.log['resumedFrom'] = project.parent.parent.name
     try:
         native.save(job.folder / 'run.json', job.log)
         _copy_inputs(job, project, plan)

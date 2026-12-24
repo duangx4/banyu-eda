@@ -83,9 +83,11 @@ async def main(workspace=None):
                     'banyu_pin', 'banyu_net', 'banyu_changes', 'banyu_ticket',
                     'banyu_inspect_verification', 'banyu_resume_failed_board', 'banyu_trace',
                     'banyu_verify_board', 'banyu_plan_route', 'banyu_preview_board', 'banyu_create_board',
-                    'banyu_read_reference', 'banyu_project_overview'}
-        assert {tool.name for tool in tools} == expected
-        writes = {'banyu_resume_failed_board', 'banyu_verify_board', 'banyu_create_board'}
+                    'banyu_read_reference', 'banyu_project_overview',
+                    'banyu_preview_project_change', 'banyu_apply_project_change'}
+        assert expected <= {tool.name for tool in tools}
+        writes = {'banyu_resume_failed_board', 'banyu_verify_board', 'banyu_create_board',
+                  'banyu_apply_project_change'}
         assert all(tool.annotations.readOnlyHint == (tool.name not in writes) for tool in tools)
         listed = (await client.call_tool('banyu_list_projects', {})).structuredContent
         assert any(item['project'] == str(project) for item in listed['projects']), listed

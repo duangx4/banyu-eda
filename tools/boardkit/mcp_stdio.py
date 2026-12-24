@@ -5,7 +5,7 @@ import re
 import sys
 from hashlib import sha256
 from . import native
-from .mcp_repairs import line_info
+from .mcp_repairs import line_info, validate_repairs
 from .mcp_native import CopyFailed, output_folder, run_copy
 from .mcp_build import prepare, create_board, delivery
 from .mcp_reference import read_reference, confirmed_sources, recheck
@@ -36,7 +36,7 @@ def main(argv):
         parser.error('工作目录不存在或无法访问')
     bound = {'project': None, 'session': None, 'copy': None, 'plan': None,
              'inventory': None, 'parts': None, 'snapshot': None}
-    pending, seen = {}, {}
+    pending, seen, pending_change = {}, {}, {}
 
     # A single-project scope cannot read sidecars above the selected directory.
     def bind(project):
@@ -263,6 +263,10 @@ def main(argv):
                 # and may not be present in a minimal MCP release checkout.
                 folder, log = run_copy(project, workspace, repairs=repairs,
                                        expected_files=plan['files'])
+            elif repairs is not None:
+                folder, log = run_copy(project, workspace, repairs=repairs,
+                                       expected_files=plan['files'], version=version,
+                                       allow_project_repair=True)
             else:
                 folder, log = run_copy(project, workspace, expected_files=plan['files'], version=version)
             new_project = folder / project.parent.name / project.name
@@ -271,6 +275,8 @@ def main(argv):
             result.update(sourceUnchanged=True, sourceProjectSha256=log['sourceProjectSha256'])
             if source_run is not None:
                 result.update(sourceRun=source_run, resumedFrom=log['resumedFrom'], repair=log['repair'])
+            elif repairs is not None:
+                result.update(changeType='localized_project_revision', repair=log.get('repair'))
             return result
         except (OSError, ValueError, KeyError, TypeError, IndexError, OverflowError, RuntimeError) as error:
             if isinstance(error, CopyFailed):
@@ -300,6 +306,70 @@ def main(argv):
         可选 replaceLine={id,net,layer,points:[[x,y],...]} 仅替换一条未锁定直线，保留网络、层、原宽和两端。
         新线与过孔合计 1 至 24 条。层 1 顶面、2 底面。源绑定不变，复查新工程需用返回的 project 重新绑定。'''
         return run_bound(source_run, repairs)
+
+    @server.tool(annotations=readonly)
+    def banyu_preview_project_change(repairs: dict[str, object], version: str) -> dict[str, object]:
+        '''只读预检一项局部线路/过孔改版。返回源指纹、目标副本和一次性 changeId，不写入工程。
+        repairs 格式沿用 banyu_resume_failed_board。当前仅支持工作区内完整单页双层 EPRO。'''
+        pending_change.clear()
+        project, plan = bound['project'], bound['plan']
+        if project is None:
+            return dict(status='unbound', fabricationApproved=False)
+        try:
+            require(args.workspace is not None, '局部改版须使用 --workspace')
+            issue = snapshot_issue()
+            if issue:
+                return dict(issue, fabricationApproved=False)
+            raw = work.stable_read(project.parent / plan['pcb'])
+            if sha256(raw).hexdigest() != bound['snapshot']['pcbSha256']:
+                return dict(status='stale', message='PCB 已变化，请重新绑定。', fabricationApproved=False)
+            board = work.read_board(raw)
+            nets = {net for _, net in board.nets.values() if net}
+            normalized = validate_repairs(repairs, nets, board.edge, board=board)
+            source_digest = project_fingerprint(plan['files'])
+            destination = output_folder(workspace, version)
+            ticket = sha256(os.urandom(32)).hexdigest()[:24]
+            pending_change.update(ticket=ticket, digest=source_digest,
+                                  files=dict(plan['files']), project=project,
+                                  repairs=repairs, version=version)
+            return dict(status='requires_confirmation', changeId=ticket,
+                        sourceProject=str(project), sourceProjectSha256=source_digest,
+                        destination=str(destination or workspace/'boardkit-<auto>'),
+                        requestedLines=len(normalized['lines']), requestedVias=len(normalized['vias']),
+                        replacement=bool(normalized.get('originalLine')),
+                        changedNets=sorted({item[0] for item in normalized['lines']} |
+                                           {item[0] for item in normalized['vias']}),
+                        fabricationApproved=False,
+                        message='核对源工程、网络变更和副本位置后，使用本轮明确授权执行。')
+        except (OSError, ValueError, KeyError, TypeError, IndexError, OverflowError, RuntimeError) as error:
+            return dict(status='unavailable', message=str(error)[:300], fabricationApproved=False)
+
+    @server.tool(annotations=write_board)
+    def banyu_apply_project_change(change_id: str, source_sha256: str,
+                                   confirm: StrictBool = False) -> dict[str, object]:
+        '''执行最近一次局部改版预检。仅在本轮用户明确同意写入该隔离副本后 confirm=true。'''
+        if not pending_change or pending_change.get('ticket') != change_id:
+            return dict(status='requires_preview', fabricationApproved=False)
+        if not confirm:
+            return dict(status='requires_confirmation', fabricationApproved=False)
+        if source_sha256 != pending_change['digest']:
+            pending_change.clear()
+            return dict(status='stale', message='源指纹与预检不一致，请重新预检。', fabricationApproved=False)
+        if (bound['project'] != pending_change['project'] or
+                bound['plan']['files'] != pending_change['files']):
+            pending_change.clear()
+            return dict(status='stale', message='绑定工程或文件快照已变化，请重新预检。', fabricationApproved=False)
+        try:
+            if work.snapshot(bound['project'].parent) != pending_change['files']:
+                pending_change.clear()
+                return dict(status='stale', message='源工程文件在预检后发生变化，请重新绑定并预检。',
+                            fabricationApproved=False)
+        except (OSError, ValueError, TypeError) as error:
+            pending_change.clear()
+            return dict(status='unavailable', message=str(error)[:300], fabricationApproved=False)
+        repairs, version = pending_change['repairs'], pending_change['version']
+        pending_change.clear()
+        return run_bound(repairs=repairs, version=version)
 
     @server.tool(annotations=write_board)
     def banyu_verify_board(source_sha256: str = '', version: str = '',

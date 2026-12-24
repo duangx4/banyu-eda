@@ -4,13 +4,13 @@
 
 ## 板语 MCP
 
-**从工作文件夹开始。** 支持 MCP 提示词的客户端可选 `banyu_start`。已有工程可按目标接手，空目录可从需求讨论进入设计预览和原生建板。16 个工具，复验默认先预览，写入须确认。[建板与复验](MCP接口说明.md#建板与复验) · [M6 实测](evidence/mcp/M6工作区交付.md)
+**从工作文件夹开始。** 支持 MCP 提示词的客户端可选 `banyu_start`。已有工程可按目标接手，空目录可从需求讨论进入设计预览和原生建板。18 个工具，复验默认先预览，写入须确认。[建板与复验](MCP接口说明.md#建板与复验) · [M6 实测](evidence/mcp/M6工作区交付.md) · [M7 局部改版](evidence/mcp/M7局部改版.md)
 
 本分支包含独立的本机 stdio MCP 服务。双路指示板新建和指定的历史 555 工程接手已通过 SDK 往返和两轮原生复验。OMP 尚未集成该服务，陌生工程泛化、真人试用和实物制造仍待单独验收。
 
 已推送到 GitHub [独立功能分支](https://github.com/duangx4/banyu-eda/tree/feature/mcp-release-2026-12-23)，尚未合并主分支。
 
-[启动参数与工具边界](MCP接口说明.md) · [实现规划](MCP规划书.md) · [当前进度](MCP项目进度.md) · [验收证据](evidence/mcp/README.md) · [用户工程首轮接入工作单](tools/MCP用户工程验收工作单.md)
+[启动参数与工具边界](MCP接口说明.md) · [实现规划](MCP规划书.md) · [当前进度](MCP项目进度.md) · [验收证据](evidence/mcp/README.md) · [用户工程首轮接入工作单](tools/MCP用户工程验收工作单.md) · [M7 局部改版工作单](tools/MCP局部改版工作单.md)
 
 [STM32 主控板试用与复跑](evidence/omp/toolchain/terminal-pilot.md) · 终端和 JSON 委托已用同一合成题完成跨轮接单、原生工程交付、电源口换边和重开复验。真人独立试用和实板验证待做。
 
