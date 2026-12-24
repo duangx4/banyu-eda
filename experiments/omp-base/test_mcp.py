@@ -17,8 +17,11 @@ from tools.boardkit.mcp_workspace import Intent, opening_prompt, overview
 from tools.boardkit.mcp_route import plan_route, rules
 from tools.boardkit.mcp_verification import (
     DRC_GROUPS,
+    EVIDENCE,
+    REPAIR_EVIDENCE,
     inspect_report,
     project_fingerprint,
+    required_evidence,
     stamp_report_fingerprints,
 )
 
@@ -289,6 +292,13 @@ class VerificationReportTests(unittest.TestCase):
         path = self.project.parent.parent / 'verify.json'
         path.write_text(json.dumps(report or self.report()), encoding='utf-8')
         return path
+
+    def test_local_project_revision_requires_repair_evidence(self):
+        self.assertEqual(required_evidence({'passed': False}), EVIDENCE)
+        self.assertEqual(required_evidence({'changeType': 'localized_project_revision'}),
+                         EVIDENCE | REPAIR_EVIDENCE)
+        self.assertEqual(required_evidence({'resumedFrom': 'boardkit-source'}),
+                         EVIDENCE | REPAIR_EVIDENCE)
 
     def test_missing_fingerprint_is_unverified(self):
         self.write_report()

@@ -18,6 +18,12 @@ EVIDENCE = frozenset({'verify.json', 'verify-session.json', 'BOM.csv', 'sch.json
 REPAIR_EVIDENCE = frozenset({'repair.json', 'resume-session.json', 'resume.json'})
 
 
+def required_evidence(run):
+    """Return the complete expected evidence set for native repair operations."""
+    is_repair = ('resumedFrom' in run or run.get('changeType') == 'localized_project_revision')
+    return EVIDENCE | REPAIR_EVIDENCE if is_repair else EVIDENCE
+
+
 def _load(path):
     if path.resolve() != path:
         raise ValueError
@@ -147,7 +153,7 @@ def _summary(report, current):
 def _check_evidence(folder, run, current, result):
     """Only use the named exports of this run, never a path supplied by the log."""
     evidence = run.get('evidence', {})
-    required = EVIDENCE | REPAIR_EVIDENCE if 'resumedFrom' in run else EVIDENCE
+    required = required_evidence(run)
     if not isinstance(evidence, dict) or set(evidence) != required:
         if result['status'] == 'passed':
             result.update(status='unverified', message='缺少完整的复验证据清单。')
