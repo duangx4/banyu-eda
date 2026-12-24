@@ -40,6 +40,7 @@ def main(argv):
 
     # A single-project scope cannot read sidecars above the selected directory.
     def bind(project):
+        pending_change.clear()
         project = Path(project).absolute()
         require(project.resolve().is_relative_to(workspace), '工程必须位于本服务绑定的工作目录内')
         require(project.resolve() == project, '工程路径不能经过链接或快捷方式')
@@ -107,6 +108,7 @@ def main(argv):
         priority、rails={网名:[电压V,容量mA,负载mA]}、pinNames、limits、refs、legends、keepouts。
         也接收 BoardKit 原始设计字典。引用已核对资料传 [{path,sha256,page,line,confirmed:true}]。'''
         pending.clear()
+        pending_change.clear()
         try:
             require(args.workspace is not None, '建板须使用 --workspace')
             sources = confirmed_sources(workspace, references or [], seen)

@@ -54,6 +54,17 @@ main(['--workspace', {str(workspace)!r}])
             assert preview['changedNets'] == ['GND'] and preview['requestedLines'] == 1, preview
             assert snapshot(project_dir) == before, 'preview changed source files'
             assert not (workspace / 'boardkit-m7-smoke').exists(), 'preview created destination'
+            reopened = (await client.call_tool('banyu_open_project', {
+                'project': str(project_dir / (SOURCE.name + '.eprj3'))})).structuredContent
+            assert reopened['status'] == 'bound', reopened
+            switched = (await client.call_tool('banyu_apply_project_change', {
+                'change_id': preview['changeId'],
+                'source_sha256': preview['sourceProjectSha256'],
+                'confirm': True})).structuredContent
+            assert switched['status'] == 'requires_preview', switched
+            preview = (await client.call_tool('banyu_preview_project_change', {
+                'repairs': repair, 'version': 'm7-smoke'})).structuredContent
+            assert preview['status'] == 'requires_confirmation', preview
             pending = (await client.call_tool('banyu_apply_project_change', {
                 'change_id': preview['changeId'], 'source_sha256': preview['sourceProjectSha256'],
                 'confirm': False})).structuredContent
