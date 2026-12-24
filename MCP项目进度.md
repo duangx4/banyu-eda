@@ -1,6 +1,6 @@
 # 板语 MCP 项目进度
 
-更新时间为 2026-12-24。GitHub 分支 `feature/mcp-release-2026-12-23` 当前提交为 `ba64fe6dd19619f3fed7add1dccee27ee6672d65`。远端全新检出已复跑公开用例。
+更新时间为 2026-12-24。GitHub 分支 `feature/mcp-release-2026-12-23` 当前提交为 `f0e3558247fc49c1ab1d78bfae978b6e8466b337`。该修正提交只改文档。完整原生板回归在前一提交 `ba64fe6dd19619f3fed7add1dccee27ee6672d65` 已通过，之后从 `f0e3558` 远端全新检出重新确认规划书完整，并重跑 18 项单测及两种官方 SDK 测试。
 
 ## 当前结论
 
