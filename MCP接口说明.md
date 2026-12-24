@@ -8,7 +8,9 @@
 
 ## 安装和启动
 
-使用 Python 3.12，在赛项目录安装依赖。
+**DeepSeek Harness** 用户可将 `Banyu-MCP-M7-DSH.zip` 放到工作目录，让 Agent 按包内 [README.md](tools/mcp-dsh/README.md) 直接运行 ZIP。安装器使用独立虚拟环境，写入所选 profile 的 Cordis 配置，先只读自检。Harness 中的入口工具名为 `mcp__banyu__banyu_list_projects`。参见[打包与测试](evidence/mcp/M7-DSH.md)。
+
+**从源码启动**时使用 Python 3.12，在赛项目录安装依赖。
 
 ```powershell
 $py = "$env:LOCALAPPDATA/Programs/Python/Python312/python.exe"

@@ -1,0 +1,6 @@
+-r tools/boardkit/requirements-mcp.txt
+# The tested FastMCP 1.27.0 settings model has an unresolved forward reference
+# warning with pydantic-settings 2.16.4 at each stdio startup.
+pydantic==2.13.1
+pydantic-settings==2.13.1
+PyYAML==6.0.3

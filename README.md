@@ -8,7 +8,7 @@
 
 本分支包含独立的本机 stdio MCP 服务。双路指示板新建和指定的历史 555 工程接手已通过 SDK 往返和两轮原生复验。OMP 尚未集成该服务，陌生工程泛化、真人试用和实物制造仍待单独验收。
 
-已推送到 GitHub [独立功能分支](https://github.com/duangx4/banyu-eda/tree/feature/mcp-release-2026-12-23)，尚未合并主分支。
+**DeepSeek Harness 桌面版**可直接读取 `Banyu-MCP-M7-DSH.zip` 内的[中文安装指引](tools/mcp-dsh/README.md)。从 [M7 功能分支](https://github.com/duangx4/banyu-eda/tree/feature/mcp-m7) 根目录用 Python 3.12 运行 `tools/mcp-dsh/build.py` 即可生成安装包。[构建与隔离验证](evidence/mcp/M7-DSH.md)包含测试步骤和已验证的范围。
 
 [启动参数与工具边界](MCP接口说明.md) · [实现规划](MCP规划书.md) · [当前进度](MCP项目进度.md) · [验收证据](evidence/mcp/README.md) · [用户工程首轮接入工作单](tools/MCP用户工程验收工作单.md) · [M7 局部改版工作单](tools/MCP局部改版工作单.md)
 
