@@ -14,6 +14,7 @@
 
 | 工况 | 判定标准 | 证据位置 |
 |---|---|---|
+| 首次接入工作区 | 未明确目标时提供问题和选项，明确目标后跳过菜单。目录变动后同会话重扫，发现阶段不写入 | [M6.1工作区与意图](../evidence/mcp/M6.1工作区与意图.md) |
 | 工作区工程发现和绑定 | 只访问启动时指定目录，越界目标拒绝，查询可返回当前指纹 | [M1工程发现](../evidence/mcp/M1工程发现.md)、SDK 回归 |
 | 旧报告读取 | 违规样例有具体对象与坐标，缺少指纹为 `unverified`，工程变化为 `stale` | [MCP接口说明](../MCP接口说明.md)、报告夹具单测 |
 | 参数和写入保护 | 非法任务、网络、层、坐标及数量拒绝，源输入文件 SHA-256 不变 | `test_mcp.py`、`check_mcp_stdio.py` |
@@ -28,6 +29,7 @@
 ```powershell
 $py = "$env:LOCALAPPDATA/Programs/Python/Python312/python.exe"
 & $py -I -B -X utf8 experiments/omp-base/test_mcp.py
+& $py -I -B -X utf8 experiments/omp-base/check_mcp_workspace.py
 & $py -I -B -X utf8 experiments/omp-base/check_mcp_stdio.py --workspace practice/555-breathing/native-checked/v1/Breathe
 & $py -I -B -X utf8 experiments/omp-base/check_mcp_board.py
 ```

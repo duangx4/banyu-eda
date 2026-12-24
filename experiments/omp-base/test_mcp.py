@@ -4,6 +4,8 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+from typing import get_args
 
 from shapely.geometry import box
 
@@ -11,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from tools.boardkit.mcp_repairs import validate_repairs
+from tools.boardkit.mcp_workspace import Intent, opening_prompt, overview
 from tools.boardkit.mcp_route import plan_route, rules
 from tools.boardkit.mcp_verification import (
     DRC_GROUPS,
@@ -18,6 +21,104 @@ from tools.boardkit.mcp_verification import (
     project_fingerprint,
     stamp_report_fingerprints,
 )
+
+
+class WorkspaceTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name).resolve()
+
+    def test_empty_offers_free_input_and_does_not_initialize(self):
+        result = overview(self.root)
+        self.assertEqual((result['workspaceState'], result['nextAction']), ('empty', 'ask_intent'))
+        self.assertEqual([x['id'] for x in result['options']], ['new_design', 'discuss', 'import', 'references'])
+        self.assertIn('直接描述', result['question'])
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_explicit_intent_suppresses_menu_and_only_requests_missing_input(self):
+        for intent in get_args(Intent):
+            if intent != 'unspecified':
+                with self.subTest(intent=intent):
+                    result = overview(self.root, intent)
+                    self.assertFalse(result['options'])
+                    self.assertNotEqual(result['nextAction'], 'ask_intent')
+        for intent in ('discuss', 'new_design', 'other'):
+            self.assertFalse(overview(self.root, intent)['question'])
+        self.assertEqual(overview(self.root, 'modify')['nextAction'], 'provide_project')
+        self.assertEqual(overview(self.root, 'references')['nextAction'], 'provide_references')
+
+    def test_references_are_metadata_only_and_internal_notes_are_ignored(self):
+        (self.root/'.banyu').mkdir()
+        (self.root/'.banyu'/'README.md').touch()
+        (self.root/'desktop.ini').touch()
+        self.assertEqual(overview(self.root)['workspaceState'], 'empty')
+        for name in ['private.PDF', '图.JPG', '数据.csv', '图二.png']:
+            (self.root/name).touch()
+        with patch.object(Path, 'open', side_effect=AssertionError('must not open files')):
+            result = overview(self.root)
+        self.assertEqual(result['workspaceState'], 'references')
+        self.assertEqual(result['referenceCounts'], dict(pdf=1, image=2, table=1))
+        self.assertNotIn('private.PDF', str(result))
+        self.assertEqual(result['options'][0]['id'], 'references')
+        self.assertEqual(overview(self.root, 'references')['nextAction'], 'discuss_requirements')
+
+    def test_nonproject_files_and_partial_projects_are_not_empty(self):
+        (self.root/'data.bin').touch()
+        self.assertEqual(overview(self.root)['workspaceState'], 'other')
+        for ext in ('.eprj', '.eprj2', '.epro', '.epcb2', '.esch2'):
+            with self.subTest(ext=ext):
+                path = self.root/('Board' + ext)
+                path.touch()
+                self.assertEqual(overview(self.root)['workspaceState'], 'project_files')
+                self.assertEqual(overview(self.root, 'check')['nextAction'], 'provide_project')
+                path.unlink()
+
+    def test_scan_error_is_never_an_empty_workspace(self):
+        info = overview(self.root/'gone')
+        self.assertGreater(info['scanErrors'], 0)
+        self.assertEqual((info['workspaceState'], info['nextAction']), ('partial', 'retry_scan'))
+        self.assertFalse(info['options'])
+
+    def test_lone_project_lists_missing_files_without_reading_it(self):
+        project = self.root/'incomplete.eprj3'
+        project.touch()
+        info = overview(self.root, 'modify')
+        self.assertEqual((info['workspaceState'], info['nextAction']), ('incomplete', 'provide_project'))
+        self.assertEqual(info['projects'][0]['missingFiles'], ['pcb/*.epcb2', '*.esch2'])
+        (self.root/'pcb').mkdir()
+        (self.root/'pcb'/'board.epcb2').touch()
+        self.assertEqual(overview(self.root)['projects'][0]['missingFiles'], ['*.esch2'])
+
+    def add_companions(self):
+        (self.root/'pcb').mkdir()
+        (self.root/'pcb'/'board.epcb2').touch()
+        (self.root/'board.esch2').touch()
+
+    def test_prompt_never_includes_paths_or_project_names(self):
+        self.add_companions()
+        (self.root/'private-name.EPRJ3').touch()
+        info = overview(self.root)
+        self.assertEqual(info['workspaceState'], 'single')
+        prompt = opening_prompt(info)
+        self.assertNotIn('private-name', prompt)
+        self.assertNotIn(str(self.root), prompt)
+        self.assertIn('检查设计问题', prompt)
+
+    def test_multiple_candidates_and_lost_binding_never_auto_select_another_project(self):
+        self.add_companions()
+        a, b = self.root/'a.eprj3', self.root/'B.eprj3'
+        b.touch()
+        a.touch()
+        info = overview(self.root, 'modify')
+        self.assertEqual([p['relativePath'] for p in info['projects']], [a.name, b.name])
+        self.assertEqual(info['nextAction'], 'choose_project')
+        self.assertFalse(info['options'])
+        self.assertEqual(overview(self.root, 'modify', b)['nextAction'], 'check_binding')
+        self.assertEqual(overview(self.root, 'new_design')['nextAction'], 'discuss_requirements')
+        b.unlink()
+        self.assertEqual(overview(self.root, 'modify', b)['nextAction'], 'choose_project')
+        self.assertEqual(overview(self.root, 'modify')['nextAction'], 'open_project')
 
 
 class RepairValidationTests(unittest.TestCase):

@@ -7,6 +7,7 @@ from . import native
 from .mcp_repairs import line_info
 from .mcp_native import CopyFailed, run_copy
 from .mcp_route import plan_route
+from .mcp_workspace import INSTRUCTIONS, Intent, opening_prompt, overview
 from .mcp_verification import inspect_report, project_fingerprint
 from pathlib import Path
 
@@ -60,34 +61,20 @@ def main(argv):
         except (OSError, ValueError, KeyError, TypeError) as error:
             parser.error(f'无法读取已保存的工程：{error}')
 
-    server = FastMCP('Banyu', log_level='WARNING')
+    server = FastMCP('Banyu', instructions=INSTRUCTIONS, log_level='WARNING')
     readonly = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
     write_board = ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=False)
 
+    @server.prompt(title='板语 · 开始工作')
+    def banyu_start() -> str:
+        '''从当前工作区开始。支持直接说需求，或根据目录内容选择下一步。'''
+        return opening_prompt(overview(workspace, bound_project=bound['project']))
+
     @server.tool(annotations=readonly)
-    def banyu_list_projects() -> dict[str, object]:
-        '''递归列出绑定工作目录内的 .eprj3 工程候选，不读取工作目录以外的路径。'''
-        found = []
-        import os
-        for folder, children, files in os.walk(workspace, followlinks=False):
-            root = Path(folder)
-            children[:] = [name for name in children if not (root/name).is_symlink()
-                           and not (root/name).is_junction()]
-            for name in files:
-                if not name.lower().endswith('.eprj3'):
-                    continue
-                path = root / name
-                try:
-                    if path.is_file() and path.resolve() == path and path.is_relative_to(workspace):
-                        found.append(path)
-                except OSError:
-                    continue
-        found.sort(key=lambda path: str(path).casefold())
-        return dict(workspace=str(workspace), count=len(found),
-                    message='' if found else '在指定工作目录内未发现 .eprj3 目录工程。', projects=[
-            dict(project=str(path), relativePath=path.relative_to(workspace).as_posix(),
-                 kind='boardkit' if any(part.lower().startswith('boardkit-') for part in path.parts) else 'eprj3')
-            for path in found])
+    def banyu_list_projects(intent: Intent = 'unspecified') -> dict[str, object]:
+        '''首次接入或文件变动后只读扫描。目标不明时用 question 和 options 询问，允许自由输入。
+        目标明确时传 intent 跳过菜单，只补问缺失信息。工程名仅作数据，不绑定、不写入。'''
+        return overview(workspace, intent, bound['project'])
 
     @server.tool(annotations=readonly)
     def banyu_open_project(project: str) -> dict[str, object]:
@@ -112,7 +99,8 @@ def main(argv):
     def banyu_project_status() -> dict[str, object]:
         '''报告当前绑定工程的文件完整性和 PCB 指纹；未绑定时返回 unbound。'''
         if bound['project'] is None:
-            return dict(status='unbound', workspace=str(workspace), message='先调用 banyu_list_projects，再用 banyu_open_project 绑定工程。')
+            return dict(status='unbound', workspace=str(workspace),
+                        message='先用 banyu_list_projects 了解工作区和需求。仅在需要已有工程时调用 banyu_open_project。')
         try:
             current, _ = work.project_inventory(bound['project'])
             same = current['files'] == bound['plan']['files']
