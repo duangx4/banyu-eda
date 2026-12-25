@@ -1,16 +1,28 @@
-# 板语 · AI 硬件改版助手
+# 板语 MCP · 嘉立创 EDA 工程审查助手
 
 #嘉立创EDA AI生态热身赛
 
-## 板语 MCP
+通过标准 MCP stdio，让 Agent 读取本地嘉立创 EDA 工程，定位焊盘、网络与走线，核对分层几何和已有检查报告。M9 提供 **12 个只读工具、3 个提示词**。工程编辑和原生复验由获授权的 Agent 直接调用嘉立创 CLI，在隔离副本中进行。
 
-**从工作文件夹开始。** 支持 MCP 提示词的客户端可选 `banyu_start`。已有工程可按目标接手，空目录可从需求讨论进入设计预览和原生建板。18 个工具，复验默认先预览，写入须确认。[建板与复验](MCP接口说明.md#建板与复验) · [M6 实测](evidence/mcp/M6工作区交付.md) · [M7 局部改版](evidence/mcp/M7局部改版.md)
+## 快速开始
 
-本分支包含独立的本机 stdio MCP 服务。双路指示板新建和指定的历史 555 工程接手已通过 SDK 往返和两轮原生复验。OMP 尚未集成该服务，陌生工程泛化、真人试用和实物制造仍待单独验收。
+Windows 和 Python 3.12 环境下，从仓库根目录运行以下命令构建 DeepSeek Harness 候选安装包。
 
-**DeepSeek Harness 桌面版**可直接读取 `Banyu-MCP-M7-DSH.zip` 内的[中文安装指引](tools/mcp-dsh/README.md)。从 [M7 功能分支](https://github.com/duangx4/banyu-eda/tree/feature/mcp-m7) 根目录用 Python 3.12 运行 `tools/mcp-dsh/build.py` 即可生成安装包。[构建与隔离验证](evidence/mcp/M7-DSH.md)包含测试步骤和已验证的范围。
+```powershell
+py -3.12 tools/mcp-dsh/build.py
+```
 
-[启动参数与工具边界](MCP接口说明.md) · [实现规划](MCP规划书.md) · [当前进度](MCP项目进度.md) · [验收证据](evidence/mcp/README.md) · [用户工程首轮接入工作单](tools/MCP用户工程验收工作单.md) · [M7 局部改版工作单](tools/MCP局部改版工作单.md)
+按[安装说明](tools/mcp-dsh/README.md)注册生成的 `native-replay/Banyu-MCP-M9-DSH-candidate.zip`。其他支持 stdio 的客户端可按[接口说明](MCP接口说明.md)直接从源码启动。
+
+1. 通过 `banyu_list_projects` 查看可用工程，再用 `banyu_open_project` 选定目标。
+2. 调用 `banyu_pcb_context`，传入 `{"kind":"pad","limit":10,"include_review":true}`，按对象核对网络与几何。
+3. 按 `banyu_hardware_review` 提示组织证据。保存的铜区填充新鲜度为 `unknown`。工程发生变化后重新绑定。
+
+[当前开发重点](MCP项目进度.md) · [M9 测试记录与限制](evidence/mcp/M9.md) · [Agent 直接使用 CLI 的流程](tools/M8-CLI直接操作流程.md)
+
+## 早期工程实验与背景
+
+以下记录涵盖早期独立工具和原型。M6、M7 的写入能力不在当前 MCP 接口中。
 
 [STM32 主控板试用与复跑](evidence/omp/toolchain/terminal-pilot.md) · 终端和 JSON 委托已用同一合成题完成跨轮接单、原生工程交付、电源口换边和重开复验。真人独立试用和实板验证待做。
 

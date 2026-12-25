@@ -17,8 +17,9 @@ BASE = Path(__file__).resolve().parent
 ID = 'mcp-banyu-m7'
 START = '# >>> Banyu MCP M7 '
 END = '# <<< Banyu MCP M7'
-EXPECTED = {'banyu_list_projects', 'banyu_open_project', 'banyu_project_overview',
-            'banyu_preview_project_change', 'banyu_apply_project_change'}
+EXPECTED = {'banyu_list_projects', 'banyu_read_reference', 'banyu_open_project', 'banyu_project_status',
+            'banyu_pcb_context', 'banyu_project_overview', 'banyu_inspect_verification', 'banyu_trace',
+            'banyu_pin', 'banyu_net', 'banyu_changes', 'banyu_ticket'}
 
 
 def entry(workspace):
@@ -36,15 +37,15 @@ async def probe(row):
     async with stdio_client(params) as streams, ClientSession(*streams) as client:
         hello = await client.initialize()
         tools = {t.name: t for t in (await client.list_tools()).tools}
-        if hello.serverInfo.name != 'Banyu' or len(tools) != 18 or not EXPECTED <= tools.keys():
-            raise ValueError('未发现完整的板语 M7 工具集')
-        if not tools['banyu_list_projects'].annotations.readOnlyHint:
-            raise ValueError('工作区查询未标明只读')
+        if hello.serverInfo.name != 'Banyu' or len(tools) != 12 or EXPECTED != tools.keys():
+            raise ValueError('未发现完整的板语 M9 工具集')
+        if any(tool.annotations.readOnlyHint is not True for tool in tools.values()):
+            raise ValueError('M9 MCP 暴露了非只读工具')
         reply = await client.call_tool('banyu_list_projects', {})
         result = reply.structuredContent
         if reply.isError or not isinstance(result, dict) or 'count' not in result:
             raise ValueError('工作区只读查询失败')
-        print(f"板语 stdio 自检通过，18 个工具，工程数 {result['count']}，工作区状态 {result['workspaceState']}。")
+        print(f"板语 stdio 自检通过，12 个只读工具，工程数 {result['count']}，工作区状态 {result['workspaceState']}。")
         if result['workspaceState'] == 'partial':
             raise ValueError('工作区扫描不完整，请指定一个可读取的较小目录')
 
@@ -140,7 +141,7 @@ def configure(mode, profile, workspace):
         print('未找到由本安装器管理的注册段。')
         return
     if mode == 'check' and old is None:
-        raise ValueError('尚未注册板语 M7。')
+        raise ValueError('尚未注册板语 MCP。')
     if mode == 'remove':
         if old['config']['command'] != sys.executable:
             raise ValueError('注册段属于另一个安装版本，未移除。')

@@ -7,15 +7,16 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-NAME = 'Banyu-MCP-M7-DSH.zip'
+NAME = 'Banyu-MCP-M9-DSH-candidate.zip'
 
 # Explicit inputs keep local projects, logs, environment files and build products out.
 FILES = {
-    'tools': 'editor-common.js verify-cli.py cli-roundtrip.js',
+    'tools': 'editor-common.js verify-cli.py cli-roundtrip.js m9-review.md M8-CLI直接操作流程.md',
     'tools/boardkit': '''
         assembly.py delivery.py design.py desk_ticket.py desk_workspace.py fabrication.py
         handoff.py handoff_report.py inlet.py native.py netlist.py operations.py report.py
         router.py wish.py editor.js icons.svg library.toml review.html chat_ocr.ps1
+        m8_extract.py m8_query.py m9_evidence.py
         mcp_build.py mcp_editor.js mcp_native.py mcp_reference.py mcp_repairs.py
         mcp_route.py mcp_route_worker.py mcp_stdio.py mcp_verification.py mcp_workspace.py
         requirements-mcp.txt requirements.txt''',
@@ -41,8 +42,8 @@ def build(path):
     tools = {node.name for node in ast.walk(source) if isinstance(node, ast.FunctionDef)
              and any(isinstance(d, ast.Call) and getattr(d.func, 'attr', '') == 'tool'
                      for d in node.decorator_list)}
-    if len(tools) != 18 or not {'banyu_preview_project_change', 'banyu_apply_project_change'} <= tools:
-        raise ValueError('Expected the M7 service with 18 tools')
+    if len(tools) != 12 or not {'banyu_pcb_context', 'banyu_open_project', 'banyu_read_reference'} <= tools:
+        raise ValueError('Expected the M8 read-only service with 12 tools')
     path.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(path, 'w') as archive:
         for key in sorted(contents):

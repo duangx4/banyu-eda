@@ -2,13 +2,13 @@
 
 ## 适用范围
 
-本服务通过本机 stdio 提供工程发现、保存版读取、报告核验和隔离副本复验。MCP 服务不调用在线模型。所用 MCP 客户端可以把工具结果交给其配置的模型，数据是否发送到模型提供方取决于客户端配置。
+本服务通过本机 stdio 提供工程发现、只读保存版读取、报告查询、参考资料和提示词。MCP 不操作工程文件、不运行 CLI、不调用在线模型。所用 MCP 客户端可以把工具结果交给其配置的模型，数据是否发送到模型提供方取决于客户端配置。
 
-当前能力以 BoardKit 单页、双层 EPRO 工程为目标。修复操作只改新建副本。`fabricationApproved` 始终为 `false`，MCP 结果不代表实物验收或量产批准。
+当前只读上下文支持单板单页目录工程，已验证双层和含 SIGNAL 内层的四层开发样本。独立 PAD 只支持无网络、同心且孔径等于外径的圆形非金属化孔。epan2 文件只参与指纹核对。MCP 结果不代表实物验收或量产批准。
 
 ## 安装和启动
 
-**DeepSeek Harness** 用户可将 `Banyu-MCP-M7-DSH.zip` 放到工作目录，让 Agent 按包内 [README.md](tools/mcp-dsh/README.md) 直接运行 ZIP。安装器使用独立虚拟环境，写入所选 profile 的 Cordis 配置，先只读自检。Harness 中的入口工具名为 `mcp__banyu__banyu_list_projects`。参见[打包与测试](evidence/mcp/M7-DSH.md)。
+**DeepSeek Harness** 用户可将 `Banyu-MCP-M9-DSH-candidate.zip` 放到工作目录，让 Agent 按包内 [README.md](tools/mcp-dsh/README.md) 直接运行 ZIP。安装器使用独立虚拟环境，写入所选 profile 的 Cordis 配置，先只读自检。Harness 中的入口工具名为 `mcp__banyu__banyu_list_projects`。参见[打包与测试](evidence/mcp/M9.md)。
 
 **从源码启动**时使用 Python 3.12，在赛项目录安装依赖。
 
@@ -17,7 +17,7 @@ $py = "$env:LOCALAPPDATA/Programs/Python/Python312/python.exe"
 & $py -m pip install -r tools/boardkit/requirements-mcp.txt
 ```
 
-为限定可发现和可写范围，推荐固定一个工作目录启动服务。
+为限定可读取范围，推荐固定一个工作目录启动服务。
 
 ```powershell
 & $py -I -B -X utf8 experiments/omp-base/mcp_service.py --workspace "D:/path/to/native-replay"
@@ -25,7 +25,7 @@ $py = "$env:LOCALAPPDATA/Programs/Python/Python312/python.exe"
 
 MCP 客户端配置应把 Python 可执行文件、参数和工作目录分别作为参数字段传入。路径有空格时仍保持每个参数单独一项。不要把密钥写进启动参数、工程文件或证据。
 
-`--workspace` 和 `--project` 互斥。`--workspace` 固定搜索边界，启动后先调用 `banyu_list_projects`，再用 `banyu_open_project` 绑定明确工程。`--project` 用于启动时直接绑定只读查询工程。复验和修复需要 `--workspace`。
+`--workspace` 和 `--project` 互斥。`--workspace` 固定搜索边界，启动后先调用 `banyu_list_projects`，再用 `banyu_open_project` 绑定明确工程。`--project` 用于启动时直接绑定只读查询工程。两种模式均只读。
 
 ## 从文件夹开始
 
@@ -51,81 +51,45 @@ MCP 客户端配置应把 Python 可执行文件、参数和工作目录分别�
 & $py -I -B -X utf8 experiments/omp-base/check_mcp_workspace.py --workspace "D:/path/to/workspace"
 ```
 
+## M9 只读参考与原生 CLI 提示
+
+M9 MCP 只提供工程事实、资料和提示，不执行工程创建、改版或复验。Agent 需要改板时，先读取当前保存版与约束，再按 [M8 CLI 直操作流程](tools/M8-CLI直接操作流程.md) 自行运行嘉立创 CLI。写入放在隔离工程副本中，由 Agent 自己准备每批 CLI 命令文件，检查回读和原生结果。
+
+CLI `invoke --code-file` 执行编辑命令文件。Agent 根据当前同版本 CLI 的命令接口与工程上下文组织操作，按批保存并重新读取结果。CLI 返回成功只代表命令执行状态，须由实际几何回读和原生 ERC、严格 DRC、网表及保存关闭重开的结果判断。MCP 返回的 `nativeChecks: null` 表示当前保存 PCB 本身不含可确认的原生检查结果。
+
+## 审查数据
+
+提示词 `banyu_start` 引导选择任务，`banyu_hardware_review` 用于硬件审查，`banyu_cli_operator` 说明如何用官方 CLI 在独立副本复验。
+
+- `banyu_open_project` 解析或范围校验失败后解除旧绑定。工程文件改变时，重新绑定并核对指纹，再使用上下文。
+- `banyu_pcb_context` 返回 identity、pcbSha256、savedEvidence、netClasses、ruleSelectors 和对象列表。坐标为原生 mil，X 向右、Y 向下，boardBounds 单独用 mm。使用 kind=constraint 获取受支持的约束区域。
+- `include_review=true` 增加 reviewFacts。全板网络按名称排序，使用同一 offset、limit 独立分页，不受对象过滤影响。每网最多返回 16 个焊盘 ID，线长只累计各层直线段。宽度与长度单位为 mil。网络归属不能证明物理连通。
+- savedFillFlags 统计保存的填充标志。铜区定义、保存填充和原生重建结果分开处理。freshness 与 effectiveRulePriority 在 savedEvidence 中均保持 unknown。保存文件无法确定的实时工程 UUID、CLI 版本留空。
+
 ## 工具接口
 
 | 工具 | 参数 | 作用 |
 |---|---|---|
 | `banyu_list_projects(intent)` | `intent` 可省略 | 只读列出固定工作目录中的 `.eprj3` 候选，返回工作区状态及首轮问题 |
 | `banyu_read_reference` | `path`、可选 `page`、`start` | 只读指定资料，返回来源、行号、待确认项和摘要 |
-| `banyu_preview_board` | `requirement`、`design`、`version`、可选 `references` | 只在内存预览新设计，返回一次性 `planId` 和目标目录 |
-| `banyu_create_board` | `plan_id`、`confirm` | 在新版本中建板、保存、独立重开复验，成功后生成评审包 |
 | `banyu_open_project(project)` | `project` 为工作目录内工程路径或工程目录 | 校验并切换本会话绑定 |
 | `banyu_project_overview` | `offset` 默认 0，`limit` 默认 30，最大 60 | 核对版本，列出板框、网络、焊盘数和分页器件布局 |
 | `banyu_project_status()` | 无 | 返回绑定状态、当前文件是否变化及报告状态 |
+| `banyu_pcb_context(region, net, kind, object_id, offset, limit, include_svg, include_review)` | 均可省略。区域为 `[xmin,ymin,xmax,ymax]` mil | 只读当前保存版 PCB 对象、网络、层、规则及指纹，支持筛选和 SVG |
 | `banyu_inspect_verification()` | 无 | 读取绑定工程的 `verify.json` 摘要、指纹和最多 12 条违规样例 |
 | `banyu_trace(identifier)` | 保存版 Track ID | 返回原线网络、层、毫米坐标、线宽和锁定状态 |
-| `banyu_plan_route(net, start, end, widthMm)` | 网络名、两个毫米坐标、线宽 | 在当前双层 PCB 上给出保守同层走线建议，不写工程 |
-| `banyu_resume_failed_board(source_run, repairs)` | 失败任务目录名和修复对象 | 在新副本执行局部修复、原生复验和保存重开核对 |
-| `banyu_preview_project_change(repairs, version)` | 明确线段/过孔改动和新版本名 | 只读检查已绑定工程，返回一次性变更票、源指纹及隔离副本位置 |
-| `banyu_apply_project_change(change_id, source_sha256, confirm)` | 最近变更票、源指纹和显式确认 | 在工作区新副本应用改动，并运行原生 ERC/严格 DRC、重开、BOM 与逐脚网表核对 |
-| `banyu_verify_board` | `source_sha256`、`version`、`confirm` 均可省略 | 默认只预览，明确确认后在副本执行双轮原生复验并打包 |
 | `banyu_pin(ref, pin)` | 位号和脚号字符串 | 返回保存版焊盘网络及最多 10 个同网焊盘 |
 | `banyu_net(net)` | 准确网络名 | 返回网络焊盘，最多列出 12 项 |
 | `banyu_changes()` | 无 | 只读检查已绑定编辑副本的保存差异 |
 | `banyu_ticket(ticket)` | 完整交接单号 | 核验交接单与当前副本指纹 |
 
-## 建板与复验
+M9 MCP 暴露 12 个只读工具和三个提示词。新建、复验、路线候选、改版计划票据与应用工具不对 MCP 客户端暴露。用户要求改工程后，由 Agent 通过本机 CLI 在隔离副本直接操作。
 
-**旧客户端需要更新**。`banyu_verify_board()` 现在返回 `requires_confirmation`。宿主负责取得用户对目标工程和写入位置的授权。`confirm=true` 是调用方的声明，MCP 服务无法证明真人已经点击确认。
+## M6/M7 写入接口历史说明
 
-### 空目录新建
+当前 M9 MCP 不暴露以下旧版工程写入接口：banyu_create_board、banyu_resume_failed_board、banyu_apply_project_change 和带确认执行功能的 banyu_verify_board。它们不应作为当前客户端操作指引。
 
-1. Agent 先核对用途、供电、机械条件与交付目标，按实际库件准备设计。调用 `banyu_preview_board`，传入需求文本 `requirement`、版本名 `version` 和设计对象 `design`。[已实建的双路指示板规格](cases/boardkit/indicator.toml)用 Python `tomllib` 解析为字典即可传入。设计数据由调用方提供，服务不会从自然语言直接猜电路。
-2. 简写设计可直接给出 `name`、`size`、`ground` 和 `parts`。工程名以英文字母开头，最多 48 字符。`size` 为宽和高，范围各 5 至 160 mm。器件按位号给出 `[C料号, 型号, 封装, 脚号到网络的映射, x, y, 旋转角度, 可选显示名]`。坐标单位为 mm，未连接脚填 `-`。还可传入 `rails`、`widths`、`priority`、`pinNames`、`limits`、`refs`、`legends` 和 `keepouts` 等。预览校验设计结构及已声明的电源约束。真实库脚、可布通性和制造能力不能由预览保证。
-3. 确认后，在同一会话向 `banyu_create_board` 传 `{"plan_id":"返回的 planId","confirm":true}`。新预览、切换绑定或一次执行都会使旧计划失效。`--project` 不接受建板。原生 CLI 查库可能联网，请按项目数据边界选择允许的工作区。较慢机器请为客户端预留足够的工具调用时间，布线计算单独限时 240 秒。
-
-### 已有工程
-
-把完整工程子目录放入工作区，保留 `.eprj3`、`pcb` 和 `sch`。若工作区根部就是工程，可只读查询。复验需改用它的上级目录作为工作区，避免新副本被写进源工程。
-
-1. `banyu_open_project` 绑定选中工程，`banyu_project_overview` 核实板框和版本，`banyu_pin`、`banyu_net` 查保存版事实。源文件改变后重新绑定。
-2. `banyu_verify_board` 先传 `{"version":"review-A"}` 查看源工程、指纹和目标位置。获准后传 `{"version":"review-A","source_sha256":"返回的 sourceProjectSha256","confirm":true}`。未指定版本名时，复验会分配随机新目录。
-3. 版本名限 1 至 48 个字母、数字、中文、下划线或连字符。目标固定为工作区下 `boardkit-版本名`，已有目录拒绝覆盖。源绑定保持不变，可用返回的 `project` 另行绑定新版本。
-
-两条路径均先验证原生工程，再在新会话重开核对。只有 `status=passed` 才返回 `archive`、`archiveSha256` 和 `bomPath`。`review.zip` 含可编辑工程、BOM 和 `review.json`，解压后保持目录结构打开。复验报告、原始日志和参考资料不在压缩包里。失败看 `failureStage`、`attemptedCopy` 和 `runPath`。工具结果不批准制造。
-
-### 参考资料
-
-仅在用户选择资料后传 `intent=references` 列出相对路径，再用 `banyu_read_reference` 读取选中路径。最大 16 MiB，支持 TXT、Markdown、CSV、TSV、DOCX 段落、XLSX 缓存值、文字 PDF 和 Windows 本地图片 OCR。旧 XLS 和 SVG 请先转换。`page` 为 PDF 页或工作表序号，`start` 为起始行，均从 1 开始。每次最多 40 行，长行截断后不能引用。无文字时报告 `no_text`，不会从图形推断几何尺寸。
-
-`pendingLines` 提醒核对，不能用作自动授权。引用时把已确认的 `{path,sha256,page,line,confirmed:true}` 放入预览的 `references` 数组。工具会检查原文摘要，明确标注的板框尺寸、最大宽长和输入电压会与设计比较。其他文字仅作溯源。执行前若资料变化则停止，须重读并重新预览。将资料交给外部模型前还应确认客户端的数据策略。
-
-## 局部修复格式
-
-`banyu_resume_failed_board` 的 `repairs` 可包含 `lines`、`vias`、`drill`、`via` 和 `replaceLine`。距离和线宽使用毫米。单次线段和过孔合计为 1 至 24 项，层号只接受 1 顶层或 2 底层。
-
-```json
-{
-  "lines": [["CTRL", 1, 123.975, 92.305, 124.18, 92.1, 0.27]],
-  "vias": [],
-  "drill": 0.3,
-  "via": 0.6
-}
-```
-
-每条线格式为 `[net, layer, x1, y1, x2, y2, widthMm]`。每个过孔格式为 `[net, x, y]`。网络必须存在于已绑定 PCB。坐标及过孔必须位于板框安全内缩区域，线宽为 0.05 至 2.0 mm，过孔外径最大 2.5 mm。
-
-`replaceLine` 只允许替换未锁定、未分组的单条保存线段。它必须指定原 `id`、同一 `net`、同一 `layer`，以及保留原始首尾点的 `points`。检测到原线中部同网分支时会拒绝替换。
-
-修复前会核对绑定指纹、失败运行记录和允许的工作区。任何成功或失败的原生操作都保留独立副本及日志，源工程不覆盖。失败结果包含失败阶段和尝试副本路径，工具调用方应据此继续检查。
-
-### 已有工程的受控局部改版
-
-M7 增加通用工程的预检与执行入口。对已经绑定、位于固定工作区工程子目录中的 BoardKit 单页双层工程，先调用 `banyu_preview_project_change`。`repairs` 格式与上文一致，`version` 指定一个尚不存在的副本版本。预检只核对保存快照、已有网络、板框范围、线宽、层号和单线替换约束，返回源指纹、变更网络、目标副本和一次性 `changeId`。它不运行 DRC，也不判定电路意图、净距或可制造性。
-
-只有用户明确授权本轮改版写入副本后，才调用 `banyu_apply_project_change`，传回 `changeId`、预检得到的 `sourceProjectSha256` 和 `confirm=true`。绑定、文件快照、票据或指纹改变会拒绝执行。每张票仅消费一次。通过预检不代表改版成功，只有结果完成原生编辑、双轮 ERC/严格 DRC、独立保存重开及 BOM/逐脚网表核对后才能报告通过。失败时保留新副本和阶段日志，源工程仍须保持不变。
-
-本地回归目前验证了预检、未确认、错指纹、源文件变化和票据重放拒绝，尚未执行真实局部改版的原生 CLI 阶段。陌生工程和用户指定的具体改动仍需单独验证。
+Agent 接到工程改动请求后，由 MCP 读取保存版事实和约束，再根据 M8 CLI 直操作流程自己运行原生 CLI。用户授权和工作区范围仍须遵守，写入始终放入隔离工程副本。
 
 ## 状态含义
 
@@ -138,18 +102,14 @@ M7 增加通用工程的预检与执行入口。对已经绑定、位于固定�
 | `unverified` | 证据缺少指纹或完整复验链，不能据此认定通过 |
 | `stale` | 报告或复验证据指纹与当前保存工程不匹配 |
 | `unavailable` | 工程、报告、参数或原生服务不能安全读取或处理 |
-| `planned` | 路由建议通过本地几何检查，尚未调用原生 EDA 复验 |
-| `unroutable` | 当前保守搜索范围内没有可用建议 |
 
-`planned` 不是 DRC 通过。复验后仍需检查 `rounds` 两轮结果、`verification`、`geometry`、BOM 与网表字段。旧报告没有 PCB 或工程指纹时返回 `unverified`。
+`passed` 或 `failed` 是读取工程目录中已有报告的摘要，MCP 不会运行复验。旧报告没有 PCB 或工程指纹时返回 `unverified`。
 
 ## 已知限制
 
-- 路由建议限局部同层八方向搜索，不执行拆线、换层、打孔、器件移动或铜区重算。
-- 原生接续限本机 `native-replay/boardkit-*` 失败任务和当前双层 BoardKit EPRO。
-- M7 局部改版限工作区内的完整单页、双层 BoardKit EPRO。预检不验证走线净距或设计意图，原生复验不可省略。
-- MCP 本身不会代替设计语义审查，也不会放行制造。
-- 当前测试包括双路指示板新建和指定的历史 555 工程接手。陌生工程泛化、用户实际改版仍待验收。
+- 当前 PCB 上下文不能判定器件碰撞、净距、完整连通性或可布线性。
+- MCP 不写工程、不执行 CLI、不调用 ERC 或 DRC，也不代 Agent 生成路由。
+- 用户实际改板须由 Agent 自己直接运行原生 CLI，并按照隔离副本、逐批回读和保存重开流程验收。
 - OMP 未加载该 MCP 服务。当前接入方式是由任意兼容 stdio 的 MCP 客户端独立启动。
 
 ## 复跑命令
@@ -158,11 +118,9 @@ M7 增加通用工程的预检与执行入口。对已经绑定、位于固定�
 
 ```powershell
 $py = "$env:LOCALAPPDATA/Programs/Python/Python312/python.exe"
-& $py -I -B -X utf8 experiments/omp-base/check_mcp_m6.py
-& $py -I -B -X utf8 experiments/omp-base/test_mcp.py
 & $py -I -B -X utf8 experiments/omp-base/check_mcp_workspace.py
 & $py -I -B -X utf8 experiments/omp-base/check_mcp_stdio.py --workspace practice/555-breathing/native-checked/v1/Breathe
-& $py -I -B -X utf8 experiments/omp-base/check_mcp_board.py
+& $py -B -X utf8 -m unittest tools.boardkit.test_m8_extract tools.boardkit.test_m8_query tools.boardkit.test_m9_evidence
+& $py -B -X utf8 experiments/omp-base/check_m92_stdio.py
+& $py -I -B -X utf8 tools/mcp-dsh/test_configure.py
 ```
-
-按需选择。`check_mcp_m6.py` 默认在 `native-replay/` 新建工作区，从零建双路指示板并用公开 555 V1 验证已有工程，调用本机 CLI。可单独指定 `--only build`、`--only existing` 或 `--only references`，最后一种只验证资料。`check_mcp_board.py` 另做隔离修复。`check_mcp_flash.py --retry-test` 通过 OpenCode Go 调用 DeepSeek Flash，仅使用公开练习板，可能产生账户用量。

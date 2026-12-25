@@ -4,9 +4,7 @@ import asyncio
 from hashlib import sha256
 import json
 from pathlib import Path
-from shutil import copytree
 import sys
-from tempfile import TemporaryDirectory
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
@@ -19,44 +17,6 @@ PROJECT = Path('practice/555-breathing/native-checked/v1/Breathe')
 def snapshot(folder):
     return {path.relative_to(folder).as_posix(): sha256(path.read_bytes()).hexdigest()
             for path in folder.rglob('*') if path.is_file()}
-
-
-async def injected_cli_failure(project_folder):
-    """Test error propagation on a temporary copy. Never touches the public input."""
-    with TemporaryDirectory(prefix='banyu-mcp-failure-') as temporary:
-        workspace = Path(temporary).resolve()
-        source = workspace / 'fixture' / project_folder.name
-        source.parent.mkdir()
-        copytree(project_folder, source)
-        before = snapshot(source)
-        launcher = f'''import sys
-sys.path.insert(0, {str(ROOT)!r})
-from tools.boardkit.mcp_native import McpScratchProject
-from tools.boardkit.mcp_stdio import main
-def fail_stage(self, phase, *args, **kwargs):
-    self.log['current'] = phase
-    raise RuntimeError('mock CLI failure')
-McpScratchProject.stage = fail_stage
-main(['--workspace', {str(workspace)!r}])
-'''
-        params = StdioServerParameters(command=sys.executable, cwd=ROOT,
-            args=['-I', '-B', '-X', 'utf8', '-c', launcher])
-        async with stdio_client(params) as streams, ClientSession(*streams) as client:
-            await client.initialize()
-            project = str((source / (project_folder.name + '.eprj3')).resolve())
-            opened = (await client.call_tool('banyu_open_project', {'project': project})).structuredContent
-            assert opened['status'] == 'bound', opened
-            failed = (await client.call_tool('banyu_verify_board', dict(
-                source_sha256=opened['projectSha256'], confirm=True))).structuredContent
-            assert failed['status'] == 'failed' and failed['sourceUnchanged'], failed
-            assert failed['errorType'] == 'RuntimeError' and failed['failureStage'] == 'verify', failed
-            assert failed['attemptedCopy'] and Path(failed['runPath']).is_file(), failed
-            failed_project = Path(failed['attemptedCopy']) / project_folder.name / (project_folder.name + '.eprj3')
-            failed_open = (await client.call_tool('banyu_open_project', {'project': str(failed_project)})).structuredContent
-            assert failed_open['status'] == 'bound', failed_open
-            report = (await client.call_tool('banyu_inspect_verification', {})).structuredContent
-            assert report['status'] == 'unavailable' and report['cliError']['type'] == 'RuntimeError', report
-        assert snapshot(source) == before
 
 
 async def main(workspace=None):
@@ -79,16 +39,16 @@ async def main(workspace=None):
         hello = await client.initialize()
         tools = (await client.list_tools()).tools
         print(hello.protocolVersion, [tool.name for tool in tools])
-        expected = {'banyu_list_projects', 'banyu_open_project', 'banyu_project_status',
-                    'banyu_pin', 'banyu_net', 'banyu_changes', 'banyu_ticket',
-                    'banyu_inspect_verification', 'banyu_resume_failed_board', 'banyu_trace',
-                    'banyu_verify_board', 'banyu_plan_route', 'banyu_preview_board', 'banyu_create_board',
-                    'banyu_read_reference', 'banyu_project_overview',
-                    'banyu_preview_project_change', 'banyu_apply_project_change'}
-        assert expected <= {tool.name for tool in tools}
-        writes = {'banyu_resume_failed_board', 'banyu_verify_board', 'banyu_create_board',
-                  'banyu_apply_project_change'}
-        assert all(tool.annotations.readOnlyHint == (tool.name not in writes) for tool in tools)
+        expected = {'banyu_list_projects', 'banyu_read_reference', 'banyu_open_project',
+                    'banyu_project_status', 'banyu_pcb_context', 'banyu_project_overview',
+                    'banyu_inspect_verification', 'banyu_trace', 'banyu_pin', 'banyu_net',
+                    'banyu_changes', 'banyu_ticket'}
+        assert {tool.name for tool in tools} == expected
+        assert all(tool.annotations.readOnlyHint is True for tool in tools)
+        prompts = {prompt.name for prompt in (await client.list_prompts()).prompts}
+        assert {'banyu_start', 'banyu_cli_operator', 'banyu_hardware_review'} <= prompts, prompts
+        guide = await client.get_prompt('banyu_cli_operator', {})
+        assert 'invoke --session' in guide.messages[0].content.text
         listed = (await client.call_tool('banyu_list_projects', {})).structuredContent
         assert any(item['project'] == str(project) for item in listed['projects']), listed
         if workspace:
@@ -98,10 +58,18 @@ async def main(workspace=None):
             assert opened['status'] == 'bound' and opened['project'] == str(project), opened
         outside = (await client.call_tool('banyu_open_project', {'project': str(ROOT / 'README.md')})).structuredContent
         assert outside['status'] == 'unavailable' and '工作目录内' in outside['message'], outside
+        assert (await client.call_tool('banyu_project_status', {})).structuredContent['status'] == 'unbound'
+        assert (await client.call_tool('banyu_open_project', {'project': str(project)})).structuredContent['status'] == 'bound'
         status = (await client.call_tool('banyu_project_status', {})).structuredContent
         assert status['status'] == 'available' and status['filesUnchanged'], status
         report = (await client.call_tool('banyu_inspect_verification', {})).structuredContent
         assert report['status'] == 'unavailable', report
+        context_tool = {tool.name: tool for tool in tools}['banyu_pcb_context']
+        assert context_tool.annotations.readOnlyHint
+        context = (await client.call_tool('banyu_pcb_context', {'limit': 5, 'include_svg': True})).structuredContent
+        assert context['status'] == 'available' and context['units'] == 'mil', context
+        assert context['source_sha256'] == status['projectSha256'] and context['objects'], context
+        assert context['svg'].startswith('<svg ') and not context['applied'], context
         for ref, pin in (('U2', '5'), ('NO_SUCH_PART', '33')):
             reply = await client.call_tool('banyu_pin', {'ref': ref, 'pin': pin})
             assert not reply.isError, reply.content
@@ -117,8 +85,7 @@ async def main(workspace=None):
         assert set(net['pads']) == {'U2.5', 'C4.1'} and net['padCount'] == 2 and not net['truncated']
         print(json.dumps(net, ensure_ascii=False))
     assert snapshot(project_folder) == before
-    await injected_cli_failure(project_folder)
-    print(f'Closed stdio; {len(before)} source files unchanged; injected CLI error remained failed.')
+    print(f'Closed stdio; {len(before)} source files unchanged; MCP exposed only reference tools and prompts.')
 
 
 if __name__ == '__main__':

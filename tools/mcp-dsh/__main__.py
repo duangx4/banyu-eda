@@ -18,7 +18,7 @@ def run(*command, timeout):
 def unpack(archive, dest):
     with ZipFile(archive) as bundle:
         for member in bundle.namelist():
-            if not re.fullmatch(r'[A-Za-z0-9_./-]+', member) or set(member.split('/')) & {'', '.', '..'}:
+            if (member != 'tools/M8-CLI直接操作流程.md' and not re.fullmatch(r'[A-Za-z0-9_./-]+', member)) or set(member.split('/')) & {'', '.', '..'}:
                 raise ValueError(f'Invalid ZIP member: {member}')
             target = dest / member
             if not target.resolve().is_relative_to(dest):
@@ -55,7 +55,7 @@ def main():
     if args.install and not workspace.is_dir():
         parser.error('指定的工作目录不存在')
     fingerprint = sha256(archive.read_bytes()).hexdigest()
-    base = home / 'mcp' / 'banyu-m7' / fingerprint[:16]
+    base = home / 'mcp' / 'banyu-m8' / fingerprint[:16]
     if base.resolve() != base or profile.resolve() != profile:
         parser.error('安装或配置目录为链接，请核实实际目录')
     python = base / '.venv' / 'Scripts' / 'python.exe'

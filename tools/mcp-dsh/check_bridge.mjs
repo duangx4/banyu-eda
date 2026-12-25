@@ -23,7 +23,7 @@ let serial = 0
 async function call(name, args = {}) {
   const response = await ctx.tools.execute({ signal: AbortSignal.timeout(30000),
     callId: 'banyu-' + ++serial, name: prefix + name, arguments: args })
-  assert.equal(response.isError, false, 'DSH failed: ' + name)
+  assert.equal(response.isError, false, 'DSH failed: ' + name + ' ' + (response.content[0]?.text || '').slice(0,500))
   const result = JSON.parse(response.content[0].text)
   return result
 }
@@ -33,8 +33,9 @@ try {
   await ctx.plugin(ToolRuntime)
   await client.apply(ctx, { ...client.Config(row.config), failOnStartupError: true })
   const names = ctx.tools.schemas().map(s => s.name).filter(n => n.startsWith(prefix))
-  assert.equal(names.length, 18)
-  for (const tool of ['preview_project_change', 'apply_project_change']) assert(names.includes(prefix + tool))
+  assert.equal(names.length, 12)
+  for (const tool of ['pcb_context', 'list_projects', 'open_project']) assert(names.includes(prefix + tool))
+  for (const tool of ['create_board', 'verify_board', 'apply_project_change', 'preview_pcb_plan']) assert(!names.includes(prefix + tool))
   const info = await call('list_projects')
   assert(Number.isInteger(info.count))
   console.log(JSON.stringify({ tools: names.length, count: info.count, state: info.workspaceState }))
@@ -44,6 +45,10 @@ try {
     const overview = await call('project_overview')
     assert.equal(overview.pcbSha256, opened.pcbSha256)
     assert.equal(overview.components, opened.parts)
+    const ctx = await call('pcb_context', { include_review: true, limit: 1 })
+    assert.equal(ctx.savedEvidence.freshness, 'unknown')
+    assert.equal(ctx.reviewFacts.scope, 'whole_board')
+    assert.equal(ctx.pcbSha256, opened.pcbSha256)
     const status = await call('project_status')
     assert.equal(status.status, 'available')
     console.log(JSON.stringify({ parts: opened.parts, pads: overview.pads,

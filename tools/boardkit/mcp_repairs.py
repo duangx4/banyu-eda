@@ -14,13 +14,18 @@ def _finite_number(value):
         return False
 
 
-def line_info(board, identifier):
+def line_info(board, identifier, *, allow_inner=False):
     """Return a saved signal track in mm. Keep the editor's native ID for rechecks."""
     if not isinstance(identifier, str) or not identifier or len(identifier) > 128:
         raise ValueError('需要一个已保存的走线 ID')
     row = board.pcb.get(('LINE', identifier))
-    if not row or row.get('layerId') not in (1, 2):
-        raise ValueError('该 ID 不是当前 PCB 的顶层或底层线段')
+    layers = {1, 2}
+    if allow_inner:
+        import json
+        layers.update(json.loads(ident)[1] for (kind, ident), item in board.pcb.items()
+                      if kind == 'LAYER' and item['layerType'] == 'SIGNAL' and item['use'])
+    if not row or row.get('layerId') not in layers:
+        raise ValueError('该 ID 不是当前 PCB 的受支持信号层线段')
     def point(which):
         return [round(row[which+'X'] * .0254, 6), round(-row[which+'Y'] * .0254, 6)]
     return dict(id=identifier, net=row['netName'], layer=row['layerId'],

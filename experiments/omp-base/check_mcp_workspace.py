@@ -109,7 +109,11 @@ async def exercise(root):
         (workspace/'broken.eprj3').touch()
         before = snapshot(workspace)
         assert (await call(client, 'open_project', project='broken.eprj3'))['status'] == 'unavailable'
+        assert (await call(client, 'project_status'))['status'] == 'unbound'
+        assert (await call(client, 'open_project', project=selected))['status'] == 'bound'
         assert (await call(client, 'open_project', project=str(root)))['status'] == 'unavailable'
+        assert (await call(client, 'project_status'))['status'] == 'unbound'
+        assert (await call(client, 'open_project', project=selected))['status'] == 'bound'
         outside = copytree(source, root/'outside')
         link = workspace/'link'
         if sys.platform == 'win32':
@@ -123,6 +127,8 @@ async def exercise(root):
             missing = {item['relativePath']: item['missingFiles'] for item in filtered['projects']}
             assert missing['broken.eprj3'] == ['pcb/*.epcb2', '*.esch2'] and missing[selected] == []
             assert (await call(client, 'open_project', project='link/Breathe.eprj3'))['status'] == 'unavailable'
+            assert (await call(client, 'project_status'))['status'] == 'unbound'
+            assert (await call(client, 'open_project', project=selected))['status'] == 'bound'
         finally:
             if link.is_junction():
                 link.rmdir()

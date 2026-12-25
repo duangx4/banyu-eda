@@ -41,20 +41,46 @@ class Revision:
 
 
 def validate_layers(board):
+    _validate_layers(board, observation=False)
+
+
+def validate_observation(board):
+    """Only for saved PCB queries. Checkout and repair always use validate_layers."""
+    _validate_layers(board, observation=True)
+
+
+def _validate_layers(board, *, observation):
+    signal_layers = {1, 2}
+    if observation:
+        signal_layers.update(json.loads(ident)[1] for (kind, ident), row in board.pcb.items()
+                             if kind == 'LAYER' and row['layerType'] == 'SIGNAL' and row['use'])
     for (kind,_),row in board.pcb.items():
         if kind=='LAYER' and row['layerType'] in ('SIGNAL','PLANE','INTERNAL'):
-            require(not row['use'], '不支持启用内层的 PCB')
+            require(not row['use'] or (observation and row['layerType']=='SIGNAL'), '不支持启用内层的 PCB')
         if kind in ('LINE','VIA'):
             require(isinstance(row['netName'],str) and row['netName'].strip(), '需要带网络的线孔')
             fields = ('startX','startY','endX','endY','width') if kind=='LINE' else ('centerX','centerY','holeDiameter','viaDiameter')
             require(all(type(row[k]) in (float,int) and isfinite(row[k]) and abs(row[k])<1e8 for k in fields), '线孔数据无效')
         if kind=='LINE':
-            require(row['layerId'] in (1,2) and round(row['width']*MIL,4)>0, '仅支持双层带网络的直线')
+            require(row['layerId'] in signal_layers and round(row['width']*MIL,4)>0, '仅支持双层带网络的直线')
             require(any(round(row['start'+k]*MIL,4)!=round(row['end'+k]*MIL,4) for k in 'XY'),'走线长度不足')
         if kind=='VIA':
             require(row['viaType']=='NORMAL' and 0<row['holeDiameter']<row['viaDiameter'], '仅支持普通带网络过孔')
         if kind=='POLY':
-            require(row['layerId'] not in (1,2),'不支持铜层折线')
+            require(row['layerId'] not in signal_layers,'不支持铜层折线')
+        if observation and kind == 'REGION' and row.get('regionType') == 'CONSTRAINT':
+            require(row.get('layerId') in signal_layers and row.get('path'), '约束区域缺少层或路径')
+            continue
+        if observation and kind == 'PAD':
+            pad, hole = row.get('defaultPad') or {}, row.get('hole') or {}
+            values = [row.get('centerX'), row.get('centerY'), hole.get('width')]
+            require(all(type(v) in (int,float) and isfinite(v) and abs(v)<1e8 for v in values)
+                    and row.get('layerId') == 12 and row.get('plated') is False and not row.get('netName')
+                    and not row.get('specialPad') and not row.get('padOffsetX') and not row.get('padOffsetY')
+                    and pad.get('padType') == 'ELLIPSE' and hole.get('holeType') == 'ROUND'
+                    and 0 < hole['width'] == hole.get('height') == pad.get('width') == pad.get('height'),
+                    '只读独立 PAD 仅支持无网络的同心圆形非金属化孔')
+            continue
         require(kind not in ('ARC','FILL','TRACK','PAD','REGION'), '存在不支持的布线图元 '+kind)
 
 

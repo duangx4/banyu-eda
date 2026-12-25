@@ -138,7 +138,8 @@ class Layout:
         if not self.parts:
             raise ValueError('没有可读取的器件')
 
-    def pads(self, part):
+    def pad_primitives(self, part):
+        """Yield each pad by primitive ID so duplicate displayed pad numbers stay distinct."""
         from shapely import affinity
         from shapely.geometry import box
         master = self.footprints[part['footprint']]
@@ -162,7 +163,12 @@ class Layout:
                 raise ValueError('不支持的焊盘外形')
             # Flipping the native Y axis also reverses the sign of geometric rotations.
             area = affinity.translate(affinity.rotate(shape, -part['angle'], (0, 0)), part['xMm'], part['yMm'])
-            yield number, net, pad['layerId'], area
+            yield ident, number, net, pad['layerId'], area
+
+    def pads(self, part):
+        """Compatibility view for existing layout operations keyed by displayed pad number."""
+        for _, number, net, layer, area in self.pad_primitives(part):
+            yield number, net, layer, area
 
     def describe(self, part):
         pads = [dict(pin=no, net=net, layer=layer, xMm=round(area.centroid.x, 6), yMm=round(area.centroid.y, 6))

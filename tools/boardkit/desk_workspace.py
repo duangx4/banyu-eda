@@ -10,7 +10,7 @@ import re
 
 from .delivery import Layout, snapshot
 from .design import require
-from .handoff import inspect_boards, validate_layers
+from .handoff import inspect_boards, validate_layers, validate_observation
 from .native import RUNS, load, save
 from .wish import digest
 
@@ -31,6 +31,14 @@ def stable_read(path):
 
 
 def read_board(data):
+    return _parse_board(data, validate_layers)
+
+
+def read_observation(data):
+    return _parse_board(data, validate_observation)
+
+
+def _parse_board(data, validate):
     require(0<len(data)<=MAX_PCB,'PCB 为空或超过 16 MiB')
     # Native editor snapshots can omit the last separator, including after a full save.
     # The shared Layout API in the public base accepts a path, so materialize a
@@ -48,7 +56,7 @@ def read_board(data):
         if path is not None:
             path.unlink(missing_ok=True)
     require(board.digest == sha256(data).hexdigest(),'PCB 快照指纹不一致')
-    validate_layers(board)
+    validate(board)
     return board
 
 
@@ -99,6 +107,19 @@ def project_in_folder(folder):
 
 
 def project_inventory(project):
+    return _inventory(project, observation=False)[:2]
+
+
+def observation_inventory(project):
+    return observation_snapshot(project)[:2]
+
+
+def observation_snapshot(project):
+    """Keep the board that was parsed and matched to the project fingerprint."""
+    return _inventory(project, observation=True)
+
+
+def _inventory(project, *, observation):
     project = Path(project).absolute()
     require(project.suffix.lower()=='.eprj3' and project.is_file() and project.resolve()==project,
             '请选择本机 .eprj3 目录工程，不能使用链接')
@@ -107,12 +128,17 @@ def project_inventory(project):
     paths = list((root/'pcb').glob('*.epcb2'))
     require(len(paths)==1 and paths[0].resolve()==paths[0],'需要一块独立 PCB')
     require(len(list(root.rglob('*.esch2')))==1,'需要一张原生原理图页（.esch2），请检查工程是否完整。')
-    board = read_board(stable_read(paths[0]))
+    reader = read_observation if observation else read_board
+    board = reader(stable_read(paths[0]))
     inventory = board.inventory()
     info = project_files(paths[0],board)
     require(info['project']==project.name,'工程文件名不匹配')
-    require(not any(n.lower().endswith('.epan2') for n in info['files']),'暂不支持拼板工程')
-    return dict(info,planId=digest(info)),inventory
+    panels = [n for n in info['files'] if n.lower().endswith('.epan2')]
+    if observation:
+        info['excludedPanelCount'] = len(panels)
+    else:
+        require(not panels,'暂不支持拼板工程')
+    return dict(info,planId=digest(info)), inventory, board
 
 
 def preview(project):

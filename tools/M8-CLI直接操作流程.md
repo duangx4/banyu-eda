@@ -1,0 +1,49 @@
+# M8 · 通过嘉立创 CLI 直接操作
+
+本文说明 Agent 直接调用本机嘉立创 EDA CLI 的流程。MCP 可提供工程事实和意图提示，布局与走线计划由 Agent 形成。执行命令需使用与桌面端同版本的 `lceda-pro` 或 `easyeda-pro`。本流程使用 CLI 命令和 CLI 暴露的 EDA API，不依赖 `easyeda-api` skill。
+
+## 命令入口
+
+现有脚本证明 CLI 可按以下形式运行。命令输出为 JSON，路径作为独立参数传入。
+
+```powershell
+$command = Get-Command lceda-pro -CommandType Application -ErrorAction SilentlyContinue
+$lcedaCli = if ($command) { $command.Source } else { 'C:\Program Files\lceda-pro\lceda-pro.exe' }
+if (-not (Test-Path -LiteralPath $lcedaCli)) { throw '嘉立创 CLI 不可用' }
+& $lcedaCli doctor
+& $lcedaCli mode query
+& $lcedaCli open --path "D:/workspace/boardkit-candidate/Project/Project.eprj3" --headless true
+& $lcedaCli invoke --session "<sessionId>" --code-file "D:/workspace/boardkit-candidate/batch.js" --timeout 115000
+& $lcedaCli session close --session "<sessionId>" --destroy true
+```
+
+`open` 返回会话 ID，`invoke` 执行 Agent 创建的 JavaScript 命令文件。代码通过全局 `eda` 对象调用当前版本公布的 API。命令文件应由本轮目标和保存版实测数据生成，每一批只包含少量有关联的操作。
+
+## 工作步骤
+
+1. 在明确的工作区中选定一个完整 `.eprj3` 工程，读取项目与 PCB 指纹、板卡 ID、器件 ID、位置、锁定状态、图元 ID、网络、层和规则。先用 CLI `doctor` 核对 CLI 与客户端连接及版本，再查询 `mode`。
+2. Agent 根据实测事实提出计划。把位置和朝向、线段端点和宽度、网络与层、过孔尺寸、拆除对象 ID 等写入可审查的操作清单。必要时分批执行，每批执行前重读目标对象，检查 ID、属性和文件指纹仍匹配。
+3. 只在用户明确同意后，为完整工程目录建立新的隔离副本。复制后逐文件核对副本与源工程 SHA-256，副本目录位于源工程之外。源工程只读。既有工程每次失败后保留失败副本和日志，下一次尝试从原始源版本重新建立新副本。
+4. CLI `open --path <副本的 .eprj3> --headless true` 打开副本。等待工程树和目标 PCB 就绪，确认单板/单页身份以及 PCB UUID，再调用 `invoke --session <sessionId> --code-file <Agent 命令文件>` 执行一批操作。调用前后核对会话和当前 PCB UUID，禁止脚本静默改用户约束。
+5. 使用对应原生 API 写入。检查调用返回值和逐对象回读值。对 `move` 与 `rotate` 重新读取器件位置、角度和锁；对新增走线、过孔及删除对象重读实际图元 ID、网络、层、尺寸和位置。必要时重算铜区。记录命令文件、参数、调用结果、时间、会话 ID 和修改前后哈希。
+6. 对活动 PCB 调用保存 API，随后核对磁盘上的 `.epcb2` SHA-256 已更新。保存返回 `true` 本身不能证明磁盘已写入。关闭会话后，用新 CLI 会话重新打开同一副本，回读 PCB 几何、器件坐标、焊盘网络和图元，确认实际保存结果与 Agent 计划相符。
+7. 在重开后的会话运行原生原理图 ERC 和 PCB 严格 DRC，读取完整违规明细。导出原理图与 PCB 网表及 BOM，核对器件、封装与逐脚网络。复验应对应已记录的副本文件指纹。任何导出、运行或比对失败都保留为失败证据，不报告为通过。
+8. 读取失败结果并决定下一小批诊断或修改。提交下一批前再次读取受影响区域与网络。每批后重复保存、关闭、独立重开和复验。成功以 ERC、严格 DRC、逐脚网络、BOM 和重开结果共同判定。
+
+## 现有 CLI API 覆盖
+
+在本机嘉立创 EDA 4.1.128.eafc08c8 的 `lceda-pro doc api` 中确认了以下接口。
+
+| 能力 | 接口 | 状态和注意事项 |
+|---|---|---|
+| 器件移动和旋转 | `pcb_PrimitiveComponent.modify(id, {x, y, rotation})` | 文档标为 beta。调用后需重新读取器件对象。坐标采用当前 PCB API 坐标系，先用已知焊盘和板框校准方向及单位。 |
+| 直线布线 | `pcb_PrimitiveLine.create(net, layer, x1, y1, x2, y2, width)` | 文档标为 public。线段会在与已有图元相交处被原生分割，不能仅按写入条数比对。 |
+| 折线板框 | `pcb_PrimitivePolyline.create(net, layer, polygon, width)` | 文档标为 public。板框层 11 应使用 Polyline API。 |
+| 删除线段或过孔 | `pcb_PrimitiveLine.delete(ids)`、`pcb_PrimitiveVia.delete(ids)` | 文档标为 beta。执行前逐项回读 ID、网络、层、几何和锁状态。 |
+| 新增过孔 | `pcb_PrimitiveVia.create(net, x, y, holeDiameter, diameter)` | 文档标为 public。API 支持可选过孔类型和盲埋孔规则参数。 |
+| 原生检查 | `sch_Drc.check(true, false, true)`、`pcb_Drc.check(true, false, true)`、`pcb_Drc.checkDetailed({includeGroups:true})` | ERC 与严格 DRC 必须实际运行。明细检查异常或结果不完整时不得视为通过。 |
+| 自动布线 JSON 导入 | `pcb_Document.importAutoRouteJsonFile(file)` | 文档标为 beta，只能确认存在导入 API。输入格式和通用生成能力尚无实测依据，不能当成已验收的布线方案。 |
+
+## 变更记录
+
+每一轮至少保存 `plan.json`、所执行的命令文件、CLI stdout/stderr、会话记录、源与副本文件指纹、实际几何差异、ERC/DRC 明细、BOM、逐脚网表和重开结果。清楚标注模型提出的操作、原生 API 返回和原生检查结果各自来自哪里。
