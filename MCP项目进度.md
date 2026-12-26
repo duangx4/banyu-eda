@@ -1,5 +1,9 @@
 # 板语 MCP 项目进度
 
+## M11 独立试用候选 · 2026-12-26
+
+[试用入口](README.md) · [原生改版](evidence/mcp/m11/05-native.md) · [候选包](evidence/mcp/m11/06-package.md) · [隔离安装](evidence/mcp/m11/06-install.md)。RailCheck 副本已保存、重开并换目录核验。Harness 的 Cordis 桥已读回合成工程。桌面客户端真实模型自主建板、独立留出工程和实板验证仍待完成。
+
 ## M10 差异化专项 · 2026-12-26
 
 [清零原因复验](evidence/mcp/M10-track.md) · [交互报告](evidence/mcp/M10-track.html) · [工作单](tools/M10-清零原因复验工作单.md)。保留 12 项只读工具和 3 个提示词。555 板上五种改版的原生违规集合与逐段判定一致，三份最终 DRC 为零的改版换回原下限分别剩 0、2、1 段。RailCheck 加宽前后都没有线宽违规。两轮 DeepSeek 合成题对照结果波动，暂不能证明稳定增益。

@@ -2,21 +2,58 @@
 
 #嘉立创EDA AI生态热身赛
 
-通过标准 MCP stdio，让 Agent 读取本地嘉立创 EDA 工程，定位焊盘、网络与走线，核对分层几何和已有检查报告。M11 开发版沿用 M10 的 **12 个只读工具、3 个提示词**。工程编辑和原生复验由获授权的 Agent 直接调用嘉立创 CLI，在隔离副本中进行。
+**电源线加宽了，另一条支路也被改了吗？** 板语让你的 Agent 读取嘉立创 EDA 工程，对照改版前后的焊盘、网络、走线和铺铜，核对检查报告，找出超出授权范围的改动。
 
-**M11 开发进度**　[迁移基线](evidence/mcp/m11/01-baseline.md) · [只读工程内核与复跑](evidence/mcp/m11/02-snapshot.md) · [保存版分析与限制](evidence/mcp/m11/03-analysis.md) · [协议与开发包](evidence/mcp/m11/04-protocol.md) · [普通副本比较](evidence/mcp/m11/04-ordinary-copy.md) · [自制双路指示板](tests/fixtures/indicators/README.md)。已验证普通目录工程的读取、版本失效、路径、线宽和资料分析。下文 M10 原生案例为历史结果。普通副本已通过只读合成用例。原生改版复验和真实客户端试用待验收。
+## 用 DeepSeek Harness 试一次
 
-## DRC 清零了，走线修好了吗？
+M11 候选版提供 **12 个只读工具和 3 个提示词**，兼容 MCP stdio。首次试用可以只用随包合成工程，无需提供自己的设计。客户端可能将工具结果发给所选模型，请先确认数据设置。
+
+已有 `Banyu-MCP-M11-candidate.zip` 可直接按[包内中文指南](packaging/README.md)操作，指南中的文件路径以解压目录为准。使用源码时，请在 `feature/mcp-m11` 分支根目录打开 PowerShell。准备 Windows x64 和 Python 3.12，先启动一次 DeepSeek Harness 桌面版。首次安装需要联网下载 Python 依赖。
+
+```powershell
+$py = "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"  # 按实际安装位置调整
+& $py -I -B -X utf8 tools/mcp-dsh/build.py --candidate
+if ($LASTEXITCODE -ne 0) { throw '构建失败' }
+$zip = (Resolve-Path '.\native-replay\Banyu-MCP-M11-candidate.zip').Path
+$trial = Join-Path $env:TEMP ('Banyu-' + [guid]::NewGuid())
+Expand-Archive -LiteralPath $zip -DestinationPath $trial
+$workspace = Join-Path $trial 'examples\synthetic'
+& $py -I -B -X utf8 $zip --install --profile desktop --workspace $workspace
+if ($LASTEXITCODE -ne 0) { throw '安装失败' }
+& $py -I -B -X utf8 $zip --check --profile desktop --workspace $workspace
+```
+
+安装会注册到 `desktop` 配置。重新打开对应的 Harness，发送下面的请求。
+
+> 用板语列出工作区工程，打开 copies/baseline。告诉我指示板有几个器件、几个焊盘，J1 各针接到哪些网络。只读检查。
+
+检查调用记录中的 `banyu_list_projects` 和 `banyu_open_project`。合成工作区应列出 **7 个工程**，其中 `copies/baseline` 有 **5 个器件、11 个焊盘**。试用目录位于系统临时目录，长期使用请按[指南](packaging/README.md)切换到持久工作区或卸载。其他客户端见 [stdio 接口说明](MCP接口说明.md)。
+
+## M11 验证到哪一步了？
+
+| 场景 | 已核实的结果 |
+| --- | --- |
+| [独立打包](evidence/mcp/m11/06-package.md)与[隔离安装](evidence/mcp/m11/06-install.md) | 验证了安装、升级、回退和移除。本机 Harness 的 Cordis 桥已调用服务并读回合成工程。 |
+| [RailCheck 原生改版](evidence/mcp/m11/05-native.md) | 在隔离副本把 HIGH 从 7.0866 加宽到 10 mil，LOW 保持不变，并核对两层重铺铜。保存、重开和换目录复验通过，ERC 和返回的八组严格 DRC 均为零。 |
+| [改版范围核验](docs/verification-format.md) | 将授权支路改成 LOW 后，同一份原生结果被判为范围不符。仅凭 DRC 为零无法确认改对了支路。 |
+
+MCP 只读取已保存的文件。新建工程、修改副本和重新运行 ERC/DRC 需由获授权的 Agent 另行调用[嘉立创官方 CLI](docs/native-trial.md)。原生案例使用本机自制板，试用包只含合成样例。桌面 Harness 中由模型从空目录独立完成设计仍待验证，以上结果不代表实板测试或打样放行。
+
+[项目进度](MCP项目进度.md) · [保存版分析与限制](evidence/mcp/m11/03-analysis.md) · [普通副本比较](evidence/mcp/m11/04-ordinary-copy.md)
+
+## 历史案例与复跑记录
+
+### DRC 清零了，走线修好了吗？
 
 同一块 555 练习板上，三份改版都得到原生 DRC 0。把线宽下限恢复到 5 mil，真正加宽的版本仍为 0，仅放宽规则的版本有 2 段违规，混合改版还有 1 段违规。点开[离线演示](evidence/mcp/M10-track.html)切换五种改版，查看具体线段、铜层和实测结果。网页端请先下载 HTML 再打开。
 
 用 `banyu_open_project` 绑定改后工程，调用 `banyu_inspect_verification` 并传入 `{"track_baseline":"before/Breathe"}`，即可按原下限和新下限分别列出改后违规段。默认按保存版推算。若要核对原生检查，按[复现说明](evidence/mcp/M10-track.md)生成并指定本机记录。仅覆盖双层板单一默认规则下的直线最小线宽。
 
-## 模型能按要求改对一条支路吗？
+### 模型能按要求改对一条支路吗？
 
 [M10 首轮实测](evidence/mcp/M10-rail.md)中，DeepSeek 自选查询并提出线宽修改，受限执行器用官方 CLI 改副本并重开。两组都完成了 5 V 改版，也都把 3.3 V 认成另一支路。范围检查拦下了错误提案。实验脚本独立于 M9 只读服务。
 
-## 同网两颗电容，哪条供电线更短？
+### 同网两颗电容，哪条供电线更短？
 
 **路径追不全，先查哪里？** 向 `banyu_pcb_context` 传入 `{"path_pairs":[{"start":"U2.1","end":"C7.2"}]}`，查看 `pathEvidence[0].endpointComparison`。公开 555 板上这两个地线分支的最近线端相距约 0.0028 mil，原生严格 DRC 为零。最近点只供定位，不能据此判定断路。[同板故障与反例](evidence/mcp/M9-endpoints.md)
 
@@ -34,22 +71,6 @@
 & .venv/Scripts/python.exe -X utf8 experiments/omp-base/check_m9_paths.py --html
 ```
 
-## 快速开始
-
-Windows 和 Python 3.12 环境下，从仓库根目录运行以下命令构建 DeepSeek Harness 候选安装包。
-
-```powershell
-py -3.12 tools/mcp-dsh/build.py
-```
-
-按[安装说明](tools/mcp-dsh/README.md)注册生成的 `native-replay/Banyu-MCP-M11-dev.zip`。其他支持 stdio 的客户端可按[接口说明](MCP接口说明.md)直接从源码启动。
-
-1. 通过 `banyu_list_projects` 查看可用工程，再用 `banyu_open_project` 选定目标。
-2. 调用 `banyu_pcb_context`，传入 `{"kind":"pad","limit":10,"include_review":true}`，按对象核对网络与几何。
-3. 按 `banyu_hardware_review` 提示组织证据。保存的铜区填充新鲜度为 `unknown`。工程发生变化后重新绑定。
-
-[当前开发重点](MCP项目进度.md) · [M9 测试记录与限制](evidence/mcp/M9.md) · [Agent 直接使用 CLI 的流程](tools/M8-CLI直接操作流程.md)
-
 ## 早期工程实验与背景
 
 以下记录涵盖早期独立工具和原型。M6、M7 的写入能力不在当前 MCP 接口中。
@@ -60,7 +81,7 @@ py -3.12 tools/mcp-dsh/build.py
 
 项目申报定位为 AI Agent 赛道的“许愿式硬件开发”。首版先做已有工程改版，再逐步扩展到从设计意图生成完整硬件工程，并吸收 AI 辅助 DFM 检查能力。
 
-## 当前状态
+## 早期原型验证结果
 
 - **组合审板已在 X1 跑通。** 输入“检查电源线的直角，给我一个改法”，Astra 在 C.10 上依次选择夹角、参考铜和阻焊检查。本机测试确认后执行固定方案，副本解压重开后目标直角从 3 处降到 0 处。C.11 同题只查夹角就停止。555 Rev B 复用了两项检查。[复跑与验收记录](evidence/omp/toolchain/README.md) · [项目进度](docs/项目规划.html)
 - [B05 Rev C.11](evidence/banyu-bench/B05/revC11.md) 已解压重开复验。C.7 到 C.11 使用本机专项脚本，钢网开口与孔心外的双臂直角已降至零。107 组参考铜无新增缺口，ERC 和严格 DRC 均为零。四层制造规则与过孔工艺待复核，尚未放行打样。
