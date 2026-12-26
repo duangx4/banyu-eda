@@ -57,3 +57,9 @@ JSON 使用 UTF-8，字段名区分大小写，不可重复。摘要为小写 SH
 `consistent` 表示上述证据一致。改版范围为 matched_saved_changes，新建为 design_exports_only。缺原版为 unverified 和 missing_baseline。stale 表示摘要或工程版本变化，unavailable 表示输入缺失或无法读取，unverified 表示验证不完整或存在冲突。查看 stage、message、rounds 和 mismatches 定位。单轮诊断通过不能代替总判定。原理图源文件的语义、文字报告的准确性、历史记录来源和极性均未独立认证。fabricationApproved 始终为 false。
 
 源码开发者可以在空目录运行 `python -B tests/fixtures/verification/sample.py 临时目录` 生成 valid、wrong-branch、missing-reopen 三组样例。全部使用合成记录，仅用于测试解析器，不随开发包分发。
+
+## 4.1.128 原生保存差异
+
+当线宽改变、工程 profile 与 PCB 文档头的版本和时间严格配对时，banyu_changes 可将限定的保存元数据、末记录终止符、线宽追加历史及铜区随机填充 ID 列入 saveEffects。工程与 PCB 原始文件摘要仍会变动。未解释的历史、附件或文档变化需要另查。
+
+源 POUR 定义保持不变时，实际填充轮廓变化仍计入 changes 的 copper 组。before 和 after 使用有序 pourFill 数组，逐项仅移除随机 id 后按 Python json.dumps(sort_keys=True, ensure_ascii=False, allow_nan=False) 编为 UTF-8，再取 SHA-256。路径、精度、线宽及填充标记均参与。该项必须和预先批准的规格一致。客户端未返回逐子项跳过列表时应明确披露，单列八组执行情况，切勿将缺组或未知执行状态记为通过。

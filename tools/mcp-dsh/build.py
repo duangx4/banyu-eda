@@ -3,11 +3,14 @@ import argparse
 import ast
 from hashlib import sha256
 from pathlib import Path
+import runpy
+from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 NAME = 'Banyu-MCP-M11-dev.zip'
+CANDIDATE = 'Banyu-MCP-M11-candidate.zip'
 
 # Explicit inputs keep local projects, logs, environment files and build products out.
 FILES = {
@@ -26,12 +29,43 @@ FILES = {
 }
 
 
-def build(path):
+def candidate_contents():
+    packaging = ROOT / 'packaging'
+    contents = {
+        'README.md': (packaging / 'README.md').read_bytes(),
+        'THIRD-PARTY.md': (packaging / 'THIRD-PARTY.md').read_bytes(),
+    }
+    native = ROOT / 'docs/native-trial.md'
+    contents['docs/native-trial.md'] = native.read_bytes()
+    with TemporaryDirectory() as directory:
+        root = Path(directory)
+        fixtures = ROOT / 'tests/fixtures'
+        indicators = runpy.run_path(str(fixtures / 'generate_indicators.py'))
+        copies = root / 'copies'
+        for name in ('baseline', 'widen-5v', 'wrong-5v'):
+            indicators['write_project'](copies / name, indicators['WIDEN'][name])
+        delivery = runpy.run_path(str(fixtures / 'verification/sample.py'))['delivery']
+        delivery(root / 'delivery/valid')
+        delivery(root / 'delivery/wrong-branch', wrong=True)
+        for file in root.rglob('*'):
+            if file.is_file():
+                contents[f'examples/synthetic/{file.relative_to(root).as_posix()}'] = file.read_bytes()
+    return contents
+
+
+def build(path, *, candidate=False):
     files = {name: HERE / name for name in ('__main__.py', 'configure.py', 'README.md', 'requirements-dsh.txt')}
     for parent, names in FILES.items():
         for name in names.split():
             files[f'{parent}/{name}'] = ROOT / parent / name
     contents = {key: file.read_bytes().replace(b'\r\n', b'\n') for key, file in files.items()}
+    if candidate:
+        contents.update({key: data.replace(b'\r\n', b'\n')
+                         for key, data in candidate_contents().items()})
+        contents['VERSION.txt'] = b'Banyu MCP M11 candidate\nWindows x64 / CPython 3.12 / MCP stdio\n'
+        checksums = ''.join(f'{sha256(data).hexdigest()}  {name}\n'
+                            for name, data in sorted(contents.items()))
+        contents['SHA256SUMS.txt'] = checksums.encode('utf-8')
     source = ast.parse(contents['src/banyu/stdio.py'])
     tools = {node.name for node in ast.walk(source) if isinstance(node, ast.FunctionDef)
              and any(isinstance(d, ast.Call) and getattr(d.func, 'attr', '') == 'tool'
@@ -47,5 +81,8 @@ def build(path):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output', type=Path, default=ROOT / 'native-replay' / NAME)
-    build(parser.parse_args().output.resolve())
+    parser.add_argument('--candidate', action='store_true', help='include standalone trial documentation and examples')
+    parser.add_argument('--output', type=Path)
+    args = parser.parse_args()
+    output = args.output or ROOT / 'native-replay' / (CANDIDATE if args.candidate else NAME)
+    build(output.resolve(), candidate=args.candidate)
