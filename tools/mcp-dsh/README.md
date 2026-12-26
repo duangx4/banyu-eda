@@ -1,4 +1,12 @@
-# 板语 MCP M9 · DeepSeek Harness 安装包
+# 板语 MCP M10 · DeepSeek Harness 安装包
+
+## 复核改版线宽
+
+把原工程和改后工程分别放在工作区内的 before/Breathe 和 mixed/Breathe。先用 banyu_open_project 绑定 mixed/Breathe，再调用 banyu_inspect_verification，传入 `{"track_baseline":"before/Breathe"}`。查看 candidateViolations.underOriginalLimit 和 underCurrentLimit，按 rows 查网络、层和线宽。saved_estimate 仅为保存版推算。
+
+有可信本机记录时可同时传入 `"track_report":"mixed.track-cross.json"`。记录须由源码中的 experiments/omp-base/check_m10_drc.py 在独立副本上生成，安装包只读记录。仅用户明确批准下限时传 approved_min_mil。matched_local_cli_record 表示与所给记录相符，不能认证记录来源。仅支持双层板、单一默认 TRACK 下限、直线对象稳定的改版。遇到 unknown 或 stale，请核对工程版本与规则后再评审。
+
+## 查询路径
 
 若路径 reason 为 rounded_line_candidate，说明新线段两端与既有端点存在保存精度差。用详情核对两端坐标，结合原生 CLI 重开后的严格 DRC 判断。摘要保留实际保存的线宽和长度，不能单凭取整差异判定电气故障。
 
@@ -6,9 +14,11 @@
 
 可用 banyu_pcb_context 的 path_pairs 追踪保存的走线，例如 `{"limit":1,"path_pairs":[{"start":"U2.8","end":"C5.1"}]}`。只查同网直线端点和双层普通过孔，缺少路径时请核对原生工程。
 
-把 `Banyu-MCP-M9-DSH-candidate.zip` 放进你想让板语访问的工作文件夹，在原生 Harness 桌面版打开该目录，发送下面这句话。
+## 安装
 
-> 读取当前目录 Banyu-MCP-M9-DSH-candidate.zip 内的 README.md，按说明用 Python 3.12 直接运行这个 ZIP 安装到 desktop，工作区用 ZIP 所在目录。保留其它配置。安装后实际调用 mcp__banyu__banyu_list_projects 并报告结果，不改工程。
+把 `Banyu-MCP-M10-DSH-candidate.zip` 放进你想让板语访问的工作文件夹，在原生 Harness 桌面版打开该目录，发送下面这句话。
+
+> 读取当前目录 Banyu-MCP-M10-DSH-candidate.zip 内的 README.md，按说明用 Python 3.12 直接运行这个 ZIP 安装到 desktop，工作区用 ZIP 所在目录。保留其它配置。安装后实际调用 mcp__banyu__banyu_list_projects 并报告结果，不改工程。
 
 ## 给 Harness 的步骤
 
@@ -17,7 +27,7 @@
 1. 取得指定 ZIP 的绝对路径，核对目标是桌面版的 `desktop`。在 ZIP 所在目录用 PowerShell 运行下面的命令，首次安装可给命令预留 5 分钟。默认使用 ZIP 所在目录作为板语工作区。无需解压、全局 pip 或手写 JSON。
 
 ```powershell
-$zip = (Resolve-Path -LiteralPath '.\Banyu-MCP-M9-DSH-candidate.zip').Path
+$zip = (Resolve-Path -LiteralPath '.\Banyu-MCP-M10-DSH-candidate.zip').Path
 $py = "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"
 if (Test-Path -LiteralPath $py) {
     & $py -I -B -X utf8 $zip --install --profile desktop
@@ -38,11 +48,11 @@ if ($LASTEXITCODE -ne 0) { throw '安装失败，请报告第一条错误' }
 - 用 `--remove` 替换 `--install` 仅移除本包管理的注册段，保留安装文件、备份和工程。若配置已由外部编辑，请先核实，避免整份覆盖或随意删除。
 - 运行时入口为 `experiments/omp-base/mcp_service.py`。`requirements-dsh.txt` 引用 `tools/boardkit/requirements-mcp.txt` 与同目录 `requirements.txt`。12 个 MCP 工具全部标记只读，另有开始工作与 CLI 操作流程和硬件审查三个提示词。不含用户工程、模型密钥、嘉立创程序或 Python 安装包。
 
-### M9 候选版只读范围
+### M10 候选版只读范围
 
 banyu_pcb_context 的 copperLayers 列出已启用的顶层、底层及 SIGNAL 内层。独立 PAD 目前仅接收无网络、同心且孔径等于外径的圆形非金属化孔。excludedPanelCount 标出只计入指纹、未分析的 epan2 文件数。ruleSelectors 仅展示生效日志中保留的选择器，不能由此认定全部规则优先级。savedEvidence.freshness 保持 unknown。只读支持不放宽编辑或修复检查。
 
-## M9 只读审查契约
+## M10 只读审查契约
 
 调用 banyu_open_project 失败会解除原绑定。工程改变后须重新绑定。banyu_pcb_context(include_review=true) 的 reviewFacts 按全板网络名排序，用 offset 和 limit 独立分页，不跟随对象过滤。长度只累计分层直线，宽度单位 mil。每网仅返回前 16 个焊盘 ID。网络归属不能证明导通。savedFillFlags 仅统计保存记录的填充标志，不能据此计算孤岛数。savedEvidence.freshness 始终为 unknown。检查结果只适用于绑定指纹和相应时间。
 

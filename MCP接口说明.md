@@ -8,7 +8,7 @@
 
 ## 安装和启动
 
-**DeepSeek Harness** 用户可将 `Banyu-MCP-M9-DSH-candidate.zip` 放到工作目录，让 Agent 按包内 [README.md](tools/mcp-dsh/README.md) 直接运行 ZIP。安装器使用独立虚拟环境，写入所选 profile 的 Cordis 配置，先只读自检。Harness 中的入口工具名为 `mcp__banyu__banyu_list_projects`。参见[打包与测试](evidence/mcp/M9.md)。
+**DeepSeek Harness** 用户可将 `Banyu-MCP-M10-DSH-candidate.zip` 放到工作目录，让 Agent 按包内 [README.md](tools/mcp-dsh/README.md) 直接运行 ZIP。安装器使用独立虚拟环境，写入所选 profile 的 Cordis 配置，先只读自检。Harness 中的入口工具名为 `mcp__banyu__banyu_list_projects`。参见[打包与测试](evidence/mcp/M10-track.md)。
 
 **从源码启动**时使用 Python 3.12，在赛项目录安装依赖。
 
@@ -51,9 +51,9 @@ MCP 客户端配置应把 Python 可执行文件、参数和工作目录分别�
 & $py -I -B -X utf8 experiments/omp-base/check_mcp_workspace.py --workspace "D:/path/to/workspace"
 ```
 
-## M9 只读参考与原生 CLI 提示
+## M10 只读参考与原生 CLI 提示
 
-M9 MCP 只提供工程事实、资料和提示，不执行工程创建、改版或复验。Agent 需要改板时，先读取当前保存版与约束，再按 [M8 CLI 直操作流程](tools/M8-CLI直接操作流程.md) 自行运行嘉立创 CLI。写入放在隔离工程副本中，由 Agent 自己准备每批 CLI 命令文件，检查回读和原生结果。
+M10 MCP 只提供工程事实、资料和提示，不执行工程创建、改版或复验。Agent 需要改板时，先读取当前保存版与约束，再按 [M8 CLI 直操作流程](tools/M8-CLI直接操作流程.md) 自行运行嘉立创 CLI。写入放在隔离工程副本中，由 Agent 自己准备每批 CLI 命令文件，检查回读和原生结果。
 
 CLI `invoke --code-file` 执行编辑命令文件。Agent 根据当前同版本 CLI 的命令接口与工程上下文组织操作，按批保存并重新读取结果。CLI 返回成功只代表命令执行状态，须由实际几何回读和原生 ERC、严格 DRC、网表及保存关闭重开的结果判断。MCP 返回的 `nativeChecks: null` 表示当前保存 PCB 本身不含可确认的原生检查结果。
 
@@ -109,6 +109,23 @@ CLI `invoke --code-file` 执行编辑命令文件。Agent 根据当前同版本 
 
 startNodeCount 和 endNodeCount 统计两侧位置数，sameLayerPairs 为同层组合数。separationMil 是位置间的直线距离，不能当铜间距或推荐补线长度。即使距离为零，仍须核对同版本原生检查。见[实验与局限](evidence/mcp/M9-endpoints.md)。
 
+## M10 复核 DRC 清零原因
+
+使用 `--workspace` 指定两个版本的共同上级目录。以下以[原生演示](evidence/mcp/M10-track.md)输出目录为工作区。先调用 `banyu_open_project` 传入 `{"project":"mixed/Breathe"}`，再调用 `banyu_inspect_verification`。
+
+```json
+{
+  "track_baseline": "before/Breathe",
+  "track_report": "mixed.track-cross.json"
+}
+```
+
+- `track_baseline` 是原版工程目录。路径均相对工作区，不能跨目录边界。省去 `track_report` 得到保存版推算 `saved_estimate`。记录与两版指纹、CLI 版本、四组下限和逐段错误一致时返回 `matched_local_cli_record`。记录须来自可信本机，未做签名认证。传入有误的记录不会退回估算。
+- 如用户明确批准下限为 3 mil，可追加 `"approved_min_mil":3`。匹配时 `approval=caller_declared_new_limit`，不匹配时为 `different_from_declared_limit`，省略为 `not_inferred`。授权声明不改变归因，不代表审批凭证或整板验收。
+- `counts` 按 `oldOld / oldNew / newOld / newNew` 列出违规数，前半表示走线版本，后半表示下限版本。仅在记录吻合时提供 `cliCounts`。示例结果为 `mixed`，四格为 2、0、1、0。改后按原下限仍违规的 ID 见 `candidateViolations.underOriginalLimit`，按新下限看 `underCurrentLimit`。两个数组各限 100 条，任一超限标记 `candidateViolations.truncated`。
+- `rows` 按 ID 展示线宽变化和违规段，含网络、层、改前改后宽度、原因和未通过的组合。最多显示 100 行，另附 `rowCount` 与 `truncated`。汇总计数覆盖全部直线。遇到截断请查本机完整报告。
+- 只支持同板双层、唯一默认 TRACK 最小线宽、直线 ID 和路径稳定的改版。遇到网络类、区域、分层覆盖、端点变化、记录不一致等返回 `unknown`。已绑定工程发生变化时先重新绑定，核对版本并重新生成记录。无论结果如何均不授权改板。
+
 ## 工具接口
 
 | 工具 | 参数 | 作用 |
@@ -119,18 +136,18 @@ startNodeCount 和 endNodeCount 统计两侧位置数，sameLayerPairs 为同层
 | `banyu_project_overview` | `offset` 默认 0，`limit` 默认 30，最大 60 | 核对版本，列出板框、网络、焊盘数和分页器件布局 |
 | `banyu_project_status()` | 无 | 返回绑定状态、当前文件是否变化及报告状态 |
 | `banyu_pcb_context(region, net, kind, object_id, offset, limit, include_svg, include_review, path_pairs, paths_only)` | 均可省略。区域为 `[xmin,ymin,xmax,ymax]` mil | 只读当前保存版 PCB 对象、网络、层、规则及指纹，支持路径追踪、摘要、筛选和 SVG |
-| `banyu_inspect_verification()` | 无 | 读取绑定工程的 `verify.json` 摘要、指纹和最多 12 条违规样例 |
+| `banyu_inspect_verification` | 可选 `track_baseline`、`track_report`、`approved_min_mil` | 无参读取 `verify.json` 摘要、指纹和最多 12 条违规样例。指定原版时复核直线线宽 |
 | `banyu_trace(identifier)` | 保存版 Track ID | 返回原线网络、层、毫米坐标、线宽和锁定状态 |
 | `banyu_pin(ref, pin)` | 位号和脚号字符串 | 返回保存版焊盘网络及最多 10 个同网焊盘 |
 | `banyu_net(net)` | 准确网络名 | 返回网络焊盘，最多列出 12 项 |
 | `banyu_changes()` | 无 | 只读检查已绑定编辑副本的保存差异 |
 | `banyu_ticket(ticket)` | 完整交接单号 | 核验交接单与当前副本指纹 |
 
-M9 MCP 暴露 12 个只读工具和三个提示词。新建、复验、路线候选、改版计划票据与应用工具不对 MCP 客户端暴露。用户要求改工程后，由 Agent 通过本机 CLI 在隔离副本直接操作。
+M10 MCP 暴露 12 个只读工具和三个提示词。新建、复验、路线候选、改版计划票据与应用工具不对 MCP 客户端暴露。用户要求改工程后，由 Agent 通过本机 CLI 在隔离副本直接操作。
 
 ## M6/M7 写入接口历史说明
 
-当前 M9 MCP 不暴露以下旧版工程写入接口：banyu_create_board、banyu_resume_failed_board、banyu_apply_project_change 和带确认执行功能的 banyu_verify_board。它们不应作为当前客户端操作指引。
+当前 M10 MCP 不暴露以下旧版工程写入接口：banyu_create_board、banyu_resume_failed_board、banyu_apply_project_change 和带确认执行功能的 banyu_verify_board。它们不应作为当前客户端操作指引。
 
 Agent 接到工程改动请求后，由 MCP 读取保存版事实和约束，再根据 M8 CLI 直操作流程自己运行原生 CLI。用户授权和工作区范围仍须遵守，写入始终放入隔离工程副本。
 

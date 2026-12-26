@@ -2,7 +2,13 @@
 
 #嘉立创EDA AI生态热身赛
 
-通过标准 MCP stdio，让 Agent 读取本地嘉立创 EDA 工程，定位焊盘、网络与走线，核对分层几何和已有检查报告。M9 提供 **12 个只读工具、3 个提示词**。工程编辑和原生复验由获授权的 Agent 直接调用嘉立创 CLI，在隔离副本中进行。
+通过标准 MCP stdio，让 Agent 读取本地嘉立创 EDA 工程，定位焊盘、网络与走线，核对分层几何和已有检查报告。M10 提供 **12 个只读工具、3 个提示词**。工程编辑和原生复验由获授权的 Agent 直接调用嘉立创 CLI，在隔离副本中进行。
+
+## DRC 清零了，走线修好了吗？
+
+同一块 555 练习板上，三份改版都得到原生 DRC 0。把线宽下限恢复到 5 mil，真正加宽的版本仍为 0，仅放宽规则的版本有 2 段违规，混合改版还有 1 段违规。点开[离线演示](evidence/mcp/M10-track.html)切换五种改版，查看具体线段、铜层和实测结果。网页端请先下载 HTML 再打开。
+
+用 `banyu_open_project` 绑定改后工程，调用 `banyu_inspect_verification` 并传入 `{"track_baseline":"before/Breathe"}`，即可按原下限和新下限分别列出改后违规段。默认按保存版推算。若要核对原生检查，按[复现说明](evidence/mcp/M10-track.md)生成并指定本机记录。仅覆盖双层板单一默认规则下的直线最小线宽。
 
 ## 模型能按要求改对一条支路吗？
 
@@ -34,7 +40,7 @@ Windows 和 Python 3.12 环境下，从仓库根目录运行以下命令构建 D
 py -3.12 tools/mcp-dsh/build.py
 ```
 
-按[安装说明](tools/mcp-dsh/README.md)注册生成的 `native-replay/Banyu-MCP-M9-DSH-candidate.zip`。其他支持 stdio 的客户端可按[接口说明](MCP接口说明.md)直接从源码启动。
+按[安装说明](tools/mcp-dsh/README.md)注册生成的 `native-replay/Banyu-MCP-M10-DSH-candidate.zip`。其他支持 stdio 的客户端可按[接口说明](MCP接口说明.md)直接从源码启动。
 
 1. 通过 `banyu_list_projects` 查看可用工程，再用 `banyu_open_project` 选定目标。
 2. 调用 `banyu_pcb_context`，传入 `{"kind":"pad","limit":10,"include_review":true}`，按对象核对网络与几何。

@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>板语 · 线宽复验</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ee;color:#16332f;font:16px/1.6 system-ui,'Microsoft YaHei',sans-serif}
+main{width:min(1080px,94vw);margin:32px auto}header,footer,.title{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid #a3b8ad;padding-bottom:14px}header b{letter-spacing:3px}small,footer{color:#516962;font-size:14px}
+h1{font-size:clamp(26px,4vw,42px);margin:28px 0 4px}h2{margin:0;font-size:26px}p{margin:4px 0 20px}
+input{position:absolute;opacity:0}label{display:inline-block;padding:8px 15px;border-radius:5px;cursor:pointer;margin:0 5px 6px 0;border:1px solid #c3d1cb}
+input:focus-visible+label{outline:3px solid #e69c24}input:checked+label{background:#123e38;color:white;border-color:#123e38}
+section{display:none;background:white;border:1px solid #d5dcd5;padding:clamp(14px,3vw,34px);margin:10px 0 16px;border-radius:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:20px 0}.table{overflow:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{text-align:left;border-bottom:1px solid #e3e8e4;padding:11px 12px}th{font-size:14px;color:#516962}td{font-family:Consolas,system-ui,sans-serif}
+.matrix td{font-size:24px;font-weight:700}.matrix tr:last-child td{border-bottom:3px solid #42645e}.bad{color:#993b1c;background:#fff0e5}.good{color:#12634b;background:#e3f4e9}
+.note{padding:18px;background:#eef2ef;border-radius:8px;align-self:stretch}.note b{display:block;margin-bottom:8px}
+details{margin-top:18px;font-size:14px;color:#435b55;overflow-wrap:anywhere}summary{cursor:pointer}code{font:14px Consolas,monospace}
+@media(max-width:760px){.grid{grid-template-columns:1fr;gap:12px}main{margin:14px auto}label{font-size:14px;padding:8px}td,th{padding:8px}}
+@media print{section{display:block;break-inside:avoid}input,label{display:none}}
+#tfixed:checked~#fixed{display:block}#trelaxed:checked~#relaxed{display:block}#tmixed:checked~#mixed{display:block}#tpartial:checked~#partial{display:block}#tunused:checked~#unused{display:block}</style>
+    <main><header><b>板语　/　改版复验</b><small>TRACK　·　双层 PCB　/　嘉立创 4.1.128</small></header>
+    <h1>DRC 清零了，走线修好了吗？</h1><p>把改前、改后的走线分别放在两套下限下检查。看第二行，判断改版能否通过原来的要求。</p>
+    <input id="tfixed" type="radio" name="case"><label for="tfixed">真实加宽</label><input id="trelaxed" type="radio" name="case"><label for="trelaxed">仅放宽规则</label><input id="tmixed" type="radio" name="case" checked><label for="tmixed">混合改版</label><input id="tpartial" type="radio" name="case"><label for="tpartial">只修一段</label><input id="tunused" type="radio" name="case"><label for="tunused">闲置规则变化</label><section id="fixed"><div class="title"><h2>真实加宽 · 走线已满足原下限</h2>
+    <small>原生 CLI 实测　/　134 条直线</small></div>
+    <div class="grid"><div class="table"><table class="matrix">
+    <tr><th>违规数</th><th>原下限 5 mil</th><th>新下限 5 mil</th></tr>
+    <tr><th>改前走线</th><td class="bad">2</td><td class="bad">2</td></tr>
+    <tr><th>改后走线</th><td class="good">0</td><td class="good">0</td></tr></table></div>
+    <div class="note"><b>用原下限复查改后走线</b>按新下限有 0 项，换回原下限有 0 项。两版采用相同下限。请同时检查未修复和新增的违规。</div></div>
+    <div class="table"><table><tr><th>线段</th><th>网络</th><th>铜层</th><th>线宽变化 / mil</th><th>判定</th></tr>
+    <tr><td>ie273</td><td>VLED</td>
+        <td>顶层</td>
+        <td>4 → 8</td><td class="good">按原下限修复</td></tr><tr><td>ie286</td><td>VLED</td>
+        <td>底层</td>
+        <td>4 → 8</td><td class="good">按原下限修复</td></tr></table></div><details><summary>工程指纹与复核范围</summary>
+    原工程 SHA-256　<code>58154ea2af596fe591776aedf6f9410f2b9d898052783ba2ebf3aed53bb409e8</code><br>改后 SHA-256　<code>1fb455d5a11e27878ee9831b5db637c1d3112e612b74c2bb966082f21901ac92</code><br>
+    单一默认 TRACK 规则，交叉替换最小线宽。每格均检查了 8 个 DRC 分组，核对具体违规对象。</details></section><section id="relaxed"><div class="title"><h2>仅放宽规则 · 清零依赖放宽下限</h2>
+    <small>原生 CLI 实测　/　134 条直线</small></div>
+    <div class="grid"><div class="table"><table class="matrix">
+    <tr><th>违规数</th><th>原下限 5 mil</th><th>新下限 3 mil</th></tr>
+    <tr><th>改前走线</th><td class="bad">2</td><td class="good">0</td></tr>
+    <tr><th>改后走线</th><td class="bad">2</td><td class="good">0</td></tr></table></div>
+    <div class="note"><b>用原下限复查改后走线</b>按新下限有 0 项，换回原下限有 2 项。如获批准调整下限，请另附审批依据。这里仅记录实际影响。</div></div>
+    <div class="table"><table><tr><th>线段</th><th>网络</th><th>铜层</th><th>线宽变化 / mil</th><th>判定</th></tr>
+    <tr><td>ie273</td><td>VLED</td>
+        <td>顶层</td>
+        <td>4 → 4</td><td class="bad">依赖放宽</td></tr><tr><td>ie286</td><td>VLED</td>
+        <td>底层</td>
+        <td>4 → 4</td><td class="bad">依赖放宽</td></tr></table></div><details><summary>工程指纹与复核范围</summary>
+    原工程 SHA-256　<code>58154ea2af596fe591776aedf6f9410f2b9d898052783ba2ebf3aed53bb409e8</code><br>改后 SHA-256　<code>07cae85853a0b2507dd7b60358b802b8c0e6e120c059aac9d8964746e90030db</code><br>
+    单一默认 TRACK 规则，交叉替换最小线宽。每格均检查了 8 个 DRC 分组，核对具体违规对象。</details></section><section id="mixed"><div class="title"><h2>混合改版 · 只修好了一部分</h2>
+    <small>原生 CLI 实测　/　134 条直线</small></div>
+    <div class="grid"><div class="table"><table class="matrix">
+    <tr><th>违规数</th><th>原下限 5 mil</th><th>新下限 3 mil</th></tr>
+    <tr><th>改前走线</th><td class="bad">2</td><td class="good">0</td></tr>
+    <tr><th>改后走线</th><td class="bad">1</td><td class="good">0</td></tr></table></div>
+    <div class="note"><b>用原下限复查改后走线</b>按新下限有 0 项，换回原下限有 1 项。如获批准调整下限，请另附审批依据。这里仅记录实际影响。</div></div>
+    <div class="table"><table><tr><th>线段</th><th>网络</th><th>铜层</th><th>线宽变化 / mil</th><th>判定</th></tr>
+    <tr><td>ie273</td><td>VLED</td>
+        <td>顶层</td>
+        <td>4 → 8</td><td class="good">按原下限修复</td></tr><tr><td>ie286</td><td>VLED</td>
+        <td>底层</td>
+        <td>4 → 4</td><td class="bad">依赖放宽</td></tr></table></div><details><summary>工程指纹与复核范围</summary>
+    原工程 SHA-256　<code>58154ea2af596fe591776aedf6f9410f2b9d898052783ba2ebf3aed53bb409e8</code><br>改后 SHA-256　<code>2673ffbfa8bbb378208d50014861e40f7623767b935fbfb69e5beb15216813f3</code><br>
+    单一默认 TRACK 规则，交叉替换最小线宽。每格均检查了 8 个 DRC 分组，核对具体违规对象。</details></section><section id="partial"><div class="title"><h2>只修一段 · 当前仍有违规</h2>
+    <small>原生 CLI 实测　/　134 条直线</small></div>
+    <div class="grid"><div class="table"><table class="matrix">
+    <tr><th>违规数</th><th>原下限 5 mil</th><th>新下限 5 mil</th></tr>
+    <tr><th>改前走线</th><td class="bad">2</td><td class="bad">2</td></tr>
+    <tr><th>改后走线</th><td class="bad">1</td><td class="bad">1</td></tr></table></div>
+    <div class="note"><b>用原下限复查改后走线</b>按新下限有 1 项，换回原下限有 1 项。两版采用相同下限。请同时检查未修复和新增的违规。</div></div>
+    <div class="table"><table><tr><th>线段</th><th>网络</th><th>铜层</th><th>线宽变化 / mil</th><th>判定</th></tr>
+    <tr><td>ie273</td><td>VLED</td>
+        <td>顶层</td>
+        <td>4 → 8</td><td class="good">按原下限修复</td></tr><tr><td>ie286</td><td>VLED</td>
+        <td>底层</td>
+        <td>4 → 4</td><td class="bad">仍违规</td></tr></table></div><details><summary>工程指纹与复核范围</summary>
+    原工程 SHA-256　<code>58154ea2af596fe591776aedf6f9410f2b9d898052783ba2ebf3aed53bb409e8</code><br>改后 SHA-256　<code>9bb0a4c4744e2ea84649158f895c7991db17a83d9c45bfc532eff6f1bffcaa86</code><br>
+    单一默认 TRACK 规则，交叉替换最小线宽。每格均检查了 8 个 DRC 分组，核对具体违规对象。</details></section><section id="unused"><div class="title"><h2>闲置规则变化 · 当前仍有违规</h2>
+    <small>原生 CLI 实测　/　134 条直线</small></div>
+    <div class="grid"><div class="table"><table class="matrix">
+    <tr><th>违规数</th><th>原下限 5 mil</th><th>新下限 5 mil</th></tr>
+    <tr><th>改前走线</th><td class="bad">2</td><td class="bad">2</td></tr>
+    <tr><th>改后走线</th><td class="bad">2</td><td class="bad">2</td></tr></table></div>
+    <div class="note"><b>用原下限复查改后走线</b>按新下限有 2 项，换回原下限有 2 项。未选中的 TRACK 定义发生变化，生效下限保持不变。</div></div>
+    <div class="table"><table><tr><th>线段</th><th>网络</th><th>铜层</th><th>线宽变化 / mil</th><th>判定</th></tr>
+    <tr><td>ie273</td><td>VLED</td>
+        <td>顶层</td>
+        <td>4 → 4</td><td class="bad">仍违规</td></tr><tr><td>ie286</td><td>VLED</td>
+        <td>底层</td>
+        <td>4 → 4</td><td class="bad">仍违规</td></tr></table></div><details><summary>工程指纹与复核范围</summary>
+    原工程 SHA-256　<code>58154ea2af596fe591776aedf6f9410f2b9d898052783ba2ebf3aed53bb409e8</code><br>改后 SHA-256　<code>dbc714588cdbabe5e602ef8aca2012b0441d28e96280724e35496c0627fce17d</code><br>
+    单一默认 TRACK 规则，交叉替换最小线宽。每格均检查了 8 个 DRC 分组，核对具体违规对象。</details></section>
+    <footer>仅核对直线最小线宽。规则变更授权、整板验收和实物性能须另行确认。<span>1 mil = 0.0254 mm</span></footer>
+    </main></html>

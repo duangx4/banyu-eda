@@ -7,7 +7,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-NAME = 'Banyu-MCP-M9-DSH-candidate.zip'
+NAME = 'Banyu-MCP-M10-DSH-candidate.zip'
 
 # Explicit inputs keep local projects, logs, environment files and build products out.
 FILES = {
@@ -16,7 +16,7 @@ FILES = {
         assembly.py delivery.py design.py desk_ticket.py desk_workspace.py fabrication.py
         handoff.py handoff_report.py inlet.py native.py netlist.py operations.py report.py
         router.py wish.py editor.js icons.svg library.toml review.html chat_ocr.ps1
-        m8_extract.py m8_query.py m9_evidence.py m9_paths.py
+        m8_extract.py m8_query.py m9_evidence.py m9_paths.py m10_tracks.py
         mcp_build.py mcp_editor.js mcp_native.py mcp_reference.py mcp_repairs.py
         mcp_route.py mcp_route_worker.py mcp_stdio.py mcp_verification.py mcp_workspace.py
         requirements-mcp.txt requirements.txt''',
@@ -43,7 +43,7 @@ def build(path):
              and any(isinstance(d, ast.Call) and getattr(d.func, 'attr', '') == 'tool'
                      for d in node.decorator_list)}
     if len(tools) != 12 or not {'banyu_pcb_context', 'banyu_open_project', 'banyu_read_reference'} <= tools:
-        raise ValueError('Expected the M8 read-only service with 12 tools')
+        raise ValueError('Expected the read-only service with 12 tools')
     path.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(path, 'w') as archive:
         for key in sorted(contents):

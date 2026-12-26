@@ -38,9 +38,9 @@ async def probe(row):
         hello = await client.initialize()
         tools = {t.name: t for t in (await client.list_tools()).tools}
         if hello.serverInfo.name != 'Banyu' or len(tools) != 12 or EXPECTED != tools.keys():
-            raise ValueError('未发现完整的板语 M9 工具集')
+            raise ValueError('未发现完整的板语 M10 工具集')
         if any(tool.annotations.readOnlyHint is not True for tool in tools.values()):
-            raise ValueError('M9 MCP 暴露了非只读工具')
+            raise ValueError('M10 MCP 暴露了非只读工具')
         reply = await client.call_tool('banyu_list_projects', {})
         result = reply.structuredContent
         if reply.isError or not isinstance(result, dict) or 'count' not in result:

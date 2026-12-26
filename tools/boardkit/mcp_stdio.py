@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, Stri
 from .m8_extract import extract
 from .m8_query import query
 from .m9_evidence import review_facts
+from .m10_tracks import inspect as inspect_tracks
 from .m9_paths import PathEvidence, PathPair, PathSummary, path_evidence, summarize_paths
 
 
@@ -286,11 +287,24 @@ def main(argv):
                     nextOffset=offset+limit if offset+limit < len(refs) else None)
 
     @server.tool(annotations=readonly)
-    def banyu_inspect_verification() -> dict[str, object]:
-        '''读取绑定工程相邻的 verify.json 摘要和最多 12 条错误，不运行 EDA 或修改文件。'''
+    def banyu_inspect_verification(track_baseline: str | None = None, track_report: str | None = None,
+                                   approved_min_mil: StrictFloat | None = None) -> dict[str, object]:
+        '''无参数读取绑定工程的 verify.json 摘要。检查 DRC 清零原因时绑定改后工程，
+        track_baseline 传工作区内原工程目录相对路径，可选 track_report 传本机 .track-cross.json 相对路径。
+        candidateViolations 仅列改后走线分别按原下限、当前下限的违规 ID，各最多 100 项。
+        rows 按段解释原因，最多 100 行。仅双层单一默认直线线宽，无记录时仅为保存版推算。
+        approved_min_mil 仅记录用户明确批准的下限，不改变归因。不会运行 EDA、修改文件或批准改版。'''
         project = bound['project']
         if project is None:
             return dict(status='unbound')
+        if any(v is not None for v in (track_baseline,track_report,approved_min_mil)):
+            if not track_baseline:
+                return dict(status='unknown', reason='baseline_required', applied=False)
+            issue = snapshot_issue()
+            if issue:
+                return issue
+            review = inspect_tracks(workspace, project.parent, track_baseline, track_report, approved_min_mil)
+            return snapshot_issue() or canonical_zeros(review)
         try:
             current, _ = work.observation_inventory(project)
             return inspect_report(project, workspace, current)
