@@ -57,7 +57,7 @@ def verify_pads(board, actual):
     return dict(components=len(actual), pads=count, maxPadErrorMm=round(worst, 6))
 
 
-def _component_map(data):
+def _component_map(data, *, bill_rows=None):
     parts = {}
     for item in data['components'].values():
         props = item['props']
@@ -65,6 +65,11 @@ def _component_map(data):
         require(isinstance(ref, str) and ref.strip() and ref not in parts, '导出网表位号为空或重复')
         require(isinstance(props.get('FootprintName'), str) and props['FootprintName'].strip()
                 and isinstance(props.get('Manufacturer Part'), str), '导出网表封装或料号未解析 ' + ref)
+        if bill_rows is not None:
+            require(ref in bill_rows, 'BOM 缺少位号 ' + ref)
+            for field in ('Value', 'Manufacturer'):
+                if field in props:
+                    require(props[field] == bill_rows[ref][field], '网表与 BOM 属性不符 ' + ref + ' ' + field)
         pins = {}
         for key, row in item['pinInfoMap'].items():
             require(type(key) in (int, str) and str(key) not in pins,
@@ -79,11 +84,12 @@ def _component_map(data):
     return parts
 
 
-def compare_exports(folder, report, board):
+def compare_exports(folder, report, board, *, check_properties=False):
     """Check every exported terminal, including repeated physical pad numbers."""
     parts = bill(folder / 'BOM.csv')
-    sch = _component_map(_load(folder / 'sch.json'))
-    pcb = _component_map(_load(folder / 'pcb.json'))
+    expected = parts if check_properties else None
+    sch = _component_map(_load(folder / 'sch.json'), bill_rows=expected)
+    pcb = _component_map(_load(folder / 'pcb.json'), bill_rows=expected)
     require(sch == pcb and sch.keys() == parts.keys() == board.parts.keys(),
             '原理图、PCB 逐脚网表或 BOM 位号不一致')
     checks = verify_pads(board, report['all'])

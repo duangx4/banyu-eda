@@ -8,6 +8,7 @@ from .workspace import project as work
 from .workspace.session import Workspace
 from .references.reader import read_reference
 from .workspace.discovery import overview
+from .verification.manifest import inspect_manifest
 from .verification.reports import inspect_report, project_fingerprint
 from .pcb.extract import extract
 from .pcb.query import query
@@ -130,11 +131,20 @@ class Reader:
                     netCount=len(nets), nets=nets[:100], netsTruncated=len(nets)>100, parts=rows,
                     nextOffset=offset+limit if offset+limit < len(refs) else None)
 
-    def inspect_verification(self, track_baseline, track_report, approved_min_mil):
+    def inspect_verification(self, track_baseline, track_report, approved_min_mil, manifest=None):
         project = self.bound.project
         if project is None:
             return dict(status='unbound')
-        if any(v is not None for v in (track_baseline,track_report,approved_min_mil)):
+        track = any(v is not None for v in (track_baseline, track_report, approved_min_mil))
+        if manifest is not None:
+            if track:
+                return dict(status='unknown', reason='choose_manifest_or_track', applied=False,
+                            fabricationApproved=False)
+            if issue := self.bound.issue():
+                return issue
+            review = inspect_manifest(self.bound, manifest)
+            return self.bound.issue() or canonical_zeros(review)
+        if track:
             if not track_baseline:
                 return dict(status='unknown', reason='baseline_required', applied=False)
             issue = self.bound.issue()

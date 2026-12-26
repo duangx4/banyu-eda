@@ -148,13 +148,15 @@ def main(argv):
 
     @server.tool(annotations=readonly)
     def banyu_inspect_verification(track_baseline: str | None = None, track_report: str | None = None,
-                                   approved_min_mil: StrictFloat | None = None) -> dict[str, object]:
-        '''无参数读取绑定工程的 verify.json 摘要。检查 DRC 清零原因时绑定改后工程，
+                                   approved_min_mil: StrictFloat | None = None,
+                                   manifest: str | None = None) -> dict[str, object]:
+        '''单独传 manifest 相对路径核对普通交付清单。consistent 仅表示证据一致。
+        无参数读取绑定工程的 verify.json 摘要。检查 DRC 清零原因时绑定改后工程，
         track_baseline 传工作区内原工程目录相对路径，可选 track_report 传本机 .track-cross.json 相对路径。
         candidateViolations 仅列改后走线分别按原下限、当前下限的违规 ID，各最多 100 项。
         rows 按段解释原因，最多 100 行。仅双层单一默认直线线宽，无记录时仅为保存版推算。
         approved_min_mil 仅记录用户明确批准的下限，不改变归因。不会运行 EDA、修改文件或批准改版。'''
-        return reader.inspect_verification(track_baseline, track_report, approved_min_mil)
+        return reader.inspect_verification(track_baseline, track_report, approved_min_mil, manifest)
 
     @server.tool(annotations=readonly)
     def banyu_trace(identifier: str) -> dict[str, object]:

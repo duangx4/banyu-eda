@@ -164,6 +164,15 @@ async def run(server, capture):
                 'anyOf': [{'type': 'string'}, {'type': 'null'}], 'default': None, 'title': 'Baseline'}
             assert changes['description'] == '传工作区相对目录 baseline 比较原版和已绑定副本。无参沿用旧编辑会话。差异不构成批准。'
             changes['description'] = '只复核当前编辑副本的保存差异，不含候选。普通工程返回 unavailable。'
+        inspect = next(t for t in interface['tools'] if t['name'] == 'banyu_inspect_verification')
+        options = inspect['inputSchema']['properties']
+        if 'manifest' in options:
+            assert not capture
+            assert options.pop('manifest') == {
+                'anyOf': [{'type': 'string'}, {'type': 'null'}], 'default': None, 'title': 'Manifest'}
+            prefix = '单独传 manifest 相对路径核对普通交付清单。consistent 仅表示证据一致。\n        '
+            assert inspect['description'].startswith(prefix)
+            inspect['description'] = inspect['description'][len(prefix):]
         verify_file('interface.json', interface, capture)
         verify_file('behavior.json', behavior, capture)
     assert snapshot(FIXTURE) == public_before

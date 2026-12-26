@@ -40,6 +40,7 @@ def check():
             run('tests/contracts/m10/check_contract.py', '--server', server)
             run('tests/workspace/check_stdio.py', '--server', server)
             run('tests/stdio/check_changes.py', server)
+            run('tests/stdio/check_manifest.py', server)
     print('Full and stripped ordinary-project stdio checks passed')
 
 

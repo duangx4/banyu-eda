@@ -16,11 +16,12 @@ FILES = {
     'src/banyu/review': 'facts.py changes.py',
     'src/banyu/schematic': 'netlist.py exports.py',
     'src/banyu/references': 'reader.py chat_ocr.ps1',
-    'src/banyu/verification': 'reports.py track_rules.py track_record.py track_width.py',
+    'src/banyu/verification': 'manifest.py reports.py track_rules.py track_record.py track_width.py',
     'src/banyu/core': 'values.py',
     'src/banyu/easyeda': 'board.py',
     'src/banyu/workspace': 'discovery.py project.py session.py',
-    'tools': 'm9-review.md M8-CLI直接操作流程.md',
+    'docs': 'verification-format.md',
+    'tools': 'make_delivery_manifest.py m9-review.md M8-CLI直接操作流程.md',
     'experiments/omp-base': 'mcp_service.py',
 }
 

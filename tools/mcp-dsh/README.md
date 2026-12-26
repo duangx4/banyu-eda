@@ -2,6 +2,10 @@
 
 本包供隔离回归，兼容 M10 无参查询。仅改原理图也会使走线与报告查询过期，请重新绑定。尚未完成真实客户端试用、随包工程和升级恢复验收。下文为已有操作说明，历史复验脚本需从对应源码取得。
 
+## 普通交付包复核
+
+先绑定 delivery/project，单独向 banyu_inspect_verification 传入 `{"manifest":"delivery/manifest.json"}`。consistent 仅表示记录与保存版在所核对范围内一致。报告来源、极性、可编辑性和实物仍需独立核实。详见[格式和整理步骤](docs/verification-format.md)。
+
 ## 比较普通工程副本
 
 在同一工作区放置 before/Breathe 和 after/Breathe。先用 banyu_open_project 绑定 after/Breathe，再调用 banyu_changes 并传入 `{"baseline":"before/Breathe"}`。原版必须是工作区内另一个完整目录。无参调用保留旧编辑会话行为。
