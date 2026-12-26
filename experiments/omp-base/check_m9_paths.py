@@ -25,6 +25,9 @@ async def check(root, folder):
         tools = (await client.list_tools()).tools
         assert len(tools) == 12 and all(t.annotations.readOnlyHint for t in tools)
         tool, = [t for t in tools if t.name == 'banyu_pcb_context']
+        assert '批量计算最短走线路径' in tool.description
+        assert 'paths_only=true' in tool.description and 'path_pairs' in tool.description
+        assert '不证明导通' in tool.description
         pairs = [dict(start=a, end=b) for a, b in PAIRS]
         args = dict(path_pairs=pairs, kind='pad', net='CTRL', limit=1)
         validate(args, tool.inputSchema)

@@ -10,7 +10,7 @@
 
 在公开 555 练习板上，U2.8 到 C5.1 的走线长 2.75 mm，全在顶层。到 C7.1 的走线长 18.72 mm，经过两个过孔。两条路径最窄处都是 0.27 mm。用 `banyu_pcb_context` 的 `path_pairs` 可以按线段和过孔 ID 复核这些结果。地线要单独追踪，电容用途和去耦效果还需结合手册与实测判断。
 
-[自主选工具实测](evidence/mcp/M9-path-choice.md)中，DeepSeek 在 12 场可选路径查询的合成试验中均未调用。明确要求查询时，模型一次传对 5 对焊盘，首次和复核均答对 5/5。
+[自主选工具初测](evidence/mcp/M9-path-choice.md)中，DeepSeek 在 12 场合成试验中没有主动查路径。[更新工具说明后的成对实测](evidence/mcp/M9-path-description.md)中，使用正式工具完整参数表时，旧说明组主动查全 0/4 场，新说明组 4/4 场。两组均答对 16/16。模型只看到三个工具，完整客户端尚未验证。
 
 按[开发记录](evidence/mcp/M9-paths.md)安装测试依赖后，运行以下命令，打开生成的 `native-replay/M9-paths.html` 切换查看两条路径。
 

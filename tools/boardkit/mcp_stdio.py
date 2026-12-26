@@ -251,14 +251,16 @@ def main(argv):
                           path_pairs: Annotated[list[PathPair], Field(min_length=1, max_length=8)] | None = None,
                           paths_only: StrictBool = False
                           ) -> PCBContext:
-        '''读取已绑定保存版。region 为 native PCB mil [xmin,ymin,xmax,ymax]，X 向右、Y 向下。
+        '''读取已绑定的 PCB 保存版。已知焊盘对时，可直接批量计算最短走线路径，无需先读出全部对象或写脚本。
+        只查路径时传 paths_only=true，把起止点数组传给 path_pairs（1 至 8 对，例如 [{"start":"U2.8","end":"C5.1"}]）。
+        pathSummary 按输入顺序返回状态、原因、走线与过孔 ID、平面长度、换层次数、最小线宽和所有最窄段，长度和线宽单位为 mil。
+        仅追踪同网直线端点和双层普通过孔。未知不等于断路，找到也不证明导通。重名可改用焊盘 ID。
+        paths_only 不可同时过滤、分页或请求 SVG、审查。省略 paths_only 时 pathEvidence 给出逐段详情，路径不受对象过滤影响。
+        region 为 native PCB mil [xmin,ymin,xmax,ymax]，X 向右、Y 向下。
         返回的组件/焊盘/走线/过孔/文本坐标同用此坐标系；boardBounds 单独使用 mm，仍为 X 向右、Y 向下。
         按网络、对象 ID、类型交集分页。savedEvidence 为全板保存记录，填充新鲜度未知。
         netClasses 来自 NET.netType，ruleSelectors 为保存的对象选择器，不推断覆盖顺序。仅分析单板，epan2 仅计入指纹。
         include_review 按 offset 和 limit 另列全板网络的分层线长、宽度、过孔和填充标志，不受对象过滤影响。
-        path_pairs 传 1 至 8 组 {"start":"U2.8","end":"C5.1"}，可用焊盘 ID 代替位号.脚号。
-        pathEvidence 从全板同网直线端点追踪几何链、换层和最窄段，不受对象过滤影响。未知不等于断路，找到也不证明导通。
-        只需路径请传 paths_only=true 和 path_pairs，返回 pathSummary，不可同时过滤、分页或请求 SVG、审查。重名时改用详情核对。
         missingRuleFields 仅检查 TRACK、RADIUS、SAFE 基础字段。
         kind 示例 constraint、pad、component、trace、via、outline。include_svg 请求局部示意。savedReport 仅查已有报告。'''
         return observe_pcb(region=region, net=net, kind=kind, object_id=object_id,

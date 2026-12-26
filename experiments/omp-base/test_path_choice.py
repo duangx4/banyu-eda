@@ -3,6 +3,7 @@ from copy import deepcopy
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 from unittest.mock import AsyncMock, patch
 
@@ -10,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_path_choice as runner
 from check_path_ab import digest, encode, save
 from path_choice_cases import exercise
-from path_choice_tools import PATH, available, calculate, dispatch
+from path_choice_tools import OLD_DESCRIPTION, PATH, available, calculate, dispatch, sdk_catalog
 
 
 class ChoiceTests(unittest.IsolatedAsyncioTestCase):
@@ -42,6 +43,67 @@ class ChoiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(front['tools']['front'], tools[-1:] + tools[:-1])
         for key, item in front['trials'].items():
             self.assertEqual(dict(item, arm='plus'), original['trials'][key.replace('front', 'plus')])
+
+    def test_description_is_the_only_request_difference(self):
+        study = runner.plan({}, True, description=True)
+        self.assertEqual(study['prompt'], runner.plan({}, True)['prompt'])
+        self.assertEqual(study['scriptScope'], 'block')
+        self.assertNotIn(PATH, study['prompt'])
+        self.assertEqual(len(study['order']), 8)
+        self.assertEqual([k.split('-')[-1] for k in study['order'][::2]], ['plus', 'guide', 'guide', 'plus'])
+        seen = set()
+        for a, b in zip(study['order'][::2], study['order'][1::2], strict=True):
+            left, right = (study['trials'][key] for key in (a, b))
+            self.assertNotEqual(left['arm'], right['arm'])
+            self.assertEqual(dict(left, arm=right['arm']), right)
+            seen.add(left['board'])
+            task, gold = exercise(left['board'], left['threshold'])
+            self.assertEqual(len(gold), 4)
+            question = {k: v for k, v in task.items() if k != 'board'}
+            messages = [dict(role='system', content=study['prompt']), dict(role='user', content=encode(question))]
+            bodies = [deepcopy(runner.request(messages, t['arm'], True, True)) for t in (left, right)]
+            for body, t in zip(bodies, (left, right)):
+                self.assertEqual(body['tools'], study['tools'][t['arm']])
+                self.assertEqual(body['tools'][-1]['function']['name'], PATH)
+            old, new = [body['tools'][-1]['function'].pop('description') for body in bodies]
+            self.assertNotEqual(old, new)
+            self.assertEqual(encode(bodies[0]), encode(bodies[1]))
+        self.assertEqual(len(seen), 4)
+        self.assertTrue(seen.isdisjoint(board for board, _, _ in runner.ORDER))
+
+    async def test_description_does_not_change_dispatch(self):
+        fn = dict(name=PATH, arguments=encode(dict(path_pairs=self.task['pairs'])))
+        for arm in ('plus', 'guide'):
+            self.assertEqual(await dispatch(arm, fn, self.task, self.query, True), dict(paths=[]))
+            self.query.assert_awaited_with(self.task['pairs'])
+            self.assertIn('error', await dispatch(arm, dict(fn, arguments='{}'), self.task, self.query, True))
+        self.assertEqual(self.query.await_count, 2)
+
+    async def test_sdk_description_and_argument_forwarding(self):
+        self.assertEqual(digest(OLD_DESCRIPTION), '5f1674ce0d970ba48b475cdc6ef460acd62ada7defddcddd7e9fe94cdf3ccabc')
+        schema = dict(type='object', properties=dict(path_pairs=dict(type='array'), paths_only=dict(type='boolean')))
+        catalog = sdk_catalog(SimpleNamespace(name=PATH, description='updated', inputSchema=schema))
+        bodies = [deepcopy(runner.request([], arm, True, True, sdk_tools=tools)) for arm, tools in catalog.items()]
+        self.assertEqual([body['tools'][-1]['function'].pop('description') for body in bodies],
+                         [OLD_DESCRIPTION, 'updated'])
+        self.assertEqual(encode(bodies[0]), encode(bodies[1]))
+        for arm, tools in catalog.items():
+            for args in ({}, dict(path_pairs=self.task['pairs']), dict(path_pairs=self.task['pairs'], paths_only=True)):
+                await dispatch(arm, dict(name=PATH, arguments=encode(args)), self.task, self.query, sdk_tools=tools)
+                self.query.assert_awaited_with(args)
+            for args in (dict(paths_only='true'), dict(project='test')):
+                out = await dispatch(arm, dict(name=PATH, arguments=encode(args)), self.task, self.query, sdk_tools=tools)
+                self.assertIn('error', out)
+        self.assertEqual(self.query.await_count, 6)
+
+    def test_only_successful_matching_path_counts(self):
+        call = dict(tool=PATH, error=None, exact=True)
+        self.assertTrue(runner.exact_path(call))
+        self.assertTrue(runner.exact_path(dict(call, summary=True, detail=False)))
+        self.assertTrue(runner.exact_path(dict(call, summary=False, detail=True)))
+        for changes in (dict(exact=False), dict(error='failed'), dict(summary=False, detail=False),
+                        dict(tool='read_board'), dict(exact=None)):
+            self.assertFalse(runner.exact_path(dict(call, **changes)))
 
     def test_explicit_control_separate(self):
         probe = runner.plan({}, True, control=True)
