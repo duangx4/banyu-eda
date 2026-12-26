@@ -1,6 +1,12 @@
 # 板语 MCP M11 · DeepSeek Harness 开发包
 
-本包供隔离回归，沿用 M10 只读接口。仅改原理图也会使走线与报告查询过期，请重新绑定。尚未完成真实客户端试用、随包工程和升级恢复验收。下文为已有操作说明，历史复验脚本需从对应源码取得。
+本包供隔离回归，兼容 M10 无参查询。仅改原理图也会使走线与报告查询过期，请重新绑定。尚未完成真实客户端试用、随包工程和升级恢复验收。下文为已有操作说明，历史复验脚本需从对应源码取得。
+
+## 比较普通工程副本
+
+在同一工作区放置 before/Breathe 和 after/Breathe。先用 banyu_open_project 绑定 after/Breathe，再调用 banyu_changes 并传入 `{"baseline":"before/Breathe"}`。原版必须是工作区内另一个完整目录。无参调用保留旧编辑会话行为。
+
+逐条核对 changes 的图元 ID、网络、层和前后值。最多返回 100 条，检查 count、truncated、groups、changedFiles 和 unresolvedFiles。unmatched 表示缺少一侧对象，file_only 仅证明文件变化。原理图与根目录 BOM.csv 只核对文件摘要，其他附件不在范围。无 BOM 时还需另行核对导出。两版指纹及时间点须另行确认，结果不批准任何改动。旧票据由 banyu_ticket 核对。
 
 ## 复核改版线宽
 
@@ -48,7 +54,7 @@ if ($LASTEXITCODE -ne 0) { throw '安装失败，请报告第一条错误' }
 - 可以把完整工程文件夹放到工作目录下，保留 `.eprj3` 主文件及其所有配套目录。也可以在安装命令末尾加 `--workspace "工程所在的上级目录"` 并重跑，路径必须存在。已有工作区不会随 Harness 聊天目录自动切换。
 - 用 `--check` 替换 `--install` 即可检查注册与 stdio，不写配置。重复安装相同版本和路径不会重复追加配置。
 - 用 `--remove` 替换 `--install` 仅移除本包管理的注册段，保留安装文件、备份和工程。若配置已由外部编辑，请先核实，避免整份覆盖或随意删除。
-- 运行时入口为 `experiments/omp-base/mcp_service.py`。`requirements-dsh.txt` 引用 `tools/boardkit/requirements-mcp.txt` 与同目录 `requirements.txt`。12 个 MCP 工具全部标记只读，另有开始工作与 CLI 操作流程和硬件审查三个提示词。不含用户工程、模型密钥、嘉立创程序或 Python 安装包。
+- 运行时入口为 `src/banyu/stdio.py`。依赖见 `requirements-dsh.txt`。12 个 MCP 工具全部标记只读，另有开始工作与 CLI 操作流程和硬件审查三个提示词。不含用户工程、模型密钥、嘉立创程序或 Python 安装包。
 
 ### 开发版只读范围
 

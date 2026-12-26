@@ -66,8 +66,9 @@ def verify_file(name, actual, capture):
 
 
 def server_parameters(server, scope, folder):
+    entry = 'src/banyu/stdio.py' if (server / 'src/banyu/stdio.py').is_file() else 'experiments/omp-base/mcp_service.py'
     return StdioServerParameters(command=sys.executable, cwd=server, args=[
-        '-I', '-B', '-X', 'utf8', 'experiments/omp-base/mcp_service.py', scope, str(folder)
+        '-I', '-B', '-X', 'utf8', entry, scope, str(folder)
     ])
 
 
@@ -154,6 +155,15 @@ async def run(server, capture):
         shutil.copytree(FIXTURE, work / 'Breathe')
         (work / 'requirements.txt').write_bytes('用 5 V 供电。\n'.encode())
         interface, behavior = await collect(server, work)
+        changes = next(t for t in interface['tools'] if t['name'] == 'banyu_changes')
+        properties = changes['inputSchema']['properties']
+        if 'baseline' in properties:
+            # Project only the documented M11 optional argument back onto the frozen interface.
+            assert not capture, 'Never regenerate the M10 fixture from the M11 service'
+            assert properties.pop('baseline') == {
+                'anyOf': [{'type': 'string'}, {'type': 'null'}], 'default': None, 'title': 'Baseline'}
+            assert changes['description'] == '传工作区相对目录 baseline 比较原版和已绑定副本。无参沿用旧编辑会话。差异不构成批准。'
+            changes['description'] = '只复核当前编辑副本的保存差异，不含候选。普通工程返回 unavailable。'
         verify_file('interface.json', interface, capture)
         verify_file('behavior.json', behavior, capture)
     assert snapshot(FIXTURE) == public_before

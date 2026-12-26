@@ -22,3 +22,5 @@ $python = "$env:LOCALAPPDATA/Programs/Python/Python312/python.exe"
 ```
 
 历史输入缺失时，仅有历史记录的专项回放待补。公开契约照常执行。上述结果为离线 stdio 回放，既有原生记录由本次 SDK 读取。
+
+M11 仅为 banyu_changes 增加可选 baseline。脚本先严格断言该字段和新版描述，再按原无参接口对照 M10 快照。原两份 JSON 保持不变，禁止用 M11 服务执行捕获。新增调用由 tests/stdio/check_changes.py 独立测试。

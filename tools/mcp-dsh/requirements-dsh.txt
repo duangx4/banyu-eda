@@ -1,4 +1,9 @@
--r tools/boardkit/requirements-mcp.txt
+mcp==1.27.0
+openpyxl==3.1.5
+numpy==2.4.2
+shapely==2.1.2
+pypdf==6.11.0
+Pillow==12.1.1
 # The tested FastMCP 1.27.0 settings model has an unresolved forward reference
 # warning with pydantic-settings 2.16.4 at each stdio startup.
 pydantic==2.13.1

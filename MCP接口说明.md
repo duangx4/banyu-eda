@@ -16,13 +16,13 @@ M11 开发版按 .eprj3、.epcb2、.esch2、.ecfg、.epan2 的相对路径和内
 
 ```powershell
 $py = "$env:LOCALAPPDATA/Programs/Python/Python312/python.exe"
-& $py -m pip install -r tools/boardkit/requirements-mcp.txt
+& $py -m pip install -r tools/mcp-dsh/requirements-dsh.txt
 ```
 
 为限定可读取范围，推荐固定一个工作目录启动服务。
 
 ```powershell
-& $py -I -B -X utf8 experiments/omp-base/mcp_service.py --workspace "D:/path/to/native-replay"
+& $py -I -B -X utf8 src/banyu/stdio.py --workspace "D:/path/to/native-replay"
 ```
 
 MCP 客户端配置应把 Python 可执行文件、参数和工作目录分别作为参数字段传入。路径有空格时仍保持每个参数单独一项。不要把密钥写进启动参数、工程文件或证据。
@@ -52,6 +52,12 @@ MCP 客户端配置应把 Python 可执行文件、参数和工作目录分别�
 ```powershell
 & $py -I -B -X utf8 experiments/omp-base/check_mcp_workspace.py --workspace "D:/path/to/workspace"
 ```
+
+## M11 普通副本比较
+
+用 `--workspace` 指向两个工程的共同上级。先调用 `banyu_open_project` 绑定候选目录，再向 `banyu_changes` 传入 `{"baseline":"before/Breathe"}`。无参时普通工程仍返回 unavailable。该参数不切换当前绑定，不能传绝对路径、上级路径或当前目录本身。
+
+核对 baseProjectSha256、projectSha256 和两版 PCB 指纹。groups 分列类别与计数。changes 最多 100 项，直线宽度字段 beforeMil、afterMil 使用 mil。先确认 status，再检查 truncated、unresolvedFiles 与 groups 中的 unmatched、file_only 和 not_covered。根目录 BOM.csv 按文件另计，原理图不推断逐脚等价。改版范围须独立比对，详见[普通副本实测](evidence/mcp/m11/04-ordinary-copy.md)。
 
 ## M10 只读参考与原生 CLI 提示
 
@@ -142,7 +148,7 @@ startNodeCount 和 endNodeCount 统计两侧位置数，sameLayerPairs 为同层
 | `banyu_trace(identifier)` | 保存版 Track ID | 返回原线网络、层、毫米坐标、线宽和锁定状态 |
 | `banyu_pin(ref, pin)` | 位号和脚号字符串 | 返回保存版焊盘网络及最多 10 个同网焊盘 |
 | `banyu_net(net)` | 准确网络名 | 返回网络焊盘，最多列出 12 项 |
-| `banyu_changes()` | 无 | 只读检查已绑定编辑副本的保存差异 |
+| `banyu_changes(baseline=None)` | 可选原工程相对目录 | 传入时对照已绑定候选，无参保留旧会话检查 |
 | `banyu_ticket(ticket)` | 完整交接单号 | 核验交接单与当前副本指纹 |
 
 M10 MCP 暴露 12 个只读工具和三个提示词。新建、复验、路线候选、改版计划票据与应用工具不对 MCP 客户端暴露。用户要求改工程后，由 Agent 通过本机 CLI 在隔离副本直接操作。

@@ -1,4 +1,4 @@
-"""Validate hand-annotated answers against generated saved data and legacy readers."""
+"""Validate hand-annotated answers against generated saved data and the saved-project readers."""
 from collections import defaultdict
 import json
 from pathlib import Path
@@ -6,10 +6,10 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from generate_indicators import generate
-from tools.boardkit.desk_workspace import observation_inventory
-from tools.boardkit.m8_extract import extract
-from tools.boardkit.m9_paths import path_evidence, PathPair
-from tools.boardkit.m10_tracks import compare
+from src.banyu.workspace.project import observation_inventory
+from src.banyu.pcb.extract import extract
+from src.banyu.pcb.paths import path_evidence, PathPair
+from src.banyu.verification.track_width import compare
 
 
 ANSWERS = json.loads((Path(__file__).parent / "indicators" / "expected.json").read_text(encoding="utf-8"))

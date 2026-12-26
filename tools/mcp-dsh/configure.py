@@ -25,7 +25,7 @@ EXPECTED = {'banyu_list_projects', 'banyu_read_reference', 'banyu_open_project',
 def entry(workspace):
     return {'id': ID, 'name': '@deepseek-ai/dsh-mcp-client', 'config': {
         'serverName': 'banyu', 'transport': 'stdio', 'command': sys.executable,
-        'args': ['-I', '-B', '-X', 'utf8', str(BASE / 'experiments/omp-base/mcp_service.py'),
+        'args': ['-I', '-B', '-X', 'utf8', str(BASE / 'src/banyu/stdio.py'),
                  '--workspace', str(workspace)],
         'cwd': str(BASE), 'env': {}, 'toolCallTimeoutMs': 900000, 'failOnStartupError': False,
     }}

@@ -125,7 +125,7 @@ async def bound_service(name):
         materialize(folder, BOARDS[name])
         before = snapshot(folder)
         params = StdioServerParameters(command=sys.executable, cwd=ROOT, args=[
-            '-I', '-B', '-X', 'utf8', 'experiments/omp-base/mcp_service.py', '--project', str(folder)])
+            '-I', '-B', '-X', 'utf8', 'src/banyu/stdio.py', '--project', str(folder)])
         async with stdio_client(params) as streams, ClientSession(*streams) as client:
             await client.initialize()
             tools = (await client.list_tools()).tools

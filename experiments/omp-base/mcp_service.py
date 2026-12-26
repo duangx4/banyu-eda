@@ -5,7 +5,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from tools.boardkit.mcp_stdio import main
+from src.banyu.stdio import main
 
 
 if __name__ == '__main__':

@@ -31,7 +31,7 @@ def append_empty_line(path):
 @asynccontextmanager
 async def connect(server, scope, folder):
     params = StdioServerParameters(command=sys.executable, cwd=server, args=[
-        '-I', '-B', '-X', 'utf8', 'experiments/omp-base/mcp_service.py', scope, str(folder)
+        '-I', '-B', '-X', 'utf8', 'src/banyu/stdio.py', scope, str(folder)
     ])
     async with stdio_client(params) as streams, ClientSession(*streams) as sdk:
         await sdk.initialize()

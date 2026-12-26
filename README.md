@@ -4,7 +4,7 @@
 
 通过标准 MCP stdio，让 Agent 读取本地嘉立创 EDA 工程，定位焊盘、网络与走线，核对分层几何和已有检查报告。M11 开发版沿用 M10 的 **12 个只读工具、3 个提示词**。工程编辑和原生复验由获授权的 Agent 直接调用嘉立创 CLI，在隔离副本中进行。
 
-**M11 开发进度**　[迁移基线](evidence/mcp/m11/01-baseline.md) · [只读工程内核与复跑](evidence/mcp/m11/02-snapshot.md) · [保存版分析与限制](evidence/mcp/m11/03-analysis.md) · [自制双路指示板](tests/fixtures/indicators/README.md)。已验证普通目录工程的读取、版本失效、路径、线宽和资料分析。下文 M10 原生案例为历史结果。普通副本的完整差异审查和真实客户端试用尚未验收。
+**M11 开发进度**　[迁移基线](evidence/mcp/m11/01-baseline.md) · [只读工程内核与复跑](evidence/mcp/m11/02-snapshot.md) · [保存版分析与限制](evidence/mcp/m11/03-analysis.md) · [协议与开发包](evidence/mcp/m11/04-protocol.md) · [普通副本比较](evidence/mcp/m11/04-ordinary-copy.md) · [自制双路指示板](tests/fixtures/indicators/README.md)。已验证普通目录工程的读取、版本失效、路径、线宽和资料分析。下文 M10 原生案例为历史结果。普通副本已通过只读合成用例。原生改版复验和真实客户端试用待验收。
 
 ## DRC 清零了，走线修好了吗？
 
