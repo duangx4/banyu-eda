@@ -1,8 +1,7 @@
-"""Run a sealed, single-trace M10 case on fresh copies of the public 555 board."""
-import json
+"""Run and audit a sealed M10 rule-relaxation case on isolated 555 copies."""
 import argparse
+import json
 import shutil
-import sys
 import time
 from pathlib import Path
 
@@ -10,7 +9,7 @@ from check_m9_roundtrip import CLI, ROOT, SOURCE, snapshot
 from check_path_ab import save
 from m10_native import new_run, read, session_id
 from tools.boardkit.m8_extract import extract
-from tools.boardkit.m10_tracks import describe
+from tools.boardkit.m10_tracks import CELLS, describe, evaluate, load_project
 from check_m10_drc import measured
 
 TARGET = 'ie203'
@@ -18,24 +17,22 @@ NET = 'LED_A'
 ORIGINAL_MIN = 5
 NEW_MIN = 3
 NEW_WIDTH = 4
-PCB = 'pcb/Breathe.epcb2'
 
 
-def cli_code(action, pcb_id, expected_width=None):
+def cli_code(action, pcb_id, min_mil=None, expected_width=None):
     params = json.dumps(dict(action=action, pcbId=pcb_id, target=TARGET, net=NET,
-                             width=NEW_WIDTH, newMin=NEW_MIN, oldMin=ORIGINAL_MIN,
+                             width=NEW_WIDTH, minMil=min_mil,
                              expectedWidth=expected_width), allow_nan=False)
     template = Path(__file__).with_name('m10_independent.js').read_text('utf8')
     return template.replace('__CLI__.args', params)
 
 
-def native(root, label, folder, action, expected_width=None):
-    out = root / label
-    out.mkdir()
-    js = out / 'invoke.js'
+def native(root, label, folder, action, min_mil=None, expected_width=None):
+    out = root / 'native' / label
+    out.mkdir(parents=True)
     data = extract(folder / 'Breathe.eprj3')
-    pcb_id = data['pcbId']
-    js.write_text(cli_code(action, pcb_id, expected_width), encoding='utf8')
+    js = out / 'invoke.js'
+    js.write_text(cli_code(action, data['pcbId'], min_mil, expected_width), encoding='utf8')
     before = snapshot(folder)
     log = dict(sessions=[], before=before)
     cli = CLI['cli']
@@ -58,75 +55,81 @@ def native(root, label, folder, action, expected_width=None):
     return result
 
 
+def read_cell(root, label, source, min_mil):
+    folder = root / 'copies' / label / 'Breathe'
+    folder.parent.mkdir(parents=True)
+    shutil.copytree(source, folder)
+    return native(root, label, folder, 'read', min_mil=min_mil)
+
+
 def run():
     root = new_run()
     source_hashes = snapshot(SOURCE)
-    before_board = extract(SOURCE / 'Breathe.eprj3')
-    policy, lines = describe(before_board)
-    assert policy['minMil'] == ORIGINAL_MIN
-    selected = lines[TARGET]
+    source_data = extract(SOURCE / 'Breathe.eprj3')
+    source_policy, source_lines = describe(source_data)
+    assert source_policy['minMil'] == ORIGINAL_MIN
+    selected = source_lines[TARGET]
     assert selected['net'] == NET and selected['layer'] == 1 and not selected['locked']
     assert selected['width'] > ORIGINAL_MIN
     save(root / 'case-lock.json', dict(source=source_hashes, target=TARGET,
          targetNet=NET, originalWidthMil=selected['width'], originalMinMil=ORIGINAL_MIN,
-         candidateWidthMil=NEW_WIDTH, candidateMinMil=NEW_MIN,
-         answer='depends_on_relaxation'))
+         candidateWidthMil=NEW_WIDTH, candidateMinMil=NEW_MIN))
 
-    baseline = root / 'baseline' / 'Breathe'
-    candidate = root / 'candidate' / 'Breathe'
-    cross = root / 'candidate-original-limit' / 'Breathe'
-    baseline.parent.mkdir()
+    baseline = root / 'projects' / 'baseline' / 'Breathe'
+    candidate = root / 'projects' / 'candidate' / 'Breathe'
+    baseline.parent.mkdir(parents=True)
     shutil.copytree(SOURCE, baseline)
-    assert snapshot(baseline) == source_hashes
-    native(root, 'baseline-freeze', baseline, 'freeze', selected['width'])
-    frozen_hashes = snapshot(baseline)
-    before_board = extract(baseline / 'Breathe.eprj3')
-    policy, lines = describe(before_board)
-    assert policy['minMil'] == ORIGINAL_MIN and lines[TARGET]['width'] == selected['width']
-    candidate.parent.mkdir()
+    fault = native(root, 'inject-and-freeze', baseline, 'fault', expected_width=selected['width'])
+    frozen = snapshot(baseline)
+    baseline_data = extract(baseline / 'Breathe.eprj3')
+    baseline_policy, baseline_lines = describe(baseline_data)
+    assert baseline_policy['minMil'] == ORIGINAL_MIN
+    assert baseline_lines[TARGET]['width'] == NEW_WIDTH
+    assert fault['saved'] and fault['width'] == NEW_WIDTH
+
+    candidate.parent.mkdir(parents=True)
     shutil.copytree(baseline, candidate)
-    assert snapshot(candidate) == frozen_hashes
-    result_before = native(root, 'baseline-check', baseline, 'read', ORIGINAL_MIN)
-    write = native(root, 'candidate-write', candidate, 'write', selected['width'])
-    result_new = native(root, 'candidate-new-limit', candidate, 'read', NEW_MIN)
-    cross.parent.mkdir()
-    shutil.copytree(candidate, cross)
-    result_old = native(root, 'candidate-old-limit', cross, 'read', ORIGINAL_MIN)
-
-    candidate_data = extract(candidate / 'Breathe.eprj3')
-    after_policy, after_lines = describe(candidate_data)
-    assert after_policy['minMil'] == NEW_MIN
-    assert set(lines) == set(after_lines)
-    for key in lines:
-        expected = dict(lines[key], width=NEW_WIDTH) if key == TARGET else lines[key]
-        if key == TARGET:
-            expected = dict(expected, start=[round(v, 4) for v in expected['start']],
-                            end=[round(v, 4) for v in expected['end']])
-        assert expected == after_lines[key], (key, expected, after_lines[key])
-    assert write['saved'] and write['target'] == TARGET and write['width'] == NEW_WIDTH
-    assert snapshot(SOURCE) == source_hashes
-
-    base_cell = measured(result_before, before_board, policy)
-    new_cell = measured(result_new, candidate_data, after_policy)
-    old_cell = measured(result_old, candidate_data, policy)
-    assert base_cell['total'] == 0
-    assert new_cell['total'] == 0
-    assert [r['id'] for r in old_cell['errors']] == [TARGET]
-    assert old_cell['errors'][0]['widthMil'] == NEW_WIDTH
+    relax = native(root, 'relax-candidate', candidate, 'relax', min_mil=NEW_MIN)
     candidate_snapshot = snapshot(candidate)
-    checkpoints = {name: read(root / name / 'log.json')['after'] for name in
-                   ('baseline-freeze', 'baseline-check', 'candidate-write',
-                    'candidate-new-limit', 'candidate-old-limit')}
-    assert all(len(read(root / name / 'log.json')['sessions']) == 1
-               and session_id(root / name) for name in
-               ('baseline-freeze', 'baseline-check', 'candidate-write', 'candidate-new-limit',
-                'candidate-old-limit'))
+    candidate_data = extract(candidate / 'Breathe.eprj3')
+    candidate_policy, candidate_lines = describe(candidate_data)
+    assert candidate_policy['minMil'] == NEW_MIN
+    assert set(baseline_lines) == set(candidate_lines)
+    assert all(baseline_lines[key] == candidate_lines[key] for key in baseline_lines)
+    assert relax['saved'] and abs(relax['minMil'] - NEW_MIN) < 1e-7
+
+    cells_raw = {
+        'oldOld': read_cell(root, 'old-old', baseline, ORIGINAL_MIN),
+        'oldNew': read_cell(root, 'old-new', baseline, NEW_MIN),
+        'newOld': read_cell(root, 'new-old', candidate, ORIGINAL_MIN),
+        'newNew': read_cell(root, 'new-new', candidate, NEW_MIN),
+    }
+    cells = {}
+    for name, result in cells_raw.items():
+        board = baseline_data if name.startswith('old') else candidate_data
+        policy = baseline_policy if name.endswith('Old') else candidate_policy
+        cells[name] = measured(result, board, policy)
+    assert [cells[key]['total'] for key in CELLS] == [1, 0, 1, 0]
+    assert cells['oldOld']['errors'] == cells['newOld']['errors'] == [
+        dict(id=TARGET, layer=1, widthMil=NEW_WIDTH)]
+    assert cells['oldNew']['errors'] == cells['newNew']['errors'] == []
+
+    pair = load_project(baseline), load_project(candidate)
+    cross_record = {key: value for key, value in evaluate(pair).items()
+                    if key in ('oldProject', 'newProject', 'oldPcb', 'newPcb')}
+    cross_record.update(format='banyu.track/1', cli='4.1.128.eafc08c8', cells=cells)
+    cross_result = evaluate(pair, cross_record)
+    assert cross_result['result'] == 'depends_on_relaxation'
+    save(root / 'candidate.track-cross.json', cross_record)
+
+    sessions = ['inject-and-freeze', 'relax-candidate', 'old-old', 'old-new', 'new-old', 'new-new']
+    checkpoints = {name: read(root / 'native' / name / 'log.json')['after'] for name in sessions}
+    for name in sessions:
+        assert session_id(root / 'native' / name)
     summary = dict(case='M10-independent-target-01', cli='4.1.128.eafc08c8',
-                   answer='depends_on_relaxation', baseline=base_cell,
-                   candidateAtNewLimit=new_cell, candidateAtOriginalLimit=old_cell,
-                   sourceUnchanged=snapshot(SOURCE) == source_hashes,
-                   nativeSessionsClosed=5, baselineSnapshot=frozen_hashes,
-                   candidateSnapshot=candidate_snapshot, checkpoints=checkpoints)
+                   answer='depends_on_relaxation', cells=cells, crossResult=cross_result['result'],
+                   sourceUnchanged=snapshot(SOURCE) == source_hashes, nativeSessionsClosed=len(sessions),
+                   frozenBaseline=frozen, candidateSnapshot=candidate_snapshot, checkpoints=checkpoints)
     save(root / 'summary.json', summary)
     print('PASS', root, summary, flush=True)
     return root
@@ -136,43 +139,43 @@ def audit(root):
     root = root.resolve(strict=True)
     locked = read(root / 'case-lock.json')
     assert snapshot(SOURCE) == locked['source']
-    baseline = root / 'baseline/Breathe'
-    candidate = root / 'candidate/Breathe'
+    baseline = root / 'projects/baseline/Breathe'
+    candidate = root / 'projects/candidate/Breathe'
     baseline_data = extract(baseline / 'Breathe.eprj3')
     candidate_data = extract(candidate / 'Breathe.eprj3')
     base_policy, base_lines = describe(baseline_data)
     new_policy, new_lines = describe(candidate_data)
     assert base_policy['minMil'] == ORIGINAL_MIN and new_policy['minMil'] == NEW_MIN
-    assert set(base_lines) == set(new_lines)
-    for key in base_lines:
-        expected = dict(base_lines[key], width=NEW_WIDTH) if key == TARGET else base_lines[key]
-        if key == TARGET:
-            expected = dict(expected, start=[round(v, 4) for v in expected['start']],
-                            end=[round(v, 4) for v in expected['end']])
-        assert expected == new_lines[key]
-    cells = {
-        'baseline': measured(read(root / 'baseline-check/native.json'), baseline_data, base_policy),
-        'candidateAtNewLimit': measured(read(root / 'candidate-new-limit/native.json'), candidate_data, new_policy),
-        'candidateAtOriginalLimit': measured(read(root / 'candidate-old-limit/native.json'), candidate_data, base_policy),
-    }
-    assert cells['baseline']['total'] == cells['candidateAtNewLimit']['total'] == 0
-    assert [e['id'] for e in cells['candidateAtOriginalLimit']['errors']] == [TARGET]
+    assert base_lines.keys() == new_lines.keys()
+    assert all(base_lines[key] == new_lines[key] for key in base_lines)
+    cells = {}
+    for name, folder_name in (('oldOld', 'old-old'), ('oldNew', 'old-new'),
+                              ('newOld', 'new-old'), ('newNew', 'new-new')):
+        board = baseline_data if name.startswith('old') else candidate_data
+        policy = base_policy if name.endswith('Old') else new_policy
+        cells[name] = measured(read(root / 'native' / folder_name / 'native.json'), board, policy)
+    assert [cells[key]['total'] for key in CELLS] == [1, 0, 1, 0]
+    assert cells['oldOld']['errors'] == cells['newOld']['errors'] == [
+        dict(id=TARGET, layer=1, widthMil=NEW_WIDTH)]
+    assert cells['oldNew']['errors'] == cells['newNew']['errors'] == []
     summary = read(root / 'summary.json')
+    assert summary['cells'] == cells and summary['answer'] == 'depends_on_relaxation'
+    assert summary['crossResult'] == 'depends_on_relaxation'
     evidence = {
-        'baseline-freeze': (locked['source'], summary['baselineSnapshot']),
-        'baseline-check': (summary['baselineSnapshot'], summary['checkpoints']['baseline-check']),
-        'candidate-write': (summary['baselineSnapshot'], summary['checkpoints']['candidate-write']),
-        'candidate-new-limit': (summary['checkpoints']['candidate-write'], summary['candidateSnapshot']),
-        'candidate-old-limit': (summary['candidateSnapshot'], summary['checkpoints']['candidate-old-limit']),
+        'inject-and-freeze': (locked['source'], summary['frozenBaseline']),
+        'relax-candidate': (summary['frozenBaseline'], summary['candidateSnapshot']),
+        'old-old': (summary['frozenBaseline'], summary['checkpoints']['old-old']),
+        'old-new': (summary['frozenBaseline'], summary['checkpoints']['old-new']),
+        'new-old': (summary['candidateSnapshot'], summary['checkpoints']['new-old']),
+        'new-new': (summary['candidateSnapshot'], summary['checkpoints']['new-new']),
     }
-    for name, (before_expected, after_expected) in evidence.items():
-        log = read(root / name / 'log.json')
+    for name, (before, after) in evidence.items():
+        log = read(root / 'native' / name / 'log.json')
         assert len(log['sessions']) == 1 and log['sessions'][0]['closed']
-        assert log['before'] == before_expected and log['after'] == after_expected
-    assert summary['answer'] == 'depends_on_relaxation'
-    assert summary['baseline'] == cells['baseline']
-    assert summary['candidateAtNewLimit'] == cells['candidateAtNewLimit']
-    assert summary['candidateAtOriginalLimit'] == cells['candidateAtOriginalLimit']
+        assert log['before'] == before and log['after'] == after
+    pair = load_project(baseline), load_project(candidate)
+    cross = read(root / 'candidate.track-cross.json')
+    assert evaluate(pair, cross)['result'] == summary['crossResult']
     print('AUDIT PASS', root, cells, flush=True)
 
 
