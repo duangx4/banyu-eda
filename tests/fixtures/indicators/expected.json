@@ -1,0 +1,62 @@
+{
+  "source": "Manually annotated circuit and permitted changes. Independent of readers and generator imports.",
+  "identity": {
+    "boardId": "m11-board",
+    "pcbId": "m11-pcb",
+    "schematicId": "m11-schematic",
+    "sheetId": "m11-sheet"
+  },
+  "boardBoundsMm": [0, 0, 11.43, 11.684],
+  "connections": {
+    "5V_IN": ["J1.1", "R1.1"],
+    "LED_5V_A": ["D1.1", "R1.2"],
+    "3V3_IN": ["J1.2", "R2.1"],
+    "LED_3V3_A": ["D2.1", "R2.2"],
+    "GND": ["D1.2", "D2.2", "J1.3"]
+  },
+  "footprintsByRef": {
+    "D1": "fixture-led",
+    "D2": "fixture-led",
+    "J1": "fixture-connector",
+    "R1": "fixture-resistor",
+    "R2": "fixture-resistor"
+  },
+  "protected": {
+    "match": "all project files, all saved records and all record fields except the authorized width field",
+    "unchangedFiles": ["Indicators.eprj3", "sch/Main/Indicators.esch2"],
+    "lockedTrace": "trace-return-locked",
+    "lockedPart": "J1",
+    "outline": "board-outline",
+    "defaultTrackMinimumMil": 5
+  },
+  "tasks": {
+    "5V": {
+      "sourcePin": "J1.1",
+      "loadPin": "R1.1",
+      "indicatorRef": "D1",
+      "trace": "trace-5v-feed",
+      "net": "5V_IN",
+      "layer": 1,
+      "pathMil": [[80, 80], [180, 80]],
+      "beforeMil": 6,
+      "afterMil": 10,
+      "accept": "widen-5v",
+      "reject": "wrong-5v",
+      "wrongTrace": "trace-3v3-feed"
+    },
+    "3V3": {
+      "sourcePin": "J1.2",
+      "loadPin": "R2.1",
+      "indicatorRef": "D2",
+      "trace": "trace-3v3-feed",
+      "net": "3V3_IN",
+      "layer": 1,
+      "pathMil": [[80, 240], [180, 240]],
+      "beforeMil": 6,
+      "afterMil": 10,
+      "accept": "widen-3v3",
+      "reject": "wrong-3v3",
+      "wrongTrace": "trace-5v-feed"
+    }
+  }
+}

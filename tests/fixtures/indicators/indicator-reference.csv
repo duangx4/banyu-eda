@@ -1,0 +1,22 @@
+kind,ref,pin_or_parameter,value,unit,note
+connector,J1,1,5V_IN,,5 V input
+connector,J1,2,3V3_IN,,3.3 V input
+connector,J1,3,GND,,Common return
+supply,5V_IN,min,4.75,V,Synthetic assumption
+supply,5V_IN,max,5.25,V,Synthetic assumption
+supply,3V3_IN,min,3.135,V,Synthetic assumption
+supply,3V3_IN,max,3.465,V,Synthetic assumption
+led,D1,1,anode,,Synthetic pin definition
+led,D1,2,cathode,,Synthetic pin definition
+led,D1,Vf_min,1.7,V,Synthetic design input at target current
+led,D1,Vf_max,2.1,V,Synthetic design input at target current
+led,D2,1,anode,,Synthetic pin definition
+led,D2,2,cathode,,Synthetic pin definition
+led,D2,Vf_min,1.8,V,Synthetic design input at target current
+led,D2,Vf_max,2.2,V,Synthetic design input at target current
+resistor,R1,nominal,1000,ohm,Synthetic baseline value
+resistor,R2,nominal,680,ohm,Synthetic baseline value
+resistor,R1,tolerance,5,percent,Synthetic assumption
+resistor,R2,tolerance,5,percent,Synthetic assumption
+resistor,R1,rating,0.1,W,Synthetic assumption
+resistor,R2,rating,0.1,W,Synthetic assumption
