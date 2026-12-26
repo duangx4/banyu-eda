@@ -119,7 +119,7 @@ def sdk_catalog(spec):
 
 
 @asynccontextmanager
-async def service(name, *, sdk=False):
+async def bound_service(name):
     with TemporaryDirectory() as tmp:
         folder = Path(tmp) / name
         materialize(folder, BOARDS[name])
@@ -131,46 +131,54 @@ async def service(name, *, sdk=False):
             tools = (await client.list_tools()).tools
             if len(tools) != 12 or not all(t.annotations.readOnlyHint for t in tools):
                 raise ValueError('unexpected service tools')
-            spec, = [t for t in tools if t.name == PATH]
+            try:
+                yield client, tools, before
+            finally:
+                if snapshot(folder) != before:
+                    raise ValueError('project files changed')
 
-            async def full_query(args):
-                Draft202012Validator(spec.inputSchema).validate(args)
-                result = await client.call_tool(PATH, args)
-                ctx = result.structuredContent
-                if result.isError or not ctx or ctx['status'] != 'available':
-                    return dict(error='invalid PCB query or incompatible filters')
-                Draft202012Validator(spec.outputSchema).validate(ctx)
-                if (ctx['applied'] is not False or ctx['pcbSha256'] != before['pcb/Test.epcb2']
-                        or ctx['savedEvidence']['freshness'] != 'unknown'
-                        or (ctx.get('pathSummary') and ctx['pathSummary']['electricalConnectivityVerified'] is not False)):
-                    raise ValueError('read-only evidence contract failed')
-                # Only synthetic geometry. No report, project metadata, local paths or diagnostics.
-                keys = ('status', 'pathSummary', 'pathEvidence', 'objects', 'total', 'offset', 'next_offset')
-                return {k: ctx[k] for k in keys if ctx.get(k) is not None}
 
-            async def query(pairs):
-                return (await full_query(dict(path_pairs=pairs, paths_only=True)))['pathSummary']
+@asynccontextmanager
+async def service(name, *, sdk=False):
+    async with bound_service(name) as (client, tools, before):
+        spec, = [t for t in tools if t.name == PATH]
 
-            task, gold = exercise(name, 10)
-            fn = dict(name=PATH, arguments=encode(dict(path_pairs=task['pairs'])))
-            results = await dispatch('plus', fn, task, query)
-            for p, row, label in zip(task['pairs'], results['paths'], gold, strict=True):
-                expected = dict(p, net=None if label['status'] == 'different_nets' else 'V',
-                                status=label['status'], reason=label['reason'], orderedIds=label['ids'],
-                                planarLengthMil=label['length'], layerChanges=label['changes'],
-                                minTraceWidthMil=label['width'], narrowestTraceIds=label['narrow'])
-                if row != expected:
-                    raise ValueError((name, row, expected))
-            if sdk:
-                catalog = sdk_catalog(spec)
-                args = dict(path_pairs=task['pairs'], paths_only=True)
-                for arm, specs in catalog.items():
-                    check = await dispatch(arm, dict(name=PATH, arguments=encode(args)),
-                                           task, full_query, sdk_tools=specs)
-                    if check.get('pathSummary') != results:
-                        raise ValueError('SDK dispatch mismatch')
-                yield full_query, before, catalog
-            else:
-                yield query, before, None
-        if snapshot(folder) != before:
-            raise ValueError('project files changed')
+        async def full_query(args):
+            Draft202012Validator(spec.inputSchema).validate(args)
+            result = await client.call_tool(PATH, args)
+            ctx = result.structuredContent
+            if result.isError or not ctx or ctx['status'] != 'available':
+                return dict(error='invalid PCB query or incompatible filters')
+            Draft202012Validator(spec.outputSchema).validate(ctx)
+            if (ctx['applied'] is not False or ctx['pcbSha256'] != before['pcb/Test.epcb2']
+                    or ctx['savedEvidence']['freshness'] != 'unknown'
+                    or (ctx.get('pathSummary') and ctx['pathSummary']['electricalConnectivityVerified'] is not False)):
+                raise ValueError('read-only evidence contract failed')
+            # Only synthetic geometry. No report, project metadata, local paths or diagnostics.
+            keys = ('status', 'pathSummary', 'pathEvidence', 'objects', 'total', 'offset', 'next_offset')
+            return {k: ctx[k] for k in keys if ctx.get(k) is not None}
+
+        async def query(pairs):
+            return (await full_query(dict(path_pairs=pairs, paths_only=True)))['pathSummary']
+
+        task, gold = exercise(name, 10)
+        fn = dict(name=PATH, arguments=encode(dict(path_pairs=task['pairs'])))
+        results = await dispatch('plus', fn, task, query)
+        for p, row, label in zip(task['pairs'], results['paths'], gold, strict=True):
+            expected = dict(p, net=None if label['status'] == 'different_nets' else 'V',
+                            status=label['status'], reason=label['reason'], orderedIds=label['ids'],
+                            planarLengthMil=label['length'], layerChanges=label['changes'],
+                            minTraceWidthMil=label['width'], narrowestTraceIds=label['narrow'])
+            if row != expected:
+                raise ValueError((name, row, expected))
+        if sdk:
+            catalog = sdk_catalog(spec)
+            args = dict(path_pairs=task['pairs'], paths_only=True)
+            for arm, specs in catalog.items():
+                check = await dispatch(arm, dict(name=PATH, arguments=encode(args)),
+                                       task, full_query, sdk_tools=specs)
+                if check.get('pathSummary') != results:
+                    raise ValueError('SDK dispatch mismatch')
+            yield full_query, before, catalog
+        else:
+            yield query, before, None

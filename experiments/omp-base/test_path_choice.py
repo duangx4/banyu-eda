@@ -61,7 +61,7 @@ class ChoiceTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(gold), 4)
             question = {k: v for k, v in task.items() if k != 'board'}
             messages = [dict(role='system', content=study['prompt']), dict(role='user', content=encode(question))]
-            bodies = [deepcopy(runner.request(messages, t['arm'], True, True)) for t in (left, right)]
+            bodies = [deepcopy(runner.request(messages, available(t['arm'], True), True)) for t in (left, right)]
             for body, t in zip(bodies, (left, right)):
                 self.assertEqual(body['tools'], study['tools'][t['arm']])
                 self.assertEqual(body['tools'][-1]['function']['name'], PATH)
@@ -83,7 +83,7 @@ class ChoiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(digest(OLD_DESCRIPTION), '5f1674ce0d970ba48b475cdc6ef460acd62ada7defddcddd7e9fe94cdf3ccabc')
         schema = dict(type='object', properties=dict(path_pairs=dict(type='array'), paths_only=dict(type='boolean')))
         catalog = sdk_catalog(SimpleNamespace(name=PATH, description='updated', inputSchema=schema))
-        bodies = [deepcopy(runner.request([], arm, True, True, sdk_tools=tools)) for arm, tools in catalog.items()]
+        bodies = [deepcopy(runner.request([], tools, True)) for tools in catalog.values()]
         self.assertEqual([body['tools'][-1]['function'].pop('description') for body in bodies],
                          [OLD_DESCRIPTION, 'updated'])
         self.assertEqual(encode(bodies[0]), encode(bodies[1]))
@@ -178,6 +178,27 @@ class ChoiceTests(unittest.IsolatedAsyncioTestCase):
             self.query.return_value = dict(paths=['modified'])
             with self.assertRaisesRegex(ValueError, 'tool replay'):
                 await run()
+
+    async def test_seeded_exchange_reserves_one_round_and_one_call(self):
+        batches = iter([2, 4, 0])
+
+        def simulate(client, session, body):
+            count = next(batches)
+            self.assertEqual('tools' in body, count > 0)
+            msg = dict(role='assistant', content='')
+            if 'tools' in body:
+                msg['tool_calls'] = [dict(id=str(i), type='function', function=dict(name=PATH, arguments='{}'))
+                                     for i in range(count)]
+            return dict(message=msg, model=runner.MODEL, request=digest(body), finish='stop',
+                        elapsed=1, tokens=dict.fromkeys(runner.TOKEN_KEYS, 1))
+
+        with TemporaryDirectory() as tmp, patch.object(runner, 'fetch', simulate):
+            result = await runner.exchange(Path(tmp), 'test', [], [], self.query, True, 'test', seeded=True)
+            self.assertEqual(self.query.await_count, runner.CALLS - 1)
+            self.assertEqual(result[1][-1][1], dict(error='tool budget exhausted'))
+            self.assertEqual(result[2]['requests'], runner.ROUNDS)
+            self.assertEqual(await runner.exchange(Path(tmp), 'test', [], [], self.query, None, 'test',
+                                                   seeded=True), result)
 
     async def test_request_drift(self):
         with TemporaryDirectory() as tmp:

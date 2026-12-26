@@ -50,10 +50,10 @@ def plan(files, on_demand=False, front=False, control=False, description=False):
                 trials=trials, order=list(trials))
 
 
-def request(messages, arm, can_call, on_demand=False, *, sdk_tools=None):
+def request(messages, tools, can_call):
     body = dict(SETTINGS, messages=messages.copy())
     if can_call:
-        body['tools'] = sdk_tools or available(arm, on_demand)
+        body['tools'] = tools
     return body
 
 
@@ -84,13 +84,15 @@ def read(path):
     return parse(path.read_bytes())
 
 
-async def stage(folder, key, messages, task, gold, arm, query, client, session, on_demand=False, *,
-                legacy=False, sdk_tools=None):
+async def exchange(folder, key, messages, tools, invoke, client, session, *, seeded=False):
+    """Run or replay one bounded model turn. Scoring and tool policy belong to the experiment."""
     totals = dict.fromkeys(TOKEN_KEYS, 0)
     calls, answers = [], ''
     elapsed = 0
-    for i in range(ROUNDS + 1):
-        body = request(messages, arm, i < ROUNDS and len(calls) < CALLS, on_demand, sdk_tools=sdk_tools)
+    # A fixed opening call uses one round and one execution in the recovery probe.
+    rounds, budget = ROUNDS - int(seeded), CALLS - int(seeded)
+    for i in range(rounds + 1):
+        body = request(messages, tools, i < rounds and len(calls) < budget)
         path = folder / f'{key}-{i}.json'
         row = fetch(client, session, body) if client else read(path)
         if row['request'] != digest(body) or row['model'] != MODEL:
@@ -105,21 +107,15 @@ async def stage(folder, key, messages, task, gold, arm, query, client, session, 
         for call in batch:
             start = monotonic()
             fn = call['function']
-            if 'tools' not in body or len(calls) >= CALLS:
+            if 'tools' not in body or len(calls) >= budget:
                 out = dict(error='tool budget exhausted')
             else:
-                out = await dispatch(arm, fn, task, query, on_demand, legacy=legacy, sdk_tools=sdk_tools)
+                out = await invoke(fn)
             secs = round(monotonic() - start, 3)
             results.append(dict(id=call['id'], output=out))
             if client:
                 row.setdefault('toolSeconds', []).append(secs)
-            item = dict(tool=fn['name'], error=out.get('error'))
-            if fn['name'] == PATH and not item['error']:
-                pairs = parse(fn['arguments']).get('path_pairs') or []
-                item.update(count=len(pairs), exact=pairs == task['pairs'])
-                if sdk_tools:
-                    item.update(summary=bool(out.get('pathSummary')), detail=bool(out.get('pathEvidence')))
-            calls.append(item)
+            calls.append((fn, out))
             messages.append(dict(role='tool', tool_call_id=call['id'], content=encode(out)))
         if client:
             row['results'] = results
@@ -130,11 +126,30 @@ async def stage(folder, key, messages, task, gold, arm, query, client, session, 
         if not batch:
             answers = msg['content']
             break
+    return answers, calls, dict(finish=row['finish'], requests=i + 1, elapsed=round(elapsed, 3),
+                                tokens=totals, answer=digest(answers))
+
+
+async def stage(folder, key, messages, task, gold, arm, query, client, session, on_demand=False, *,
+                legacy=False, sdk_tools=None):
+    async def invoke(fn):
+        return await dispatch(arm, fn, task, query, on_demand, legacy=legacy, sdk_tools=sdk_tools)
+
+    tools = sdk_tools or available(arm, on_demand)
+    answers, events, stats = await exchange(folder, key, messages, tools, invoke, client, session)
+    calls = []
+    for fn, out in events:
+        item = dict(tool=fn['name'], error=out.get('error'))
+        if fn['name'] == PATH and not item['error']:
+            pairs = parse(fn['arguments']).get('path_pairs') or []
+            item.update(count=len(pairs), exact=pairs == task['pairs'])
+            if sdk_tools:
+                item.update(summary=bool(out.get('pathSummary')), detail=bool(out.get('pathEvidence')))
+        calls.append(item)
     result = score(parse(answers), gold)
     wrong = {r['index']: r['wrong'] for r in result.pop('rows') if r['wrong']}
     geometry = result['total'] - sum(bool(set(w) - {'decision'}) for w in wrong.values())
-    return dict(result, geometry=geometry, wrong=wrong, calls=calls, finish=row['finish'],
-                requests=i + 1, elapsed=round(elapsed, 3), tokens=totals, answer=digest(answers))
+    return dict(result, geometry=geometry, wrong=wrong, calls=calls, **stats)
 
 
 async def evaluate(folder, blueprint, queries, on_demand, client=None):
