@@ -3,7 +3,7 @@ import json
 from math import isfinite
 from pathlib import Path
 
-from . import desk_workspace as work
+from src.banyu.workspace import project as work
 from .m8_extract import extract
 from .mcp_verification import project_fingerprint
 

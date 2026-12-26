@@ -1,38 +1,26 @@
 '''Read-only BoardKit MCP for explicitly selected workspaces and projects.'''
 import argparse
 from hashlib import sha256
-from . import native
-from .mcp_repairs import line_info
+from pathlib import Path
+from typing import Annotated, Literal
+
+from src.banyu.core.values import canonical_zeros, require
+from src.banyu.easyeda.board import line_info
+from src.banyu.workspace import project as work
+from src.banyu.workspace.session import Workspace
 from .mcp_reference import read_reference
 from .mcp_workspace import INSTRUCTIONS, Intent, opening_prompt, overview
 from .mcp_verification import inspect_report, project_fingerprint
-from pathlib import Path
 
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
-from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt
 from .m8_extract import extract
 from .m8_query import query
 from .m9_evidence import review_facts
 from .m10_tracks import inspect as inspect_tracks
 from .m9_paths import PathEvidence, PathPair, PathSummary, path_evidence, summarize_paths
-
-
-from . import desk_workspace as work
-from .design import require
-from .desk_ticket import verify
-from .handoff import inspect_boards
 from .netlist import pad_names, pin_summary
-
-
-def canonical_zeros(value):
-    """DSH lossless JSON rejects negative zero, including reflected board coordinates."""
-    if isinstance(value, dict):
-        return {key: canonical_zeros(item) for key, item in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [canonical_zeros(item) for item in value]
-    return 0.0 if type(value) is float and value == 0 else value
 
 
 class SavedEvidence(BaseModel):
@@ -92,47 +80,36 @@ def main(argv):
     group.add_argument('--project', type=Path, help='包含一个 .eprj3 的工程目录')
     group.add_argument('--workspace', type=Path, help='只在此目录内发现和绑定工程')
     args = parser.parse_args(argv)
-    workspace = (args.workspace or args.project).absolute().resolve()
-    if not workspace.is_dir():
-        parser.error('工作目录不存在或无法访问')
-    bound = {'project': None, 'session': None, 'copy': None, 'plan': None,
-             'inventory': None, 'parts': None, 'snapshot': None}
+    runs = Path(__file__).resolve().parents[2] / 'native-replay'
 
-    # A single-project scope cannot read sidecars above the selected directory.
-    def bind(project):
-        project = Path(project).absolute()
-        require(project.resolve().is_relative_to(workspace), '工程必须位于本服务绑定的工作目录内')
-        require(project.resolve() == project, '工程路径不能经过链接或快捷方式')
-        session = work.project_session(project)
-        if session and (native.RUNS/session).is_relative_to(workspace):
-            copy = work.read_session(session)
-            require(project == copy.project, '副本目录和接手记录不一致')
-            plan, inventory = copy.plan, copy.inventory
-        else:
-            session, copy = None, None
-            plan, inventory = work.observation_inventory(project)
-        bound.update(project=project, session=session, copy=copy, plan=plan,
-                     inventory=inventory,
-                     parts=[dict(ref=ref, pads=part['pads']) for ref, part in inventory['parts'].items()],
-                     snapshot=dict(pcbSha256=plan['files'][plan['pcb']],
-                                   basis='已保存的 PCB 网表，不代表实物导通或 DRC 通过'))
-        return dict(status='bound', project=str(project), pcbSha256=bound['snapshot']['pcbSha256'],
-                    projectSha256=project_fingerprint(plan['files']), boardBoundsMm=inventory['boardBoundsMm'],
-                    parts=len(inventory['parts']))
+    def legacy_reader(project):
+        # Never load the editor stack for ordinary folders or out-of-scope sidecars.
+        if project.is_relative_to(runs):
+            relative = project.relative_to(runs)
+            if (relative.parts and relative.parts[0].lower().startswith('desk-work-')
+                    and (runs / relative.parts[0]).is_relative_to(workspace)):
+                from . import desk_workspace
+                session = desk_workspace.project_session(project)
+                if session:
+                    return session, desk_workspace.read_session(session)
+        return None
 
-    if args.project:
-        try:
-            bind(work.project_in_folder(args.project))
-        except (OSError, ValueError, KeyError, TypeError) as error:
-            parser.error(f'无法读取已保存的工程：{error}')
+    try:
+        bound = Workspace(args.workspace or args.project, legacy_reader)
+        workspace = bound.root
+        if args.project:
+            bound.bind(workspace)
+    except (OSError, ValueError, KeyError, TypeError, RuntimeError) as error:
+        parser.error(f'无法读取已保存的工程：{error}')
 
+    snapshot_issue = bound.issue
     server = FastMCP('Banyu', instructions=INSTRUCTIONS, log_level='WARNING')
     readonly = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
 
     @server.prompt(title='板语 · 开始工作')
     def banyu_start() -> str:
         '''从当前工作区开始。支持直接说需求，或根据目录内容选择下一步。'''
-        return opening_prompt(overview(workspace, bound_project=bound['project']))
+        return opening_prompt(overview(workspace, bound_project=bound.project))
 
     @server.prompt(title='板语 · 通用硬件审查')
     def banyu_hardware_review() -> str:
@@ -148,7 +125,7 @@ def main(argv):
     def banyu_list_projects(intent: Intent = 'unspecified') -> dict[str, object]:
         '''首次接入或文件变动后只读扫描。目标不明时用 question 和 options 询问，允许自由输入。
         目标明确时传 intent 跳过菜单，只补问缺失信息。仅 references 列出资料路径。只读，不绑定。'''
-        return overview(workspace, intent, bound['project'])
+        return overview(workspace, intent, bound.project)
 
     @server.tool(annotations=readonly)
     def banyu_read_reference(path: str, page: int = 1, start: int = 1) -> dict[str, object]:
@@ -163,59 +140,42 @@ def main(argv):
     @server.tool(annotations=readonly)
     def banyu_open_project(project: str) -> dict[str, object]:
         '''校验并绑定工作目录内一个明确指定的 .eprj3 文件。失败时解除原绑定。'''
-        bound.update(dict.fromkeys(bound))
         try:
-            target = Path(project)
-            if not target.is_absolute():
-                target = workspace / target
-            if not target.resolve().is_relative_to(workspace):
-                return dict(status='unavailable', workspace=str(workspace),
-                            message='工程必须位于本服务绑定的工作目录内。')
-            require(target.resolve() == target, '工程路径不能经过链接、快捷方式或上级目录')
-            if target.is_file() and target.suffix.lower() == '.eprj3':
-                selected = target
-            else:
-                selected = work.project_in_folder(target)
-            return bind(selected)
-        except (OSError, ValueError, KeyError, TypeError) as error:
+            return bound.bind(project)
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError) as error:
             return dict(status='unavailable', workspace=str(workspace), message=str(error))
 
     @server.tool(annotations=readonly)
     def banyu_project_status() -> dict[str, object]:
         '''报告当前绑定工程的文件完整性和 PCB 指纹；未绑定时返回 unbound。'''
-        if bound['project'] is None:
+        if bound.project is None:
             return dict(status='unbound', workspace=str(workspace),
                         message='先用 banyu_list_projects 了解工作区和需求。仅在需要已有工程时调用 banyu_open_project。')
         try:
-            current, _ = work.observation_inventory(bound['project'])
-            same = current['files'] == bound['plan']['files']
-            report = inspect_report(bound['project'], workspace, current)
-            return dict(status='available' if same else 'stale', project=str(bound['project']),
-                        pcbSha256=current['files'][current['pcb']], boundPcbSha256=bound['snapshot']['pcbSha256'],
+            current, _ = work.observation_inventory(bound.project)
+            report = inspect_report(bound.project, workspace, current)
+            issue = snapshot_issue()
+            if issue and issue['status'] == 'unavailable':
+                return issue
+            same = current['files'] == bound.plan['files'] and not issue
+            if not same:
+                bound.invalid = 'stale'
+            return dict(status='available' if same else 'stale', project=str(bound.project),
+                        pcbSha256=current['files'][current['pcb']], boundPcbSha256=bound.snapshot['pcbSha256'],
                         filesUnchanged=same, excludedPanelCount=current.get('excludedPanelCount', 0), reportStatus=report['status'], projectSha256=project_fingerprint(current['files']),
                         reportMessage=report.get('message', '调用 banyu_inspect_verification 查看结果和指纹。'))
-        except (OSError, ValueError, KeyError, TypeError) as error:
-            return dict(status='unavailable', project=str(bound['project']), message=str(error))
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError) as error:
+            bound.invalid = 'unavailable'
+            return dict(status='unavailable', project=str(bound.project), message=str(error))
 
     def need_bound():
-        require(bound['project'] is not None, '请先用 banyu_open_project 绑定工程')
-
-    def snapshot_issue():
-        project = bound['project']
-        if project is None:
-            return dict(status='unbound', message='请先绑定工程')
-        try:
-            if project.resolve(strict=True) != project or work.snapshot(project.parent) != bound['plan']['files']:
-                return dict(status='stale', message='保存版已改变，请重新绑定并确认版本。')
-        except (OSError, RuntimeError, ValueError):
-            return dict(status='unavailable', message='原工程已移走或无法安全读取。')
-        return None
+        require(bound.project is not None, '请先用 banyu_open_project 绑定工程')
 
     def observe_pcb(include_review=False, path_pairs=None, paths_only=False, **filters):
         issue = snapshot_issue()
         if issue:
             return issue
-        project, files = bound['project'], bound['plan']['files']
+        project, files = bound.project, bound.plan['files']
         digest = project_fingerprint(files)
         try:
             if paths_only:
@@ -223,7 +183,7 @@ def main(argv):
                         and filters['region'] is None and not any(filters[k] for k in ('net', 'kind', 'object_id', 'offset'))
                         and filters['limit'] == 100, 'paths_only 需要 path_pairs，不能同时过滤、分页、请求审查或 SVG')
             data = extract(project)
-            require(data['pcbSha256'] == files[bound['plan']['pcb']], 'PCB 读取指纹不匹配')
+            require(data['pcbSha256'] == files[bound.plan['pcb']], 'PCB 读取指纹不匹配')
             data['source_sha256'] = digest
             if paths_only:
                 summary = summarize_paths(path_evidence(data, path_pairs, compare_endpoints=False))
@@ -233,7 +193,7 @@ def main(argv):
                     savedEvidence=data['savedEvidence']))
             result = {key: value for key, value in data.items() if key != 'objects'}
             result.update(query(data, **filters))
-            result.update(status='available', savedReport=inspect_report(project, workspace, bound['plan']))
+            result.update(status='available', savedReport=inspect_report(project, workspace, bound.plan))
             if path_pairs:
                 result['pathEvidence'] = path_evidence(data, path_pairs)
             if include_review:
@@ -276,12 +236,14 @@ def main(argv):
             return status
         if offset < 0 or not 1 <= limit <= 60:
             return dict(status='unavailable', message='offset 应非负，limit 为 1 至 60')
-        inv = bound['inventory']
+        inv = bound.inventory
         refs = sorted(inv['parts'])
         pads = [pad for part in inv['parts'].values() for pad in part['pads']]
         nets = sorted({pad['net'] for pad in pads if pad['net']})
         rows = [dict(ref=ref, **{k:inv['parts'][ref][k] for k in ('footprint','xMm','yMm','angle','locked')})
                 for ref in refs[offset:offset+limit]]
+        if issue := snapshot_issue():
+            return issue
         return dict(status, components=len(refs), boardBoundsMm=inv['boardBoundsMm'], pads=len(pads),
                     netCount=len(nets), nets=nets[:100], netsTruncated=len(nets)>100, parts=rows,
                     nextOffset=offset+limit if offset+limit < len(refs) else None)
@@ -294,7 +256,7 @@ def main(argv):
         candidateViolations 仅列改后走线分别按原下限、当前下限的违规 ID，各最多 100 项。
         rows 按段解释原因，最多 100 行。仅双层单一默认直线线宽，无记录时仅为保存版推算。
         approved_min_mil 仅记录用户明确批准的下限，不改变归因。不会运行 EDA、修改文件或批准改版。'''
-        project = bound['project']
+        project = bound.project
         if project is None:
             return dict(status='unbound')
         if any(v is not None for v in (track_baseline,track_report,approved_min_mil)):
@@ -306,35 +268,43 @@ def main(argv):
             review = inspect_tracks(workspace, project.parent, track_baseline, track_report, approved_min_mil)
             return snapshot_issue() or canonical_zeros(review)
         try:
-            current, _ = work.observation_inventory(project)
-            return inspect_report(project, workspace, current)
+            if issue := snapshot_issue():
+                return issue
+            review = inspect_report(project, workspace, bound.plan)
+            return snapshot_issue() or review
         except (OSError, ValueError, KeyError, TypeError):
             return dict(status='unavailable', message='请重新核对工程完整性。')
 
     @server.tool(annotations=readonly)
     def banyu_trace(identifier: str) -> dict[str, object]:
         '''按 DRC 中的 Track ID 查询绑定 PCB 上的原线段，返回网络、层、起止点、线宽（mm）及锁定状态。'''
-        if bound['project'] is None:
+        if bound.project is None:
             return dict(status='unbound')
         try:
-            data = work.stable_read(bound['project'].parent / bound['plan']['pcb'])
-            if sha256(data).hexdigest() != bound['snapshot']['pcbSha256']:
+            if issue := snapshot_issue(trace=True):
+                return issue
+            data = work.stable_read(bound.project.parent / bound.plan['pcb'])
+            if sha256(data).hexdigest() != bound.snapshot['pcbSha256']:
                 return dict(status='stale', message='PCB 已变化，请重新绑定。')
-            return dict(status='available', **bound['snapshot'], **line_info(work.read_observation(data), identifier, allow_inner=True))
+            info = line_info(work.read_observation(data), identifier, allow_inner=True)
+            return snapshot_issue(trace=True) or canonical_zeros(dict(status='available', **bound.snapshot, **info))
         except (OSError, ValueError, KeyError, TypeError, OverflowError, IndexError) as error:
-            return dict(status='unavailable', message=str(error)[:300])
+            return snapshot_issue() or dict(status='unavailable', message=str(error)[:300])
+
     @server.tool(annotations=readonly)
     def banyu_pin(ref: str, pin: str) -> dict[str, object]:
         '''按位号和脚号查所选保存版 PCB 网表，最多列出 10 个同网焊盘。文件变化后须重新绑定。'''
         if issue := snapshot_issue():
             return dict(issue, matched=False, nets=[], peers=[])
         ref, pin = ref.strip(), pin.strip().upper()
-        if ref not in bound['inventory']['parts']:
+        if ref not in bound.inventory['parts']:
             ref = ref.upper()
-        result = pin_summary(bound['parts'], ref, pin)
+        result = pin_summary(bound.parts, ref, pin)
         if result is None:
             result = dict(ref=ref, pin=pin, nets=[], peers=[], peerCount=0, message='未匹配到带网络的焊盘')
-        return dict(bound['snapshot'],matched=bool(result['nets']),**result)
+        if issue := snapshot_issue():
+            return dict(issue, matched=False, nets=[], peers=[])
+        return dict(bound.snapshot,matched=bool(result['nets']),**result)
 
     @server.tool(annotations=readonly)
     def banyu_net(net: str) -> dict[str, object]:
@@ -342,18 +312,26 @@ def main(argv):
         if issue := snapshot_issue():
             return dict(issue, matched=False, pads=[])
         net = net.strip()
-        pads = pad_names(bound['parts'],{net}) if net else []
-        return dict(bound['snapshot'],net=net,matched=bool(pads),pads=pads[:12],padCount=len(pads),truncated=len(pads)>12)
+        pads = pad_names(bound.parts,{net}) if net else []
+        if issue := snapshot_issue():
+            return dict(issue, matched=False, pads=[])
+        return dict(bound.snapshot,net=net,matched=bool(pads),pads=pads[:12],padCount=len(pads),truncated=len(pads)>12)
 
     @server.tool(annotations=readonly)
     def banyu_changes() -> dict[str, object]:
         '''只复核当前编辑副本的保存差异，不含候选。普通工程返回 unavailable。'''
         need_bound()
-        copy, session = bound['copy'], bound['session']
+        copy, session = bound.copy, bound.session
         if not session:
             return dict(status='unavailable', message='当前绑定的是普通工程，不是 BoardKit 编辑副本。')
-        current = inspect_boards([work.read_board(copy.base), work.read_board(copy.current)])
+        if issue := snapshot_issue():
+            return dict(issue, pauseHandoff=True, fabricationApproved=False)
+        from . import desk_workspace as legacy
+        from .handoff import inspect_boards
+        current = inspect_boards([legacy.read_board(copy.base), legacy.read_board(copy.current)])
         saved = copy.save_review() or {}
+        if issue := snapshot_issue():
+            return dict(issue, pauseHandoff=True, fabricationApproved=False)
         nets, refs = saved.get('conflicts', []), saved.get('partConflicts', [])
         return dict(basePcbSha256=current['sha256'][0], pcbSha256=current['sha256'][1],
                     scope=current['scope'], changedNets=dict(count=len(current['protected']), names=current['protected'][:12]),
@@ -367,16 +345,21 @@ def main(argv):
     def banyu_ticket(ticket: str) -> dict[str, object]:
         '''只读核验当前副本的完整 desk- 交接单号。普通工程或无效单号返回 unverified。'''
         need_bound()
-        copy, session = bound['copy'], bound['session']
-        if not session or not native.RUNS.resolve().is_relative_to(workspace):
+        copy, session = bound.copy, bound.session
+        if not session or not runs.resolve().is_relative_to(workspace):
             return dict(status='unverified', pauseHandoff=True, fabricationApproved=False,
                         message='当前绑定的是普通工程，没有对应的编辑副本交接单。')
-        bound_hashes = [sha256(copy.base).hexdigest(), bound['snapshot']['pcbSha256']]
+        if issue := snapshot_issue():
+            return dict(issue, pauseHandoff=True, fabricationApproved=False)
+        bound_hashes = [sha256(copy.base).hexdigest(), bound.snapshot['pcbSha256']]
         try:
+            from .desk_ticket import verify
             result = verify(ticket,bound_session=session,bound_hashes=bound_hashes)
         except (OSError,ValueError,KeyError,TypeError,IndexError):
             return dict(status='unverified',pauseHandoff=True,fabricationApproved=False,
                         message='无法核验本副本的交接单。请核对副本和单号，保存后重新生成交接单并重连。')
+        if issue := snapshot_issue():
+            return dict(issue, pauseHandoff=True, fabricationApproved=False)
         hashes = result['sha256']
         summary = lambda names: dict(count=len(names), names=names[:12])
         return dict(status=result['status'],scope=result['scope'],synthetic=result['synthetic'],

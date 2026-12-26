@@ -3,7 +3,8 @@ from pathlib import Path
 import json
 import unittest
 
-from .m8_extract import MIL_MM, _path_points, extract, pcb_layout
+from .m8_extract import MIL_MM, _path_points, extract
+from src.banyu.easyeda.board import Layout
 from .desk_workspace import project_inventory
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -24,7 +25,7 @@ class ExtractTest(unittest.TestCase):
         self.assertTrue(all(isinstance(row['locked'], bool) for row in pads))
         self.assertTrue(outlines)
         inventory, _ = project_inventory(PROJECT)
-        board = pcb_layout.Layout(Path(inventory['root']) / inventory['pcb'])
+        board = Layout((Path(inventory['root']) / inventory['pcb']).read_bytes())
         raw_layers = {json.loads(ident)[1]: row for (kind, ident), row in board.pcb.items() if kind == 'LAYER'}
         extracted_layers = {row['id']: row for row in result['layers']}
         self.assertEqual(set(extracted_layers), set(raw_layers))
@@ -56,7 +57,7 @@ class ExtractTest(unittest.TestCase):
     def test_components_and_pads_use_native_y_down_coordinates(self):
         result = extract(PROJECT)
         inventory, _ = project_inventory(PROJECT)
-        board = pcb_layout.Layout(Path(inventory['root']) / inventory['pcb'])
+        board = Layout((Path(inventory['root']) / inventory['pcb']).read_bytes())
         components = {row['id']: row for row in result['objects'] if row['kind'] == 'component'}
         pads = [row for row in result['objects'] if row['kind'] == 'pad']
         self.assertEqual(len(components), len(board.parts))

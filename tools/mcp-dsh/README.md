@@ -1,4 +1,6 @@
-# 板语 MCP M10 · DeepSeek Harness 安装包
+# 板语 MCP M11 · DeepSeek Harness 开发包
+
+本包供隔离回归，沿用 M10 只读接口。仅改原理图也会使走线与报告查询过期，请重新绑定。尚未完成真实客户端试用、随包工程和升级恢复验收。下文为已有操作说明，历史复验脚本需从对应源码取得。
 
 ## 复核改版线宽
 
@@ -16,9 +18,9 @@
 
 ## 安装
 
-把 `Banyu-MCP-M10-DSH-candidate.zip` 放进你想让板语访问的工作文件夹，在原生 Harness 桌面版打开该目录，发送下面这句话。
+把 `Banyu-MCP-M11-dev.zip` 放进你想让板语访问的工作文件夹，在原生 Harness 桌面版打开该目录，发送下面这句话。
 
-> 读取当前目录 Banyu-MCP-M10-DSH-candidate.zip 内的 README.md，按说明用 Python 3.12 直接运行这个 ZIP 安装到 desktop，工作区用 ZIP 所在目录。保留其它配置。安装后实际调用 mcp__banyu__banyu_list_projects 并报告结果，不改工程。
+> 读取当前目录 Banyu-MCP-M11-dev.zip 内的 README.md，按说明用 Python 3.12 直接运行这个 ZIP 安装到 desktop，工作区用 ZIP 所在目录。保留其它配置。安装后实际调用 mcp__banyu__banyu_list_projects 并报告结果，不改工程。
 
 ## 给 Harness 的步骤
 
@@ -27,7 +29,7 @@
 1. 取得指定 ZIP 的绝对路径，核对目标是桌面版的 `desktop`。在 ZIP 所在目录用 PowerShell 运行下面的命令，首次安装可给命令预留 5 分钟。默认使用 ZIP 所在目录作为板语工作区。无需解压、全局 pip 或手写 JSON。
 
 ```powershell
-$zip = (Resolve-Path -LiteralPath '.\Banyu-MCP-M10-DSH-candidate.zip').Path
+$zip = (Resolve-Path -LiteralPath '.\Banyu-MCP-M11-dev.zip').Path
 $py = "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"
 if (Test-Path -LiteralPath $py) {
     & $py -I -B -X utf8 $zip --install --profile desktop
@@ -48,7 +50,7 @@ if ($LASTEXITCODE -ne 0) { throw '安装失败，请报告第一条错误' }
 - 用 `--remove` 替换 `--install` 仅移除本包管理的注册段，保留安装文件、备份和工程。若配置已由外部编辑，请先核实，避免整份覆盖或随意删除。
 - 运行时入口为 `experiments/omp-base/mcp_service.py`。`requirements-dsh.txt` 引用 `tools/boardkit/requirements-mcp.txt` 与同目录 `requirements.txt`。12 个 MCP 工具全部标记只读，另有开始工作与 CLI 操作流程和硬件审查三个提示词。不含用户工程、模型密钥、嘉立创程序或 Python 安装包。
 
-### M10 候选版只读范围
+### 开发版只读范围
 
 banyu_pcb_context 的 copperLayers 列出已启用的顶层、底层及 SIGNAL 内层。独立 PAD 目前仅接收无网络、同心且孔径等于外径的圆形非金属化孔。excludedPanelCount 标出只计入指纹、未分析的 epan2 文件数。ruleSelectors 仅展示生效日志中保留的选择器，不能由此认定全部规则优先级。savedEvidence.freshness 保持 unknown。只读支持不放宽编辑或修复检查。
 

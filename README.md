@@ -2,7 +2,9 @@
 
 #嘉立创EDA AI生态热身赛
 
-通过标准 MCP stdio，让 Agent 读取本地嘉立创 EDA 工程，定位焊盘、网络与走线，核对分层几何和已有检查报告。M10 提供 **12 个只读工具、3 个提示词**。工程编辑和原生复验由获授权的 Agent 直接调用嘉立创 CLI，在隔离副本中进行。
+通过标准 MCP stdio，让 Agent 读取本地嘉立创 EDA 工程，定位焊盘、网络与走线，核对分层几何和已有检查报告。M11 开发版沿用 M10 的 **12 个只读工具、3 个提示词**。工程编辑和原生复验由获授权的 Agent 直接调用嘉立创 CLI，在隔离副本中进行。
+
+**M11 开发进度**　[迁移基线](evidence/mcp/m11/01-baseline.md) · [只读工程内核与复跑](evidence/mcp/m11/02-snapshot.md) · [自制双路指示板](tests/fixtures/indicators/README.md)。当前先验证普通目录工程的读取、版本失效与重绑。下文 M10 原生案例为历史结果。普通副本的完整差异审查和真实客户端试用尚未验收。
 
 ## DRC 清零了，走线修好了吗？
 
@@ -40,7 +42,7 @@ Windows 和 Python 3.12 环境下，从仓库根目录运行以下命令构建 D
 py -3.12 tools/mcp-dsh/build.py
 ```
 
-按[安装说明](tools/mcp-dsh/README.md)注册生成的 `native-replay/Banyu-MCP-M10-DSH-candidate.zip`。其他支持 stdio 的客户端可按[接口说明](MCP接口说明.md)直接从源码启动。
+按[安装说明](tools/mcp-dsh/README.md)注册生成的 `native-replay/Banyu-MCP-M11-dev.zip`。其他支持 stdio 的客户端可按[接口说明](MCP接口说明.md)直接从源码启动。
 
 1. 通过 `banyu_list_projects` 查看可用工程，再用 `banyu_open_project` 选定目标。
 2. 调用 `banyu_pcb_context`，传入 `{"kind":"pad","limit":10,"include_review":true}`，按对象核对网络与几何。

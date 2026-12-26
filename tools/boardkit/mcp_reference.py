@@ -10,7 +10,7 @@ import subprocess
 from xml.etree import ElementTree
 from zipfile import ZipFile
 
-from .design import require
+from src.banyu.core.values import require
 from .mcp_workspace import REFERENCE_TYPES
 
 

@@ -7,10 +7,13 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-NAME = 'Banyu-MCP-M10-DSH-candidate.zip'
+NAME = 'Banyu-MCP-M11-dev.zip'
 
 # Explicit inputs keep local projects, logs, environment files and build products out.
 FILES = {
+    'src/banyu/core': 'values.py',
+    'src/banyu/easyeda': 'board.py',
+    'src/banyu/workspace': 'discovery.py project.py session.py',
     'tools': 'editor-common.js verify-cli.py cli-roundtrip.js m9-review.md M8-CLI直接操作流程.md',
     'tools/boardkit': '''
         assembly.py delivery.py design.py desk_ticket.py desk_workspace.py fabrication.py

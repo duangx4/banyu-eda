@@ -6,6 +6,8 @@ from hashlib import sha256
 from tempfile import NamedTemporaryFile
 from pathlib import Path
 
+from src.banyu.core.values import project_fingerprint
+
 
 DRC_GROUPS = frozenset({
     'Clearance Error', 'Clearance Error in the same footprint', 'Physical Error',
@@ -35,18 +37,6 @@ def _load(path):
     if not isinstance(value, dict):
         raise ValueError
     return value
-
-
-def project_fingerprint(files):
-    """Fingerprint the complete, ordered project file inventory."""
-    if not isinstance(files, dict) or not files:
-        raise ValueError('工程文件清单无效')
-    if any(not isinstance(path, str) or not isinstance(digest, str)
-           or not re.fullmatch('[0-9a-f]{64}', digest)
-           for path, digest in files.items()):
-        raise ValueError('工程文件指纹格式无效')
-    payload = json.dumps(files, sort_keys=True, separators=(',', ':')).encode('utf-8')
-    return sha256(payload).hexdigest()
 
 
 def stamp_report_fingerprints(path, current):

@@ -6,9 +6,11 @@
 
 当前只读上下文支持单板单页目录工程，已验证双层和含 SIGNAL 内层的四层开发样本。独立 PAD 只支持无网络、同心且孔径等于外径的圆形非金属化孔。epan2 文件只参与指纹核对。MCP 结果不代表实物验收或量产批准。
 
+M11 开发版按 .eprj3、.epcb2、.esch2、.ecfg、.epan2 的相对路径和内容摘要核对版本。校验工程索引及 PCB、SCH_PAGE 文档头。仅原理图改变时查走线和无参查验证也会返回 `stale`。重新调用 `banyu_open_project` 后再读，切换失败会解除旧绑定。未列入清单的附件不受该指纹保护。见[实测与限制](evidence/mcp/m11/02-snapshot.md)。
+
 ## 安装和启动
 
-**DeepSeek Harness** 用户可将 `Banyu-MCP-M10-DSH-candidate.zip` 放到工作目录，让 Agent 按包内 [README.md](tools/mcp-dsh/README.md) 直接运行 ZIP。安装器使用独立虚拟环境，写入所选 profile 的 Cordis 配置，先只读自检。Harness 中的入口工具名为 `mcp__banyu__banyu_list_projects`。参见[打包与测试](evidence/mcp/M10-track.md)。
+**DeepSeek Harness** 用户可将 `Banyu-MCP-M11-dev.zip` 放到工作目录，让 Agent 按包内 [README.md](tools/mcp-dsh/README.md) 直接运行 ZIP。安装器使用独立虚拟环境，写入所选 profile 的 Cordis 配置，先只读自检。Harness 中的入口工具名为 `mcp__banyu__banyu_list_projects`。本开发包尚未通过真实客户端验收。
 
 **从源码启动**时使用 Python 3.12，在赛项目录安装依赖。
 

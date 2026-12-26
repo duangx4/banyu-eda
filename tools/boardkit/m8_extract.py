@@ -1,15 +1,9 @@
 """Read structured, read-only PCB context from a saved EasyEDA project."""
 import json
 from pathlib import Path
-import sys
-
-OMP_BASE = Path(__file__).resolve().parents[2] / 'experiments' / 'omp-base'
-if str(OMP_BASE) not in sys.path:
-    sys.path.insert(0, str(OMP_BASE))
-import pcb_layout
-
-
-MIL_MM = 0.0254
+from src.banyu.core.values import MIL_MM
+from src.banyu.easyeda.board import xy
+from src.banyu.workspace.project import observation_snapshot
 
 
 def _bbox(points):
@@ -88,7 +82,6 @@ def saved_evidence(rules, stack, pours, resolved):
 def extract(project: Path, pcb_id: str = '') -> dict:
     """Extract the selected saved board in native mil coordinates, without writes."""
     project = Path(project).absolute()
-    from .desk_workspace import observation_snapshot
     inventory, summary, board = observation_snapshot(project)
     native_id = board.pcb['DOCHEAD', None]['uuid']
     if pcb_id and pcb_id != native_id:
@@ -111,7 +104,6 @@ def extract(project: Path, pcb_id: str = '') -> dict:
         outline_points = [point for path in outline_paths for point in _path_points(path)]
         # Layout transformation is the established native Y-down to board Y-up transform.
         from shapely import affinity
-        from pcb_layout import xy
         transformed = []
         for x, y in outline_points:
             x_mm, y_mm = xy(x, y)
@@ -253,9 +245,8 @@ def extract(project: Path, pcb_id: str = '') -> dict:
     pour_objects = [obj for obj in objects if obj.get('primitiveType') == 'POUR']
     poured_objects = [obj for obj in objects if obj['kind'] == 'poured']
     head = board.pcb['DOCHEAD', None]
-    profile = json.loads(project.read_bytes())['profile']
-    identity = dict(boardId=next(iter(profile['boards'])), sheetId=inventory['sheetId'],
-                    schematicId=next(iter(profile['schematics'].values()))['uuid'],
+    identity = dict(boardId=inventory['boardId'], sheetId=inventory['sheetId'],
+                    schematicId=inventory['schematicId'],
                     projectUuid=None, pcbId=native_id, savedEditorVersion=head.get('editVersion'),
                     savedUpdateTime=head.get('updateTime'), liveCliVersion=None,
                     source='saved_folder', session='no_live_session')
