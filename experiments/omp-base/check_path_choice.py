@@ -52,7 +52,7 @@ def plan(files, on_demand=False, front=False, control=False, description=False):
 
 def request(messages, tools, can_call):
     body = dict(SETTINGS, messages=messages.copy())
-    if can_call:
+    if can_call and tools is not None:
         body['tools'] = tools
     return body
 
