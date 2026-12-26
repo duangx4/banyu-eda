@@ -15,7 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, Stri
 from .m8_extract import extract
 from .m8_query import query
 from .m9_evidence import review_facts
-from .m9_paths import PathEvidence, PathPair, path_evidence
+from .m9_paths import PathEvidence, PathPair, PathSummary, path_evidence, summarize_paths
 
 
 from . import desk_workspace as work
@@ -78,6 +78,7 @@ class PCBContext(BaseModel):
     savedEvidence: SavedEvidence | None = None
     reviewFacts: ReviewFacts | None = None
     pathEvidence: list[PathEvidence] | None = None
+    pathSummary: PathSummary | None = None
     identity: dict[str, object] | None = None
     netClasses: list[dict[str, str]] | None = None
     ruleSelectors: list[dict[str, object]] | None = None
@@ -209,16 +210,26 @@ def main(argv):
             return dict(status='unavailable', message='原工程已移走或无法安全读取。')
         return None
 
-    def observe_pcb(include_review=False, path_pairs=None, **filters):
+    def observe_pcb(include_review=False, path_pairs=None, paths_only=False, **filters):
         issue = snapshot_issue()
         if issue:
             return issue
         project, files = bound['project'], bound['plan']['files']
         digest = project_fingerprint(files)
         try:
+            if paths_only:
+                require(path_pairs and not include_review and not filters['include_svg']
+                        and filters['region'] is None and not any(filters[k] for k in ('net', 'kind', 'object_id', 'offset'))
+                        and filters['limit'] == 100, 'paths_only 需要 path_pairs，不能同时过滤、分页、请求审查或 SVG')
             data = extract(project)
             require(data['pcbSha256'] == files[bound['plan']['pcb']], 'PCB 读取指纹不匹配')
             data['source_sha256'] = digest
+            if paths_only:
+                summary = summarize_paths(path_evidence(data, path_pairs))
+                return snapshot_issue() or canonical_zeros(dict(
+                    status='available', pcbSha256=data['pcbSha256'], source_sha256=digest,
+                    freshness='saved_files_only', applied=False, pathSummary=summary,
+                    savedEvidence=data['savedEvidence']))
             result = {key: value for key, value in data.items() if key != 'objects'}
             result.update(query(data, **filters))
             result.update(status='available', savedReport=inspect_report(project, workspace, bound['plan']))
@@ -237,7 +248,8 @@ def main(argv):
     def banyu_pcb_context(region: list[StrictFloat] | None = None, net: str = '', kind: str = '',
                           object_id: str = '', offset: StrictInt = 0, limit: StrictInt = 100,
                           include_svg: StrictBool = False, include_review: StrictBool = False,
-                          path_pairs: Annotated[list[PathPair], Field(min_length=1, max_length=8)] | None = None
+                          path_pairs: Annotated[list[PathPair], Field(min_length=1, max_length=8)] | None = None,
+                          paths_only: StrictBool = False
                           ) -> PCBContext:
         '''读取已绑定保存版。region 为 native PCB mil [xmin,ymin,xmax,ymax]，X 向右、Y 向下。
         返回的组件/焊盘/走线/过孔/文本坐标同用此坐标系；boardBounds 单独使用 mm，仍为 X 向右、Y 向下。
@@ -246,11 +258,12 @@ def main(argv):
         include_review 按 offset 和 limit 另列全板网络的分层线长、宽度、过孔和填充标志，不受对象过滤影响。
         path_pairs 传 1 至 8 组 {"start":"U2.8","end":"C5.1"}，可用焊盘 ID 代替位号.脚号。
         pathEvidence 从全板同网直线端点追踪几何链、换层和最窄段，不受对象过滤影响。未知不等于断路，找到也不证明导通。
+        只需路径请传 paths_only=true 和 path_pairs，返回 pathSummary，不可同时过滤、分页或请求 SVG、审查。重名时改用详情核对。
         missingRuleFields 仅检查 TRACK、RADIUS、SAFE 基础字段。
         kind 示例 constraint、pad、component、trace、via、outline。include_svg 请求局部示意。savedReport 仅查已有报告。'''
         return observe_pcb(region=region, net=net, kind=kind, object_id=object_id,
                            offset=offset, limit=limit, include_svg=include_svg, include_review=include_review,
-                           path_pairs=path_pairs)
+                           path_pairs=path_pairs, paths_only=paths_only)
 
     @server.tool(annotations=readonly)
     def banyu_project_overview(offset: int = 0, limit: int = 30) -> dict[str, object]:

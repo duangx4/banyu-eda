@@ -59,6 +59,36 @@ class PathEvidence(BaseModel):
                    'Missing chain does not prove an open circuit.')
 
 
+class PathBrief(BaseModel):
+    start: str
+    end: str
+    net: str | None
+    status: Literal['unknown', 'different_nets', 'chain_found']
+    reason: str
+    orderedIds: list[str]
+    planarLengthMil: float | None
+    layerChanges: int | None
+    minTraceWidthMil: float | None
+    narrowestTraceIds: list[str]
+
+
+class PathSummary(BaseModel):
+    method: str
+    electricalConnectivityVerified: Literal[False]
+    centerToleranceMil: float
+    paths: list[PathBrief]
+
+
+def summarize_paths(rows):
+    """Share method and limits once. Keep measurements, not per-step geometry."""
+    paths = [dict(start=r['start']['selector'], end=r['end']['selector'],
+                  orderedIds=[step['id'] for step in r['steps']],
+                  **{k: r[k] for k in ('net', 'status', 'reason', 'planarLengthMil', 'layerChanges',
+                                       'minTraceWidthMil', 'narrowestTraceIds')}) for r in rows]
+    return PathSummary(paths=paths, method=rows[0]['method'], electricalConnectivityVerified=False,
+                       centerToleranceMil=rows[0]['centerToleranceMil']).model_dump()
+
+
 def _resolve(pads, selector):
     matches = [p for p in pads if selector in (p['id'], f"{p['ref']}.{p['pin']}")]
     endpoint = Endpoint(selector=selector, candidateCount=len(matches),

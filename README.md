@@ -6,6 +6,8 @@
 
 ## 同网两颗电容，哪条供电线更短？
 
+只看路径摘要时，将 `{"paths_only":true,"path_pairs":[{"start":"U2.8","end":"C5.1"},{"start":"U2.8","end":"C7.1"}]}` 传给 `banyu_pcb_context`。去掉 paths_only 可查逐段坐标和过孔。[DeepSeek 合成题对照](evidence/mcp/M9-path-ab.md)记录了原始对象、仅路径 ID、摘要和详情四种输入的准确率与消耗。
+
 在公开 555 练习板上，U2.8 到 C5.1 的走线长 2.75 mm，全在顶层。到 C7.1 的走线长 18.72 mm，经过两个过孔。两条路径最窄处都是 0.27 mm。用 `banyu_pcb_context` 的 `path_pairs` 可以按线段和过孔 ID 复核这些结果。地线要单独追踪，电容用途和去耦效果还需结合手册与实测判断。
 
 按[开发记录](evidence/mcp/M9-paths.md)安装测试依赖后，运行以下命令，打开生成的 `native-replay/M9-paths.html` 切换查看两条路径。

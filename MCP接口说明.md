@@ -68,6 +68,8 @@ CLI `invoke --code-file` 执行编辑命令文件。Agent 根据当前同版本 
 
 ## 两个焊盘之间的走线
 
+**只查路径摘要**时用 `{"paths_only":true,"path_pairs":[{"start":"U2.8","end":"C5.1"}]}`。返回 PCB 与工程指纹、savedEvidence 和 pathSummary。paths 按输入顺序列出选择器、共同网络、状态、原因、orderedIds、平面长度、换层和最窄线段。method 和精度限制只返回一次。该模式省去对象页、规则全文、已有报告和分段坐标。请勿同时指定筛选条件、非默认分页、SVG 或 include_review。无路径参数或参数冲突返回 unavailable。要核对重复脚号或逐段坐标时去掉 paths_only。
+
 调用 `banyu_pcb_context` 时可选传入 `path_pairs`。下例用同一次读取核对两条供电线和对应地线。
 
 ```json
@@ -101,7 +103,7 @@ CLI `invoke --code-file` 执行编辑命令文件。Agent 根据当前同版本 
 | `banyu_open_project(project)` | `project` 为工作目录内工程路径或工程目录 | 校验并切换本会话绑定 |
 | `banyu_project_overview` | `offset` 默认 0，`limit` 默认 30，最大 60 | 核对版本，列出板框、网络、焊盘数和分页器件布局 |
 | `banyu_project_status()` | 无 | 返回绑定状态、当前文件是否变化及报告状态 |
-| `banyu_pcb_context(region, net, kind, object_id, offset, limit, include_svg, include_review, path_pairs)` | 均可省略。区域为 `[xmin,ymin,xmax,ymax]` mil | 只读当前保存版 PCB 对象、网络、层、规则及指纹，支持路径追踪、筛选和 SVG |
+| `banyu_pcb_context(region, net, kind, object_id, offset, limit, include_svg, include_review, path_pairs, paths_only)` | 均可省略。区域为 `[xmin,ymin,xmax,ymax]` mil | 只读当前保存版 PCB 对象、网络、层、规则及指纹，支持路径追踪、摘要、筛选和 SVG |
 | `banyu_inspect_verification()` | 无 | 读取绑定工程的 `verify.json` 摘要、指纹和最多 12 条违规样例 |
 | `banyu_trace(identifier)` | 保存版 Track ID | 返回原线网络、层、毫米坐标、线宽和锁定状态 |
 | `banyu_pin(ref, pin)` | 位号和脚号字符串 | 返回保存版焊盘网络及最多 10 个同网焊盘 |

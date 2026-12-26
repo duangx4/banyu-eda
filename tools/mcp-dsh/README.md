@@ -1,5 +1,7 @@
 # 板语 MCP M9 · DeepSeek Harness 安装包
 
+只需路径摘要时，调用 banyu_pcb_context 并传入 `{"paths_only":true,"path_pairs":[{"start":"U2.8","end":"C5.1"}]}`。pathSummary 保留对象顺序、平面线长、换层、最窄线宽和原因。需要端点候选及分段坐标时去掉 paths_only。
+
 可用 banyu_pcb_context 的 path_pairs 追踪保存的走线，例如 `{"limit":1,"path_pairs":[{"start":"U2.8","end":"C5.1"}]}`。只查同网直线端点和双层普通过孔，缺少路径时请核对原生工程。
 
 把 `Banyu-MCP-M9-DSH-candidate.zip` 放进你想让板语访问的工作文件夹，在原生 Harness 桌面版打开该目录，发送下面这句话。

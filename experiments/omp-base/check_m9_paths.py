@@ -31,8 +31,8 @@ async def check(root, folder):
         for invalid in ([], pairs * 2, [dict(start='U2.8')], [dict(start='U2.8', end='C5.1', net='X')]):
             assert (await client.call_tool(tool.name, dict(path_pairs=invalid))).isError
 
-        async def observe():
-            reply = await client.call_tool(tool.name, args)
+        async def observe(params=args):
+            reply = await client.call_tool(tool.name, params)
             assert not reply.isError, reply.content
             ctx = reply.structuredContent
             validate(ctx, tool.outputSchema)
@@ -44,6 +44,21 @@ async def check(root, folder):
         assert ctx['savedEvidence']['freshness'] == 'unknown'
         assert len(ctx['objects']) == 1 and ctx['objects'][0]['net'] == 'CTRL'
         paths = ctx['pathEvidence']
+        compact = dict(path_pairs=pairs, paths_only=True)
+        brief = await observe(compact)
+        assert brief['status'] == 'available' and brief['applied'] is False
+        assert brief['savedEvidence'] == ctx['savedEvidence'] and brief['pcbSha256'] == ctx['pcbSha256']
+        assert not brief.get('objects') and not brief.get('pathEvidence')
+        assert brief['pathSummary']['electricalConnectivityVerified'] is False
+        for full, item in zip(paths, brief['pathSummary']['paths'], strict=True):
+            assert item['orderedIds'] == [s['id'] for s in full['steps']]
+            for key in ('status', 'reason', 'net', 'planarLengthMil', 'layerChanges',
+                        'minTraceWidthMil', 'narrowestTraceIds'):
+                assert item[key] == full[key]
+        for invalid in (dict(paths_only=True), dict(compact, net='CTRL'), dict(compact, include_review=True),
+                        dict(compact, region=[]), dict(compact, limit=1), dict(compact, include_svg=True)):
+            assert (await observe(invalid))['status'] == 'unavailable'
+        assert (await client.call_tool(tool.name, dict(compact, paths_only='true'))).isError
         for row in paths:
             assert row['electricalConnectivityVerified'] is False
             print(row['start']['selector'], '->', row['end']['selector'], row['reason'],
@@ -69,6 +84,8 @@ async def check(root, folder):
         pcb.write_bytes(b''.join(line for line in lines if b'"id":"ie273"' not in line))
         stale = await observe()
         assert stale['status'] == 'stale' and not stale.get('pathEvidence')
+        stale_brief = await observe(compact)
+        assert stale_brief['status'] == 'stale' and not stale_brief.get('pathSummary')
         rebound = await client.call_tool('banyu_open_project', dict(project=str(folder)))
         assert rebound.structuredContent['status'] == 'bound', rebound.content
         changed = await observe()
