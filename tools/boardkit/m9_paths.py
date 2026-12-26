@@ -7,9 +7,14 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 # Saved pad and via centres have fewer decimal places than LINE endpoints.
-# Never snap two line ends to one another, or bridge shapes by bounding box.
+# Exact LINE junctions take priority. See _roundtrip_graph for the CLI save case.
 CENTER_TOLERANCE = 0.0001
 MAX_STEPS = 128
+ROUNDTRIP_REASON = 'rounded_line_candidate'
+ROUNDTRIP_METHOD = ('Exact chains first. rounded_line_candidate estimates a chain across a LINE with both '
+                    'ends and width saved to 4 decimals (mil). Both ends must uniquely match higher precision '
+                    'junctions after rounding. Lengths use saved segments only. Verify with native DRC. '
+                    'No pours, interiors, barrels or electrical connectivity inference.')
 
 
 class PathPair(BaseModel):
@@ -85,7 +90,8 @@ def summarize_paths(rows):
                   orderedIds=[step['id'] for step in r['steps']],
                   **{k: r[k] for k in ('net', 'status', 'reason', 'planarLengthMil', 'layerChanges',
                                        'minTraceWidthMil', 'narrowestTraceIds')}) for r in rows]
-    return PathSummary(paths=paths, method=rows[0]['method'], electricalConnectivityVerified=False,
+    method = ROUNDTRIP_METHOD if any(p['reason'] == ROUNDTRIP_REASON for p in paths) else rows[0]['method']
+    return PathSummary(paths=paths, method=method, electricalConnectivityVerified=False,
                        centerToleranceMil=rows[0]['centerToleranceMil']).model_dump()
 
 
@@ -153,6 +159,46 @@ def _graph(objects, layers):
     return graph, index
 
 
+def _roundtrip_graph(graph, index):
+    """Add a candidate only for an isolated segment corroborated at both ends.
+
+    A CLI save can round a new LINE to four decimal places and retain the
+    surrounding original coordinates. Never merge nearby nodes globally.
+    """
+    def match(node, width):
+        layer, x, y = node
+        if len(graph[node]) != 1 or (round(x, 4), round(y, 4)) != (x, y):
+            return None
+        i, j = _cell((x, y))
+        near = [n for u in (i-1, i, i+1) for v in (j-1, j, j+1)
+                for n in index.get((layer, u, v), ())
+                if n != node and dist(node[1:], n[1:]) <= CENTER_TOLERANCE]
+        if len(near) != 1:
+            return None
+        other, = near
+        if (round(other[1], 4), round(other[2], 4)) != (x, y):
+            return None
+        if any(r['kind'] == 'trace' and round(r['width'], 4) == width for _, r, _ in graph[other]):
+            return other
+        return None
+
+    candidates = {}
+    for a, edges in graph.items():
+        if len(edges) != 1:
+            continue
+        b, row, length = edges[0]
+        if a >= b or row['kind'] != 'trace' or length <= 2 * CENTER_TOLERANCE:
+            continue
+        width = row['width']
+        if width != round(width, 4) or width <= 2 * CENTER_TOLERANCE:
+            continue
+        left, right = match(a, width), match(b, width)
+        if left and right and left != right:
+            candidates.setdefault(left, list(graph[left])).append((right, dict(row, savedEnds=(a, b)), length))
+            candidates.setdefault(right, list(graph[right])).append((left, dict(row, savedEnds=(b, a)), length))
+    return {**graph, **candidates} if candidates else None
+
+
 def _shortest(graph, start, end):
     # Prefer fewer layer changes for equal planar lengths. Sorted insertion and
     # coordinate ordering keep ties reproducible across record permutations.
@@ -177,8 +223,9 @@ def _shortest(graph, start, end):
     node = end
     while node != start:
         source, row, cost = previous[node]
+        a, b = row.get('savedEnds', (source, node))
         steps.append(Step(kind=row['kind'], id=row['id'], fromLayer=source[0], toLayer=node[0],
-                          startMil=source[1:], endMil=node[1:], widthMil=row.get('width'),
+                          startMil=a[1:], endMil=b[1:], widthMil=row.get('width'),
                           planarLengthMil=cost))
         node = source
     return steps[::-1]
@@ -194,6 +241,7 @@ def path_evidence(snapshot, pairs):
             nets[obj['net']].append(obj)
     layers = set(snapshot['copperLayers'])
     graphs = {}
+    estimates = {}
 
     def evaluate(pair):
         left, right = [_resolve(pads, selector) for selector in (pair.start, pair.end)]
@@ -225,6 +273,13 @@ def path_evidence(snapshot, pairs):
             result.reason = 'no_unique_endpoint'
             return result
         steps = _shortest(graph, start, end)
+        estimated = False
+        if not steps:
+            if net not in estimates:
+                estimates[net] = _roundtrip_graph(graph, index)
+            if estimates[net]:
+                steps = _shortest(estimates[net], start, end)
+                estimated = bool(steps)
         widths = [step.widthMil for step in steps if step.kind == 'trace']
         if not widths:
             result.reason = 'no_supported_chain'
@@ -232,7 +287,10 @@ def path_evidence(snapshot, pairs):
         if len(steps) > MAX_STEPS:
             result.reason = 'step_limit'
             return result
-        result.status, result.reason = 'chain_found', 'saved_centerlines'
+        result.status = 'chain_found'
+        result.reason = ROUNDTRIP_REASON if estimated else 'saved_centerlines'
+        if estimated:
+            result.method = ROUNDTRIP_METHOD
         result.steps = steps
         result.layerChanges = len(steps) - len(widths)
         result.planarLengthMil = sum(step.planarLengthMil for step in steps)

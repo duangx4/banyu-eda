@@ -4,7 +4,7 @@ import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
-const [runtime, patch, project] = process.argv.slice(2)
+const [runtime, patch, project, mode] = process.argv.slice(2)
 if (!runtime || !patch) throw new Error('Usage: node check_bridge.mjs <DSH package directory> <test patch> [project]')
 const req = createRequire(join(resolve(runtime), 'package.json'))
 const load = (name) => import(pathToFileURL(req.resolve('@deepseek-ai/' + name)).href)
@@ -49,6 +49,47 @@ try {
     assert.equal(ctx.savedEvidence.freshness, 'unknown')
     assert.equal(ctx.reviewFacts.scope, 'whole_board')
     assert.equal(ctx.pcbSha256, opened.pcbSha256)
+    if (mode) {
+      const expected = { '--paths-555': 'saved_centerlines', '--fault-555': 'no_supported_chain',
+        '--repair-555': 'rounded_line_candidate' }[mode]
+      assert(expected, 'Unknown 555 test mode')
+      // Public practice board only. Use the installed client's actual JSON path.
+      const missing = await call('pcb_context', { paths_only: true })
+      assert.equal(missing.status, 'unavailable')
+      assert.equal(missing.applied, false)
+      assert.match(missing.message, /paths_only 需要 path_pairs/)
+      const path_pairs = ['C5.1', 'C7.1'].map(end => ({ start: 'U2.8', end }))
+      const brief = await call('pcb_context', { path_pairs, paths_only: true })
+      const full = await call('pcb_context', { path_pairs, limit: 1 })
+      for (const result of [brief, full]) {
+        assert.equal(result.pcbSha256, opened.pcbSha256)
+        assert.equal(result.applied, false)
+        assert.equal(result.savedEvidence.freshness, 'unknown')
+      }
+      assert.equal(brief.pathSummary.electricalConnectivityVerified, false)
+      const paths = brief.pathSummary.paths
+      assert.deepEqual(paths.map(p => [p.start, p.end]), [['U2.8', 'C5.1'], ['U2.8', 'C7.1']])
+      assert.deepEqual(paths.map(p => p.reason), [expected, 'saved_centerlines'])
+      assert.equal(full.pathEvidence.length, paths.length)
+      paths.forEach((p, i) => {
+        assert.equal(p.reason, full.pathEvidence[i].reason)
+        assert.equal(full.pathEvidence[i].electricalConnectivityVerified, false)
+        assert.deepEqual(p.orderedIds, full.pathEvidence[i].steps.map(s => s.id))
+        assert.equal(p.planarLengthMil, full.pathEvidence[i].planarLengthMil)
+        if (p.reason === 'no_supported_chain') {
+          assert.equal(p.status, 'unknown')
+          assert.equal(p.orderedIds.length, 0)
+          assert(p.planarLengthMil == null)
+          return
+        }
+        assert.equal(p.status, 'chain_found')
+        assert.equal(p.layerChanges, i * 2)
+        const tolerance = p.reason === 'rounded_line_candidate' ? .00015 : 1e-5
+        assert(Math.abs(p.planarLengthMil - [108.152816, 736.944044][i]) < tolerance)
+      })
+      console.log(JSON.stringify({ missingPairHint: true, expected, pcb: opened.pcbSha256,
+        lengthsMil: paths.map(p => p.planarLengthMil) }))
+    }
     const status = await call('project_status')
     assert.equal(status.status, 'available')
     console.log(JSON.stringify({ parts: opened.parts, pads: overview.pads,

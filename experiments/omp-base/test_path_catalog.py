@@ -47,6 +47,18 @@ class CatalogTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValueError):
             study.catalog(tools)
 
+    def test_example_pairing_and_neutrality(self):
+        rows = {k: v for k, v in study.cases().items() if v['pairs']}
+        plan = study.recovery_plan(rows, study.catalog(specs()), {}, example=True)
+        self.assertEqual(len(plan['trials']), 8)
+        self.assertEqual(plan['tools']['specific'], plan['tools']['example'])
+        self.assertEqual([v['arm'] for v in plan['trials'].values()],
+                         ['specific', 'example', 'example', 'specific'] * 2)
+        for row in rows.values():
+            for pair in row['pairs']:
+                for endpoint in pair.values():
+                    self.assertNotIn(endpoint, study.EXAMPLE_HINT)
+
     async def test_recovery_changes_only_diagnostic(self):
         row = study.cases()['weave']
         catalogs = study.catalog(specs())
@@ -124,12 +136,15 @@ class CatalogTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await study.adapter(client, tools, {})(missing), generic)
         invoke = study.adapter(client, tools, {}, feedback=True)
         self.assertEqual(await invoke(missing), dict(error=study.PAIR_HINT))
+        example = study.adapter(client, tools, {}, feedback=True, example=True)
+        self.assertEqual(await example(missing), dict(error=study.EXAMPLE_HINT))
         for args in ({}, dict(paths_only=True, path_pairs=study.cases()['weave']['pairs'])):
             self.assertEqual(await invoke(dict(name=PATH, arguments=encode(args))), generic)
         for change in (dict(errorType='OSError'), dict(message=study.PAIR_HINT + ' local/project'),
                        dict(status='blocked'), dict(applied=True)):
             client.call_tool.return_value.structuredContent = dict(ctx, **change)
             self.assertEqual(await invoke(missing), generic)
+            self.assertEqual(await example(missing), generic)
 
     def test_local_paths_and_time_omitted(self):
         self.assertEqual(study.project_result('banyu_list_projects', dict(boundProject='local')), {})

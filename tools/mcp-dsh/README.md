@@ -1,5 +1,7 @@
 # 板语 MCP M9 · DeepSeek Harness 安装包
 
+若路径 reason 为 rounded_line_candidate，说明新线段两端与既有端点存在保存精度差。用详情核对两端坐标，结合原生 CLI 重开后的严格 DRC 判断。摘要保留实际保存的线宽和长度，不能单凭取整差异判定电气故障。
+
 只需路径摘要时，调用 banyu_pcb_context 并传入 `{"paths_only":true,"path_pairs":[{"start":"U2.8","end":"C5.1"}]}`。pathSummary 保留对象顺序、平面线长、换层、最窄线宽和原因。需要端点候选及分段坐标时去掉 paths_only。
 
 可用 banyu_pcb_context 的 path_pairs 追踪保存的走线，例如 `{"limit":1,"path_pairs":[{"start":"U2.8","end":"C5.1"}]}`。只查同网直线端点和双层普通过孔，缺少路径时请核对原生工程。

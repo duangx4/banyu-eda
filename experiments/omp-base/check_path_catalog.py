@@ -18,6 +18,9 @@ from path_choice_tools import OLD_DESCRIPTION, PATH, bound_service, tool
 LOCAL = ROOT / 'native-replay/path-catalog'
 ARMS = ('old', 'new')
 PAIR_HINT = 'paths_only 需要 path_pairs，不能同时过滤、分页、请求审查或 SVG'
+EXAMPLE_HINT = ('缺少 path_pairs。请将待查询的焊盘对按原顺序放入 path_pairs。'
+                '参数结构示例 {"path_pairs":[{"start":"U1.1","end":"C1.1"}],"paths_only":true}。'
+                '替换示例端点，不要改成二维数组。不要同时过滤、分页、请求审查或 SVG。')
 GENERIC = 'invalid PCB query or incompatible filters'
 BOUND = '已绑定当前合成板的保存版。'
 DIRECT = BOUND + '按问题核对保存记录。最终只输出指定字段的 JSON 对象，不能增减字段，不用 Markdown。'
@@ -78,7 +81,7 @@ def project_result(name, ctx):
     return data
 
 
-def adapter(client, specs, files, *, feedback=False):
+def adapter(client, specs, files, *, feedback=False, example=False):
     lookup = {s.name: s for s in specs}
 
     async def invoke(fn):
@@ -107,7 +110,7 @@ def adapter(client, specs, files, *, feedback=False):
                 if (feedback and args.get('paths_only') is True and not args.get('path_pairs')
                         and ctx.get('status') == 'unavailable' and ctx.get('applied') is False
                         and ctx.get('errorType') == 'ValueError' and ctx.get('message') == PAIR_HINT):
-                    return dict(error=PAIR_HINT)
+                    return dict(error=EXAMPLE_HINT if example else PAIR_HINT)
                 return dict(error=GENERIC)
             if (ctx['applied'] is not False or ctx['savedEvidence']['freshness'] != 'unknown'
                     or ctx['pcbSha256'] != files['pcb/Test.epcb2']
@@ -139,13 +142,16 @@ def manifest(rows, tools, files):
     return dict(settings=SETTINGS, rounds=ROUNDS, calls=CALLS, tools=tools, files=files, trials=trials)
 
 
-def recovery_plan(rows, tools, files):
-    plan = manifest(rows, {arm: tools['new'] for arm in ('generic', 'specific')}, files)
-    plan['trials'] = {'weave-' + arm: dict(case='weave', arm=arm, task=digest(rows['weave']))
-                      for arm in plan['tools']}
+def recovery_plan(rows, tools, files, *, example=False):
+    feedback = dict(specific=PAIR_HINT, example=EXAMPLE_HINT) if example else dict(generic=GENERIC, specific=PAIR_HINT)
+    plan = manifest(rows, {arm: tools['new'] for arm in feedback}, files)
+    plan['trials'] = {}
+    for i, (name, row) in enumerate(rows.items()):
+        for arm in (reversed(feedback) if i % 2 else feedback):
+            plan['trials'][name + '-' + arm] = dict(case=name, arm=arm, task=digest(row))
     plan['opening'] = dict(id='call_missing_pairs', type='function',
                            function=dict(name=PATH, arguments='{"paths_only": true}'))
-    plan['feedback'] = dict(generic=GENERIC, specific=PAIR_HINT)
+    plan['feedback'] = feedback
     return plan
 
 
@@ -286,17 +292,27 @@ async def main(args):
             if tools and current != tools:
                 raise ValueError('inconsistent catalogs')
             tools = current
-            invokers[board] = adapter(client, specs, files[board], feedback=args.feedback or args.recovery)
-            if args.recovery and board == 'weave':
-                invokers['weave-generic'] = adapter(client, specs, files[board])
-                invokers['weave-specific'] = invokers[board]
+            invokers[board] = adapter(client, specs, files[board], feedback=args.feedback or args.recovery or args.example)
+            if args.example or (args.recovery and board == 'weave'):
+                invokers[board + '-specific'] = invokers[board]
+                if args.example:
+                    invokers[board + '-example'] = adapter(client, specs, files[board], feedback=True, example=True)
+                else:
+                    invokers[board + '-generic'] = adapter(client, specs, files[board])
         await preflight(rows, invokers)
         if args.feedback or args.recovery:
             rows = {'weave': rows['weave']}
             probe = await invokers['weave'](dict(name=PATH, arguments=encode(dict(paths_only=True))))
             if probe != dict(error=PAIR_HINT):
                 raise ValueError('unexpected missing-pair response')
-        plan = recovery_plan(rows, tools, files) if args.recovery else manifest(rows, tools, files)
+        if args.example:
+            rows = {key: row for key, row in rows.items() if row['pairs']}
+        if args.recovery or args.example:
+            plan = recovery_plan(rows, tools, files, example=args.example)
+            for key, trial in plan['trials'].items():
+                await seed_error([], plan, trial['arm'], invokers[key])
+        else:
+            plan = manifest(rows, tools, files)
         if args.feedback:
             plan['feedback'] = PAIR_HINT
         print('plan', digest(plan), flush=True)
@@ -326,6 +342,7 @@ if __name__ == '__main__':
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--feedback', action='store_true', help='Retest weave with the fixed missing-pair diagnostic')
     mode.add_argument('--recovery', action='store_true', help='Compare diagnostics after a fixed invalid first call')
+    mode.add_argument('--example', action='store_true', help='Compare the specific hint with a JSON example on four boards')
     action = parser.add_mutually_exclusive_group()
     action.add_argument('--online', action='store_true', help='Send synthetic exercises to OpenCode Go')
     action.add_argument('--audit', type=Path, help='Replay a trusted local run without model access')

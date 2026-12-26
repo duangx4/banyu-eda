@@ -2,7 +2,7 @@
 import random
 import unittest
 
-from .m9_paths import PathEvidence, PathPair, path_evidence
+from .m9_paths import PathEvidence, PathPair, path_evidence, summarize_paths
 
 
 def pad(ident, x, layer=1, net='P'):
@@ -74,6 +74,41 @@ class PathTest(unittest.TestCase):
                                     dict(kind='poured', net='P', id='island', filledPolygonCount=1),
                                     line('alien', (5, 0), start, net='Q')]
             self.assertUnknown(lookup(rows))
+
+    def rounded(self):
+        return [pad('a', 0), pad('b', 10), line('left', (0, 0), (2.123442, -1.234561), 7.654321),
+                line('repair', (2.1234, -1.2346), (6.5432, -1.4568), 7.6543),
+                line('right', (6.54318, -1.456844), (10, 0), 7.654321)]
+
+    def test_cli_roundtrip_is_labelled_and_preserves_raw_points(self):
+        rows = self.rounded()
+        path = lookup(rows)
+        self.assertEqual(path.reason, 'rounded_line_candidate')
+        self.assertEqual(path.status, 'chain_found')
+        self.assertFalse(path.electricalConnectivityVerified)
+        self.assertEqual(path.steps[1].startMil, rows[3]['start'])
+        self.assertEqual(path.steps[1].endMil, rows[3]['end'])
+        self.assertEqual(path.narrowestTraceIds, ['repair'])
+        back = lookup(rows[::-1], 'B.1', 'A.1')
+        self.assertEqual(back.steps[1].startMil, rows[3]['end'])
+        self.assertEqual(back.steps[1].endMil, rows[3]['start'])
+        mixed = summarize_paths([lookup(self.rows).model_dump(), path.model_dump()])
+        self.assertIn(path.reason, mixed['method'])
+        self.assertEqual(mixed['paths'][1]['reason'], path.reason)
+
+    def test_no_guessing_single_end_or_ambiguous_rounding(self):
+        rows = self.rounded()
+        for change in (dict(layer=2), dict(net='X'), dict(width=7.6542), dict(width=7.65431),
+                       dict(start=(2.1235, -1.2346)), dict(end=rows[-1]['start'])):
+            self.assertUnknown(lookup(rows[:3] + [dict(rows[3], **change)] + rows[4:]))
+        for pt in [(2.12343, -1.23459), rows[3]['start']]:
+            self.assertUnknown(lookup(rows + [line('extra', pt, (1, 4))]))
+
+    def test_exact_detour_has_priority(self):
+        rows = self.rounded() + [line('up', (0, 0), (3, 20)), line('down', (3, 20), (10, 0))]
+        path = lookup(rows)
+        self.assertEqual(path.reason, 'saved_centerlines')
+        self.assertEqual([s.id for s in path.steps], ['up', 'down'])
 
     def test_only_pad_and_via_centres_tolerate_roundoff(self):
         self.rows[0]['x'] = -0.00005
