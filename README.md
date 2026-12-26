@@ -6,6 +6,8 @@
 
 ## 同网两颗电容，哪条供电线更短？
 
+**路径追不全，先查哪里？** 向 `banyu_pcb_context` 传入 `{"path_pairs":[{"start":"U2.1","end":"C7.2"}]}`，查看 `pathEvidence[0].endpointComparison`。公开 555 板上这两个地线分支的最近线端相距约 0.0028 mil，原生严格 DRC 为零。最近点只供定位，不能据此判定断路。[同板故障与反例](evidence/mcp/M9-endpoints.md)
+
 [原生 CLI 断线与恢复实测](evidence/mcp/M9-roundtrip.md)在 555 隔离副本删掉一段线，核对两处断连，再在新副本恢复并重开。路径标记为 `rounded_line_candidate` 时，表示端点可能因保存精度而有微小差异，须核对原生检查。
 
 只看路径摘要时，将 `{"paths_only":true,"path_pairs":[{"start":"U2.8","end":"C5.1"},{"start":"U2.8","end":"C7.1"}]}` 传给 `banyu_pcb_context`。去掉 paths_only 可查逐段坐标和过孔。[DeepSeek 合成题对照](evidence/mcp/M9-path-ab.md)记录了原始对象、仅路径 ID、摘要和详情四种输入的准确率与消耗。

@@ -3,6 +3,7 @@ import argparse
 import asyncio
 from hashlib import sha256
 import json
+from math import dist
 import os
 from pathlib import Path
 import runpy
@@ -12,6 +13,17 @@ import sys
 from check_m9_roundtrip import (ROOT, PCB, SOURCE, PINNED, PAIRS, check_delta, compare_native,
                                 extract, run, save, snapshot)
 from tools.boardkit.m9_paths import PathPair, path_evidence, summarize_paths
+
+
+def verify_location(info, removed):
+    """The service sees only the damaged board. Compare against the CLI log afterwards."""
+    assert info['status'] == 'unique' and info['sameLayerPairs'] == 28
+    assert abs(info['separationMil'] - dist(removed['start'], removed['end'])) < 1e-8
+    for key, side, ids in [('start', 'startSide', ['ie274', 'ie281']), ('end', 'endSide', ['ie270'])]:
+        point = info[side]
+        assert point['layer'] == removed['layer'] and point['traceIds'] == ids
+        assert dist(point['pointMil'], removed[key]) < 1e-8
+        assert abs(point['maxWidthMil'] - removed['width']) < 1e-8
 
 
 def audit(root):
@@ -55,14 +67,25 @@ def audit(root):
         folder = root / stage / 'Breathe'
         assert snapshot(folder) == result[key]
         facts = extract(folder / 'Breathe.eprj3')
-        summary = summarize_paths(path_evidence(facts, pairs))
+        details = path_evidence(facts, pairs)
+        summary = summarize_paths(details)
+        info = details[0]['endpointComparison']
+        if stage == 'fault':
+            verify_location(info, removed)
+        else:
+            assert info is None
         if stage != 'baseline':
             assert summary == result['before' if stage == 'fault' else 'after']
         assert row['stage'] == stage and row['tools'] == dict(tools=12, count=3, state='multiple')
         assert row['board']['parts'] == 21 and row['board']['pads'] == 65
         assert [p['reason'] for p in summary['paths']] == [reason, 'saved_centerlines']
-        assert row['paths'] == dict(missingPairHint=True, expected=reason, pcb=result[key][PCB],
-                                    lengthsMil=[p['planarLengthMil'] for p in summary['paths']])
+        expected_paths = dict(missingPairHint=True, expected=reason, pcb=result[key][PCB],
+                              lengthsMil=[p['planarLengthMil'] for p in summary['paths']])
+        # The first delivery predates DSH endpoint diagnostics. Its original
+        # records must still match exactly, without credit for a new live read.
+        if result['zip'] != 'c22ac1b78b0c4bb5d51574893fd733882b251e5ca50460ce6add16da2b21f5cd':
+            expected_paths['endpointComparison'] = json.loads(json.dumps(info))
+        assert row['paths'] == expected_paths
     print('PASS offline audit', root.name, result['zip'])
 
 

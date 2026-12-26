@@ -96,6 +96,19 @@ CLI `invoke --code-file` 执行编辑命令文件。Agent 根据当前同版本 
 
 **CLI 保存后的精度差**。精确链不存在时，才检查两端都孤立的直线。要求两端坐标和线宽均在四位小数 mil 网格上。两端各自在 0.0001 mil 内只有一个同层同网相邻端点，且坐标和相邻线宽取四位小数后均吻合，才允许作为候选。结果标记为 chain_found 和 rounded_line_candidate，详情保留每段原坐标，长度仅累加保存的线段。不要把它当精确接点或用末位小数差判定缩颈。须用同版原生 CLI 重开复验。见[原生闭环实测](evidence/mcp/M9-roundtrip.md)。
 
+### 路径追不全时的复查点
+
+省略 `paths_only`，在 `pathEvidence` 中查看可选的 `endpointComparison`。仅对同网、无完整链的两侧比较同层位置。优先使用各自精确链可达的线端。双层 NORMAL 过孔若仅一面有唯一线端，另一面可将过孔中心列为复查点。只有一个焊盘完全没有线端、另一焊盘有唯一线端时，才用前者的中心。两端都缺失、中心匹配歧义或层不支持时不补点。所有复查点都不会添加路径或改变原状态。
+
+| status | 返回内容 |
+|---|---|
+| unique | 在参与比较的位置中有唯一最近点对。startSide、endSide 按请求方向给出 layer 和 pointMil。线端给出 traceCount、前 16 个 traceIds 和最大线宽 maxWidthMil。未匹配中心给出 kind 为 pad 或 via 及对象 id。 |
+| ambiguous | 最小和次小距离相差不超过 0.0001 mil。只报最小距离，不挑点。 |
+| no_common_layer | 两侧没有可比较的共同层。 |
+| pair_limit | 单对焊盘需比较超过 250000 个同层点对，跳过搜索，不返回部分最小值。 |
+
+startNodeCount 和 endNodeCount 统计两侧位置数，sameLayerPairs 为同层组合数。separationMil 是位置间的直线距离，不能当铜间距或推荐补线长度。即使距离为零，仍须核对同版本原生检查。见[实验与局限](evidence/mcp/M9-endpoints.md)。
+
 ## 工具接口
 
 | 工具 | 参数 | 作用 |

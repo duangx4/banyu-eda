@@ -225,7 +225,7 @@ def main(argv):
             require(data['pcbSha256'] == files[bound['plan']['pcb']], 'PCB 读取指纹不匹配')
             data['source_sha256'] = digest
             if paths_only:
-                summary = summarize_paths(path_evidence(data, path_pairs))
+                summary = summarize_paths(path_evidence(data, path_pairs, compare_endpoints=False))
                 return snapshot_issue() or canonical_zeros(dict(
                     status='available', pcbSha256=data['pcbSha256'], source_sha256=digest,
                     freshness='saved_files_only', applied=False, pathSummary=summary,

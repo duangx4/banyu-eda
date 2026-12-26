@@ -21,6 +21,12 @@ def specs():
 
 
 class CatalogTests(unittest.IsolatedAsyncioTestCase):
+    def test_original_catalog_excludes_later_endpoint_comparisons(self):
+        row = dict(status='unknown', reason='no_supported_chain', steps=[])
+        ctx = dict(pathEvidence=[dict(row, endpointComparison={'status': 'unique'})])
+        self.assertEqual(study.project_result(PATH, ctx), dict(pathEvidence=[row]))
+        self.assertIn('endpointComparison', ctx['pathEvidence'][0])
+
     def test_paired_catalog(self):
         rows = study.cases()
         catalogs = study.catalog(specs())

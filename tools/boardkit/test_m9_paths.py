@@ -1,6 +1,7 @@
 """Synthetic paths have an independent, hand-specified topology and widths."""
 import random
 import unittest
+from unittest.mock import patch
 
 from .m9_paths import PathEvidence, PathPair, path_evidence, summarize_paths
 
@@ -74,6 +75,97 @@ class PathTest(unittest.TestCase):
                                     dict(kind='poured', net='P', id='island', filledPolygonCount=1),
                                     line('alien', (5, 0), start, net='Q')]
             self.assertUnknown(lookup(rows))
+
+    def test_closest_endpoint_can_be_a_branch(self):
+        rows = self.rows[:3] + [line('branch', (5, 0), (5, 3), 12),
+                                line('tail', (8, 0), (10, 0), 6),
+                                line('island', (5.01, 0), (7.99, 0)),
+                                line('alien', (5, 0), (8, 0), net='OTHER')]
+        path = lookup(rows)
+        self.assertUnknown(path)
+        self.assertEqual(path.reason, 'no_supported_chain')
+        info = path.endpointComparison
+        self.assertEqual((info.status, info.sameLayerPairs, info.separationMil), ('unique', 6, 3))
+        self.assertEqual((info.startNodeCount, info.endNodeCount), (3, 2))
+        self.assertEqual(info.startSide.traceIds, ['branch', 'left'])
+        self.assertEqual(info.startSide.pointMil, (5, 0))
+        self.assertEqual(info.startSide.maxWidthMil, 12)
+        self.assertEqual(info.endSide.traceIds, ['tail'])
+        reverse = lookup(rows[::-1], 'b', 'a').endpointComparison
+        self.assertEqual((reverse.startSide, reverse.endSide), (info.endSide, info.startSide))
+        self.assertNotIn('endpointComparison', summarize_paths([path.model_dump()])['paths'][0])
+
+    def test_minor_coordinate_difference_is_not_a_connection(self):
+        path = lookup(self.rows[:3] + [line('tail', (5.00001, 0), (10, 0))])
+        self.assertUnknown(path)
+        self.assertAlmostEqual(path.endpointComparison.separationMil, .00001)
+        self.assertEqual(path.endpointComparison.status, 'unique')
+
+    def test_tied_or_nearly_tied_points_are_not_selected(self):
+        for delta in (0, .00001):
+            rows = self.rows[:2] + [line('up', (0, 0), (5, 1)),
+                                    line('down', (0, 0), (5, -1-delta)),
+                                    line('end', (7, 0), (10, 0))]
+            info = lookup(rows).endpointComparison
+            self.assertEqual(info.status, 'ambiguous')
+            self.assertIsNone(info.startSide)
+            self.assertIsNone(info.endSide)
+
+    def test_separate_layers_and_reachable_via(self):
+        info = lookup(self.two).endpointComparison
+        self.assertEqual((info.status, info.sameLayerPairs), ('no_common_layer', 0))
+        self.assertIsNone(info.separationMil)
+        rows = self.two[:3] + [via(), line('stub', (5, 0), (6, 0), layer=2),
+                               line('tail', (7, 0), (10, 0), layer=2)]
+        info = lookup(rows).endpointComparison
+        self.assertEqual((info.startSide.layer, info.startSide.traceIds), (2, ['stub']))
+        self.assertEqual((info.sameLayerPairs, info.separationMil), (4, 1))
+
+    def test_no_comparison_for_resolved_or_unsupported_pairs(self):
+        for rows in (self.rows, self.rounded(), self.rows[:2], self.two + [via()],
+                     [pad('a', 5), pad('b', 5, 2), *self.two[2:], via()]):
+            self.assertIsNone(lookup(rows).endpointComparison)
+        self.assertIsNone(lookup(self.rows, 'missing').endpointComparison)
+
+    def test_pad_and_via_locations_do_not_extend_the_path(self):
+        rows = self.two[:3] + [via(x=5.00004)]
+        for first, last in [('a', 'b'), ('b', 'a')]:
+            path = lookup(rows, first, last)
+            self.assertUnknown(path)
+            self.assertEqual(path.reason, 'no_unique_endpoint')
+            info = path.endpointComparison
+            a, b = info.startSide, info.endSide
+            if first == 'b':
+                a, b = b, a
+            self.assertEqual((a.kind, a.layer, a.id, a.pointMil), ('via', 2, 'v', (5.00004, 0)))
+            self.assertEqual((b.kind, b.layer, b.id, b.pointMil), ('pad', 2, 'b', (10, 0)))
+            self.assertAlmostEqual(info.separationMil, 4.99996)
+        self.assertEqual(lookup(rows + [via(id='dup')]).endpointComparison.status, 'no_common_layer')
+        self.assertEqual(lookup(rows, layers=(1, 2, 3)).endpointComparison.status, 'no_common_layer')
+
+    def test_ambiguous_pad_contact_is_not_an_isolated_pad(self):
+        path = lookup(self.rows + [line('near', (.00001, 0), (0, 3))])
+        self.assertUnknown(path)
+        self.assertIsNone(path.endpointComparison)
+
+    def test_coincident_centres_keep_both_identities(self):
+        path = lookup([self.two[0], pad('b', 5, 2), self.two[2], via()])
+        self.assertUnknown(path)
+        info = path.endpointComparison
+        self.assertEqual((info.startSide.id, info.endSide.id, info.separationMil), ('v', 'b', 0))
+
+    def test_search_limit_never_returns_partial_minimum(self):
+        rows = self.rows[:3] + [line('tail', (7, 0), (10, 0))]
+        with patch('tools.boardkit.m9_paths.MAX_ENDPOINT_PAIRS', 3):
+            info = lookup(rows).endpointComparison
+            self.assertEqual((info.status, info.sameLayerPairs), ('pair_limit', 4))
+            self.assertIsNone(info.separationMil)
+            self.assertIsNone(info.startSide)
+        with patch('tools.boardkit.m9_paths._compare_endpoints', side_effect=AssertionError):
+            row, = path_evidence(dict(objects=rows, copperLayers=[1, 2]),
+                                 [PathPair(start='a', end='b')], compare_endpoints=False)
+            self.assertEqual(row['reason'], 'no_supported_chain')
+            self.assertIsNone(row['endpointComparison'])
 
     def rounded(self):
         return [pad('a', 0), pad('b', 10), line('left', (0, 0), (2.123442, -1.234561), 7.654321),

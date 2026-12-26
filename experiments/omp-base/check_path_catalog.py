@@ -75,6 +75,10 @@ def catalog(specs):
 
 def project_result(name, ctx):
     data = {k: ctx[k] for k in FIELDS[name].split() if ctx.get(k) is not None}
+    # Preserve the two original catalog arms' geometry inputs for exact replay.
+    if name == PATH and data.get('pathEvidence'):
+        data['pathEvidence'] = [{k: v for k, v in row.items() if k != 'endpointComparison'}
+                                for row in data['pathEvidence']]
     if name == PATH and ctx.get('reviewFacts'):
         facts = ctx['reviewFacts']
         data['reviewFacts'] = {k: facts[k] for k in ('scope', 'nets', 'total', 'offset', 'nextOffset')}

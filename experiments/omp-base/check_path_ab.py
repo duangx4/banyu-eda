@@ -38,7 +38,10 @@ def digest(data):
 
 def prepare(variant, mode='paired'):
     snapshot, pairs, gold = cases(variant)
-    rows = path_evidence(snapshot, [PathPair(**p) for p in pairs])
+    # Keep the original paired study's input fields and request hashes frozen.
+    rows = path_evidence(snapshot, [PathPair(**p) for p in pairs], compare_endpoints=False)
+    for row in rows:
+        row.pop('endpointComparison', None)
     for r, g in zip(rows, gold, strict=True):
         # Production must match a separate hand-labelled oracle before either arm is run.
         actual = (r['status'], [s['id'] for s in r['steps']], r['planarLengthMil'], r['layerChanges'],

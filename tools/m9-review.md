@@ -1,5 +1,7 @@
 # 板语硬件审查
 
+遇到 no_supported_chain 或 no_unique_endpoint 时，去掉 paths_only，查 pathEvidence 中的 endpointComparison。仅 unique 提供两侧最近的同层复查点。traceIds 对应线端，kind 为 pad 或 via 时只表示没有匹配线端的中心。separationMil 只量两点距离，不能当成铜间隙、断线结论或补线指令。将两侧坐标和对象与当前版本原生严格 DRC 的网络及图元交叉核对。并列、无共同层、超出比较上限时不要自行选点。
+
 路径结果先看 reason。rounded_line_candidate 只表示孤立线段的两端和线宽都与四位小数保存精度相符。用详情核对原坐标，并用原生 CLI 在同一版本重开核对严格 DRC。不要把取整差异直接判成断路、缩颈或导通。
 
 比较多对焊盘时先用 paths_only=true 搭配 path_pairs 获取 pathSummary。查歧义焊盘、逐段坐标和过孔 ID 时，去掉 paths_only 再读 pathEvidence。不要从报告缺失或摘要的空列表推断导通。

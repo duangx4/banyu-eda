@@ -10,13 +10,14 @@ from zipfile import ZipFile
 from jsonschema import validate
 
 from check_mcp_stdio import ROOT, PROJECT, ClientSession, StdioServerParameters, stdio_client, snapshot
+from path_choice_cases import line, materialize, pad, via
 
 
 PAIRS = [('U2.8', 'C5.1'), ('U2.8', 'C7.1'), ('U2.1', 'C5.2'), ('U2.1', 'C7.2'),
          ('J1.SH', 'C5.2'), ('U2.8', 'C5.2'), ('ie72:ie30', 'ie81:ie7')]
 
 
-async def check(root, folder):
+async def check(root, folder, roundtrip=None):
     before = snapshot(folder)
     params = StdioServerParameters(command=sys.executable, cwd=root, args=[
         '-I', '-B', '-X', 'utf8', 'experiments/omp-base/mcp_service.py', '--project', str(folder)])
@@ -54,6 +55,7 @@ async def check(root, folder):
         assert not brief.get('objects') and not brief.get('pathEvidence')
         assert brief['pathSummary']['electricalConnectivityVerified'] is False
         for full, item in zip(paths, brief['pathSummary']['paths'], strict=True):
+            assert 'endpointComparison' not in item
             assert item['orderedIds'] == [s['id'] for s in full['steps']]
             for key in ('status', 'reason', 'net', 'planarLengthMil', 'layerChanges',
                         'minTraceWidthMil', 'narrowestTraceIds'):
@@ -78,13 +80,22 @@ async def check(root, folder):
             assert abs(row['minTraceWidthMil'] * 0.0254 - 0.27) < 1e-6
         assert by_id['steps'] == near['steps']
         assert unresolved['status'] == 'unknown' and not unresolved['steps']
+        info = unresolved['endpointComparison']
+        assert info['status'] == 'unique' and abs(info['separationMil'] - .002783885) < 1e-8
+        assert info['startSide']['traceIds'] == ['ie220', 'ie225']
+        assert info['endSide']['traceIds'] == ['ie230']
+        assert all(p.get('endpointComparison') is None for p in (near, far, ground, repeated, other, by_id))
         assert repeated['reason'] == 'ambiguous_pad' and repeated['start']['candidateCount'] == 4
         assert other['status'] == 'different_nets' and not other['steps']
         assert before == snapshot(folder)
-        # Remove only a saved line in the disposable test fixture. Never edit the exercise.
-        pcb = folder / 'pcb/Breathe.epcb2'
-        lines = pcb.read_bytes().splitlines(keepends=True)
-        pcb.write_bytes(b''.join(line for line in lines if b'"id":"ie273"' not in line))
+        if roundtrip:
+            # Swap in a saved native fault copy, keeping the bound temporary path.
+            shutil.copytree(roundtrip / 'fault/Breathe', folder, dirs_exist_ok=True)
+        else:
+            # Offline parser fixture only, never open this mutation in EDA.
+            pcb = folder / 'pcb/Breathe.epcb2'
+            lines = pcb.read_bytes().splitlines(keepends=True)
+            pcb.write_bytes(b''.join(line for line in lines if b'"id":"ie273"' not in line))
         stale = await observe()
         assert stale['status'] == 'stale' and not stale.get('pathEvidence')
         stale_brief = await observe(compact)
@@ -95,12 +106,47 @@ async def check(root, folder):
         assert changed['pcbSha256'] != ctx['pcbSha256']
         broken, intact = changed['pathEvidence'][:2]
         assert broken['status'] == 'unknown' and broken['net'] == 'VLED' and not broken['steps']
+        location = broken['endpointComparison']
+        assert location['status'] == 'unique' and location['sameLayerPairs'] == 28
+        assert location['startSide']['traceIds'] == ['ie274', 'ie281']
+        assert location['endSide']['traceIds'] == ['ie270']
+        assert abs(location['separationMil'] - 47.32604441) < 1e-6
+        assert changed['pathEvidence'][3] == unresolved
+        print('Endpoint separation (mil), VLED / GND:', location['separationMil'], info['separationMil'])
         assert intact == far
         print('SHA256', ctx['pcbSha256'], 'stale and rebind checks passed')
         return ctx
 
 
-async def main(package, html):
+async def check_centers(root, folder):
+    # Both components mount on top. Only the bottom LINE reaches the second via.
+    materialize(folder, dict(pads=[pad('J1', 40, 60), pad('J2', 160, 60)],
+                             lines=[line('top', [40, 60], [70, 60], 8),
+                                    line('bottom', [70, 60], [100, 60], 8, 2)],
+                             vias=[via('feed', 70, 60), via('v', 100, 60)]))
+    before = snapshot(folder)
+    params = StdioServerParameters(command=sys.executable, cwd=root, args=[
+        '-I', '-B', '-X', 'utf8', 'experiments/omp-base/mcp_service.py', '--project', str(folder)])
+    async with stdio_client(params) as streams, ClientSession(*streams) as client:
+        await client.initialize()
+        tool, = [t for t in (await client.list_tools()).tools if t.name == 'banyu_pcb_context']
+        reply = await client.call_tool(tool.name, dict(path_pairs=[dict(start='J1.1', end='J2.1')]))
+        assert not reply.isError, reply.content
+        ctx = reply.structuredContent
+        validate(ctx, tool.outputSchema)
+        assert ctx['pcbSha256'] == before['pcb/Test.epcb2'] and ctx['applied'] is False
+        path, = ctx['pathEvidence']
+        assert path['status'] == 'unknown' and not path['steps'] and not path['electricalConnectivityVerified']
+        info = path['endpointComparison']
+        assert info['status'] == 'unique' and abs(info['separationMil'] - 60) < 1e-9
+        assert info['startSide'] == dict(kind='via', id='v', layer=1, pointMil=[100, 60])
+        assert info['endSide'] == dict(kind='pad', id='J2:pad', layer=1, pointMil=path['end']['centerMil'])
+        assert abs(info['endSide']['pointMil'][0] - 160) < 1e-9 and info['endSide']['pointMil'][1] == 60
+    assert before == snapshot(folder)
+    print('Unmatched via and pad centres passed')
+
+
+async def main(package, html, roundtrip=None):
     original = snapshot(ROOT / PROJECT)
     with TemporaryDirectory() as tmp:
         folder = Path(tmp) / 'Breathe'
@@ -111,7 +157,8 @@ async def main(package, html):
             with ZipFile(package) as archive:
                 assert archive.testzip() is None
                 archive.extractall(root)
-        ctx = await check(root, folder)
+        ctx = await check(root, folder, roundtrip)
+        await check_centers(root, Path(tmp) / 'centers')
     assert snapshot(ROOT / PROJECT) == original
     if html:
         from m9_path_demo import render_demo
@@ -124,6 +171,7 @@ async def main(package, html):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--zip', type=Path)
+    parser.add_argument('--roundtrip', type=Path, help='Use a trusted local native 555 fault record')
     parser.add_argument('--html', action='store_true', help='Write the verified 555 example to native-replay')
     args = parser.parse_args()
-    asyncio.run(main(args.zip, args.html))
+    asyncio.run(main(args.zip, args.html, args.roundtrip))

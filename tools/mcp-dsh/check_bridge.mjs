@@ -76,18 +76,26 @@ try {
         assert.equal(full.pathEvidence[i].electricalConnectivityVerified, false)
         assert.deepEqual(p.orderedIds, full.pathEvidence[i].steps.map(s => s.id))
         assert.equal(p.planarLengthMil, full.pathEvidence[i].planarLengthMil)
+        assert(!('endpointComparison' in p))
+        const comparison = full.pathEvidence[i].endpointComparison
         if (p.reason === 'no_supported_chain') {
           assert.equal(p.status, 'unknown')
           assert.equal(p.orderedIds.length, 0)
           assert(p.planarLengthMil == null)
+          assert.equal(comparison.status, 'unique')
+          assert.deepEqual(comparison.startSide.traceIds, ['ie274', 'ie281'])
+          assert.deepEqual(comparison.endSide.traceIds, ['ie270'])
+          assert(Math.abs(comparison.separationMil - 47.32604441) < 1e-6)
           return
         }
+        assert(comparison == null)
         assert.equal(p.status, 'chain_found')
         assert.equal(p.layerChanges, i * 2)
         const tolerance = p.reason === 'rounded_line_candidate' ? .00015 : 1e-5
         assert(Math.abs(p.planarLengthMil - [108.152816, 736.944044][i]) < tolerance)
       })
       console.log(JSON.stringify({ missingPairHint: true, expected, pcb: opened.pcbSha256,
+        endpointComparison: full.pathEvidence[0].endpointComparison ?? null,
         lengthsMil: paths.map(p => p.planarLengthMil) }))
     }
     const status = await call('project_status')
