@@ -1,6 +1,24 @@
-# 板语 · AI 硬件改版助手
+# 板语 MCP · 嘉立创 EDA 工程审查助手
 
 #嘉立创EDA AI生态热身赛
+
+**电源线加宽了，另一条支路也被改了吗？** 板语让你的 Agent 读取嘉立创 EDA 工程，对照改版前后的焊盘、网络、走线和铺铜，核对检查报告，找出超出授权范围的改动。
+
+## 试用 M11 开发版
+
+**[进入 M11 分支查看构建与安装步骤](https://github.com/duangx4/banyu-eda/tree/feature/mcp-m11#readme)** · [DeepSeek Harness 安装指南](https://github.com/duangx4/banyu-eda/blob/feature/mcp-m11/packaging/README.md) · [原生改版记录](https://github.com/duangx4/banyu-eda/blob/feature/mcp-m11/evidence/mcp/m11/05-native.md)
+
+M11 源码在 `feature/mcp-m11` 分支。请从该分支构建 `Banyu-MCP-M11-candidate.zip`。默认分支 `main` 保留早期工程和实验记录。
+
+板语通过 MCP 提供 **12 个只读工具和 3 个提示词**。安装后，可以先让 Agent 用随包合成工程回答这个问题。
+
+> 用板语打开 copies/baseline，查一下 J1 各针接到哪些网络，并列出器件和焊盘数量。
+
+[隔离安装测试](https://github.com/duangx4/banyu-eda/blob/feature/mcp-m11/evidence/mcp/m11/06-install.md)中，DeepSeek Harness 的 Cordis 桥读到 5 个器件、11 个焊盘。另一次原生测试中，获授权的 Agent 通过嘉立创官方 CLI 在副本上加宽 HIGH 支路，保存重开后 ERC 和八组严格 DRC 均为零。把授权支路换成 LOW，板语仍能发现改错了范围。
+
+工程写入和原生检查由 Agent 另行调用官方 CLI。桌面 Harness 中由模型从零独立完成设计仍待验证，尚未进行实板验收。
+
+## 早期原型与工程实验
 
 [STM32 主控板试用与复跑](evidence/omp/toolchain/terminal-pilot.md) · 终端和 JSON 委托已用同一合成题完成跨轮接单、原生工程交付、电源口换边和重开复验。真人独立试用和实板验证待做。
 
@@ -8,7 +26,7 @@
 
 项目申报定位为 AI Agent 赛道的“许愿式硬件开发”。首版先做已有工程改版，再逐步扩展到从设计意图生成完整硬件工程，并吸收 AI 辅助 DFM 检查能力。
 
-## 当前状态
+## 早期原型验证结果
 
 - **组合审板已在 X1 跑通。** 输入“检查电源线的直角，给我一个改法”，Astra 在 C.10 上依次选择夹角、参考铜和阻焊检查。本机测试确认后执行固定方案，副本解压重开后目标直角从 3 处降到 0 处。C.11 同题只查夹角就停止。555 Rev B 复用了两项检查。[复跑与验收记录](evidence/omp/toolchain/README.md) · [项目进度](docs/项目规划.html)
 - [B05 Rev C.11](evidence/banyu-bench/B05/revC11.md) 已解压重开复验。C.7 到 C.11 使用本机专项脚本，钢网开口与孔心外的双臂直角已降至零。107 组参考铜无新增缺口，ERC 和严格 DRC 均为零。四层制造规则与过孔工艺待复核，尚未放行打样。
