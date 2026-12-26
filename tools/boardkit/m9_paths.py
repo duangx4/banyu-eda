@@ -1,0 +1,213 @@
+"""Trace a reproducible centreline chain between saved pad centres, in mil."""
+from collections import defaultdict
+from heapq import heappop, heappush
+from math import dist, floor, isfinite
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+# Saved pad and via centres have fewer decimal places than LINE endpoints.
+# Never snap two line ends to one another, or bridge shapes by bounding box.
+CENTER_TOLERANCE = 0.0001
+MAX_STEPS = 128
+
+
+class PathPair(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    start: str = Field(min_length=1, max_length=256)
+    end: str = Field(min_length=1, max_length=256)
+
+
+class Endpoint(BaseModel):
+    selector: str
+    candidateCount: int
+    candidateIds: list[str]
+    ref: str | None = None
+    pin: str | None = None
+    net: str | None = None
+    layer: int | None = None
+    centerMil: tuple[float, float] | None = None
+
+
+class Step(BaseModel):
+    kind: Literal['trace', 'via']
+    id: str
+    fromLayer: int
+    toLayer: int
+    startMil: tuple[float, float]
+    endMil: tuple[float, float]
+    widthMil: float | None
+    planarLengthMil: float
+
+
+class PathEvidence(BaseModel):
+    start: Endpoint
+    end: Endpoint
+    status: Literal['unknown', 'different_nets', 'chain_found'] = 'unknown'
+    reason: str
+    net: str | None = None
+    centerDistanceMil: float | None = None
+    planarLengthMil: float | None = None
+    minTraceWidthMil: float | None = None
+    narrowestTraceIds: list[str] = Field(default_factory=list)
+    layerChanges: int | None = None
+    steps: list[Step] = Field(default_factory=list)
+    electricalConnectivityVerified: Literal[False] = False
+    centerToleranceMil: float = CENTER_TOLERANCE
+    method: str = ('Shortest planar chain of exact same-net LINE ends. Pad/via centres only. '
+                   'NORMAL vias on two copper layers only. No pours, interiors, barrels or current inference. '
+                   'Missing chain does not prove an open circuit.')
+
+
+def _resolve(pads, selector):
+    matches = [p for p in pads if selector in (p['id'], f"{p['ref']}.{p['pin']}")]
+    endpoint = Endpoint(selector=selector, candidateCount=len(matches),
+                        candidateIds=sorted(p['id'] for p in matches)[:16])
+    if len(matches) == 1:
+        pad = matches[0]
+        endpoint.ref, endpoint.pin = pad['ref'], pad['pin']
+        endpoint.layer, endpoint.net = pad['layer'], pad['net']
+        endpoint.centerMil = (pad['x'], pad['y'])
+    return endpoint
+
+
+def _cell(center):
+    return tuple(floor(v / CENTER_TOLERANCE) for v in center)
+
+
+def _contact(index, layer, center):
+    # Multiple near matches would require guessing which end is the contact.
+    x, y = _cell(center)
+    near = [node for i in (x-1, x, x+1) for j in (y-1, y, y+1)
+            for node in index.get((layer, i, j), ()) if dist(center, node[1:]) <= CENTER_TOLERANCE]
+    return near[0] if len(near) == 1 else None
+
+
+def _graph(objects, layers):
+    graph = defaultdict(list)
+    vias = []
+    for row in sorted(objects, key=lambda o: o['id']):
+        if row['kind'] == 'via':
+            vias.append(row)
+        if row['kind'] != 'trace' or row['layer'] not in layers:
+            continue
+        width = row.get('width')
+        if type(width) not in (int, float) or not isfinite(width) or width <= 0:
+            continue
+        a, b = [(row['layer'], *row[key]) for key in ('start', 'end')]
+        length = dist(a[1:], b[1:])
+        if length > 0 and isfinite(length):
+            graph[a].append((b, row, length))
+            graph[b].append((a, row, length))
+    index = defaultdict(list)
+    for node in graph:
+        index[node[0], *_cell(node[1:])].append(node)
+    if layers == {1, 2}:
+        bridges = defaultdict(list)
+        for via in vias:
+            if via['layer'] != 12 or via.get('viaType') != 'NORMAL':
+                continue
+            hole, diameter = via.get('holeDiameter'), via.get('diameter')
+            if not all(type(v) in (int, float) and isfinite(v) for v in (hole, diameter)):
+                continue
+            if not 0 < hole < diameter:
+                continue
+            a, b = [_contact(index, layer, (via['x'], via['y'])) for layer in (1, 2)]
+            if a and b:
+                bridges[a, b].append(via)
+        for (a, b), matches in bridges.items():
+            if len(matches) == 1:
+                via, = matches
+                graph[a].append((b, via, 0.0))
+                graph[b].append((a, via, 0.0))
+    return graph, index
+
+
+def _shortest(graph, start, end):
+    # Prefer fewer layer changes for equal planar lengths. Sorted insertion and
+    # coordinate ordering keep ties reproducible across record permutations.
+    best = {start: (0.0, 0)}
+    previous = {}
+    queue = [(0.0, 0, start)]
+    while queue:
+        length, changes, node = heappop(queue)
+        if (length, changes) != best[node]:
+            continue
+        if node == end:
+            break
+        for target, row, cost in graph[node]:
+            score = length + cost, changes + (row['kind'] == 'via')
+            if target not in best or score < best[target]:
+                best[target] = score
+                previous[target] = node, row, cost
+                heappush(queue, (*score, target))
+    if end not in previous:
+        return []
+    steps = []
+    node = end
+    while node != start:
+        source, row, cost = previous[node]
+        steps.append(Step(kind=row['kind'], id=row['id'], fromLayer=source[0], toLayer=node[0],
+                          startMil=source[1:], endMil=node[1:], widthMil=row.get('width'),
+                          planarLengthMil=cost))
+        node = source
+    return steps[::-1]
+
+
+def path_evidence(snapshot, pairs):
+    pads = []
+    nets = defaultdict(list)
+    for obj in snapshot['objects']:
+        if obj['kind'] == 'pad':
+            pads.append(obj)
+        elif obj['kind'] in ('trace', 'via'):
+            nets[obj['net']].append(obj)
+    layers = set(snapshot['copperLayers'])
+    graphs = {}
+
+    def evaluate(pair):
+        left, right = [_resolve(pads, selector) for selector in (pair.start, pair.end)]
+        result = PathEvidence(start=left, end=right, reason='pad_not_found')
+        if not left.candidateCount or not right.candidateCount:
+            return result
+        if left.candidateCount > 1 or right.candidateCount > 1:
+            result.reason = 'ambiguous_pad'
+            return result
+        if left.candidateIds == right.candidateIds:
+            result.reason = 'same_pad'
+            return result
+        if not all((pad.net or '').strip() for pad in (left, right)):
+            result.reason = 'unnamed_net'
+            return result
+        if left.net != right.net:
+            result.status = result.reason = 'different_nets'
+            return result
+        net = result.net = left.net
+        result.centerDistanceMil = dist(left.centerMil, right.centerMil)
+        if left.layer not in layers or right.layer not in layers:
+            result.reason = 'unsupported_pad_layer'
+            return result
+        if net not in graphs:
+            graphs[net] = _graph(nets[net], layers)
+        graph, index = graphs[net]
+        start, end = [_contact(index, pad.layer, pad.centerMil) for pad in (left, right)]
+        if not start or not end or start == end:
+            result.reason = 'no_unique_endpoint'
+            return result
+        steps = _shortest(graph, start, end)
+        widths = [step.widthMil for step in steps if step.kind == 'trace']
+        if not widths:
+            result.reason = 'no_supported_chain'
+            return result
+        if len(steps) > MAX_STEPS:
+            result.reason = 'step_limit'
+            return result
+        result.status, result.reason = 'chain_found', 'saved_centerlines'
+        result.steps = steps
+        result.layerChanges = len(steps) - len(widths)
+        result.planarLengthMil = sum(step.planarLengthMil for step in steps)
+        result.minTraceWidthMil = min(widths)
+        result.narrowestTraceIds = [s.id for s in steps if s.widthMil == result.minTraceWidthMil]
+        return result
+
+    return [evaluate(pair).model_dump() for pair in pairs]

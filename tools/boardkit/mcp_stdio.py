@@ -10,11 +10,12 @@ from pathlib import Path
 
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
-from typing import Literal
-from pydantic import BaseModel, ConfigDict, StrictBool, StrictFloat, StrictInt
+from typing import Annotated, Literal
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt
 from .m8_extract import extract
 from .m8_query import query
 from .m9_evidence import review_facts
+from .m9_paths import PathEvidence, PathPair, path_evidence
 
 
 from . import desk_workspace as work
@@ -76,6 +77,7 @@ class PCBContext(BaseModel):
     status: str
     savedEvidence: SavedEvidence | None = None
     reviewFacts: ReviewFacts | None = None
+    pathEvidence: list[PathEvidence] | None = None
     identity: dict[str, object] | None = None
     netClasses: list[dict[str, str]] | None = None
     ruleSelectors: list[dict[str, object]] | None = None
@@ -207,7 +209,7 @@ def main(argv):
             return dict(status='unavailable', message='原工程已移走或无法安全读取。')
         return None
 
-    def observe_pcb(include_review=False, **filters):
+    def observe_pcb(include_review=False, path_pairs=None, **filters):
         issue = snapshot_issue()
         if issue:
             return issue
@@ -220,6 +222,8 @@ def main(argv):
             result = {key: value for key, value in data.items() if key != 'objects'}
             result.update(query(data, **filters))
             result.update(status='available', savedReport=inspect_report(project, workspace, bound['plan']))
+            if path_pairs:
+                result['pathEvidence'] = path_evidence(data, path_pairs)
             if include_review:
                 result['reviewFacts'] = review_facts(data, result['savedReport'],
                                                     offset=filters['offset'], limit=filters['limit'])
@@ -232,16 +236,21 @@ def main(argv):
     @server.tool(annotations=readonly)
     def banyu_pcb_context(region: list[StrictFloat] | None = None, net: str = '', kind: str = '',
                           object_id: str = '', offset: StrictInt = 0, limit: StrictInt = 100,
-                          include_svg: StrictBool = False, include_review: StrictBool = False) -> PCBContext:
+                          include_svg: StrictBool = False, include_review: StrictBool = False,
+                          path_pairs: Annotated[list[PathPair], Field(min_length=1, max_length=8)] | None = None
+                          ) -> PCBContext:
         '''读取已绑定保存版。region 为 native PCB mil [xmin,ymin,xmax,ymax]，X 向右、Y 向下。
         返回的组件/焊盘/走线/过孔/文本坐标同用此坐标系；boardBounds 单独使用 mm，仍为 X 向右、Y 向下。
         按网络、对象 ID、类型交集分页。savedEvidence 为全板保存记录，填充新鲜度未知。
         netClasses 来自 NET.netType，ruleSelectors 为保存的对象选择器，不推断覆盖顺序。仅分析单板，epan2 仅计入指纹。
         include_review 按 offset 和 limit 另列全板网络的分层线长、宽度、过孔和填充标志，不受对象过滤影响。
+        path_pairs 传 1 至 8 组 {"start":"U2.8","end":"C5.1"}，可用焊盘 ID 代替位号.脚号。
+        pathEvidence 从全板同网直线端点追踪几何链、换层和最窄段，不受对象过滤影响。未知不等于断路，找到也不证明导通。
         missingRuleFields 仅检查 TRACK、RADIUS、SAFE 基础字段。
         kind 示例 constraint、pad、component、trace、via、outline。include_svg 请求局部示意。savedReport 仅查已有报告。'''
         return observe_pcb(region=region, net=net, kind=kind, object_id=object_id,
-                           offset=offset, limit=limit, include_svg=include_svg, include_review=include_review)
+                           offset=offset, limit=limit, include_svg=include_svg, include_review=include_review,
+                           path_pairs=path_pairs)
 
     @server.tool(annotations=readonly)
     def banyu_project_overview(offset: int = 0, limit: int = 30) -> dict[str, object]:

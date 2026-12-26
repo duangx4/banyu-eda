@@ -4,6 +4,16 @@
 
 通过标准 MCP stdio，让 Agent 读取本地嘉立创 EDA 工程，定位焊盘、网络与走线，核对分层几何和已有检查报告。M9 提供 **12 个只读工具、3 个提示词**。工程编辑和原生复验由获授权的 Agent 直接调用嘉立创 CLI，在隔离副本中进行。
 
+## 同网两颗电容，哪条供电线更短？
+
+在公开 555 练习板上，U2.8 到 C5.1 的走线长 2.75 mm，全在顶层。到 C7.1 的走线长 18.72 mm，经过两个过孔。两条路径最窄处都是 0.27 mm。用 `banyu_pcb_context` 的 `path_pairs` 可以按线段和过孔 ID 复核这些结果。地线要单独追踪，电容用途和去耦效果还需结合手册与实测判断。
+
+按[开发记录](evidence/mcp/M9-paths.md)安装测试依赖后，运行以下命令，打开生成的 `native-replay/M9-paths.html` 切换查看两条路径。
+
+```powershell
+& .venv/Scripts/python.exe -X utf8 experiments/omp-base/check_m9_paths.py --html
+```
+
 ## 快速开始
 
 Windows 和 Python 3.12 环境下，从仓库根目录运行以下命令构建 DeepSeek Harness 候选安装包。

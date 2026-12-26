@@ -66,6 +66,32 @@ CLI `invoke --code-file` 执行编辑命令文件。Agent 根据当前同版本 
 - `include_review=true` 增加 reviewFacts。全板网络按名称排序，使用同一 offset、limit 独立分页，不受对象过滤影响。每网最多返回 16 个焊盘 ID，线长只累计各层直线段。宽度与长度单位为 mil。网络归属不能证明物理连通。
 - savedFillFlags 统计保存的填充标志。铜区定义、保存填充和原生重建结果分开处理。freshness 与 effectiveRulePriority 在 savedEvidence 中均保持 unknown。保存文件无法确定的实时工程 UUID、CLI 版本留空。
 
+## 两个焊盘之间的走线
+
+调用 `banyu_pcb_context` 时可选传入 `path_pairs`。下例用同一次读取核对两条供电线和对应地线。
+
+```json
+{
+  "limit": 1,
+  "path_pairs": [
+    {"start": "U2.8", "end": "C5.1"},
+    {"start": "U2.8", "end": "C7.1"},
+    {"start": "U2.1", "end": "C5.2"},
+    {"start": "U2.1", "end": "C7.2"}
+  ]
+}
+```
+
+每批 1 至 8 对，端点为区分大小写的位号.脚号或保存版焊盘对象 ID。返回的 `pathEvidence` 按请求顺序排列，使用同一 PCB 指纹下的全板对象，独立于对象页和过滤条件。文件已变化时先重新绑定。重名端点返回候选总数和前 16 个 ID，可用 object_id 核对后指定。
+
+| 路径状态 | 含义 |
+|---|---|
+| chain_found | 在支持的几何中找到平面长度最短的一条链。steps 按行进方向列出对象 ID、端点、层和线宽。planarLengthMil 只加直线长度，layerChanges 为换层次数，narrowestTraceIds 列出链内并列最窄段。 |
+| different_nets | 两个焊盘有不同的已命名网络，未尝试跨网追踪。 |
+| unknown | 查看 reason 及候选。包括脚号歧义、未分配网络、焊盘层不支持、中心无唯一端点、找不到受支持的链或超过 128 步。不能据此报断路。 |
+
+直线间仅接合同层、同网、坐标完全相同的端点。焊盘和过孔中心允许 0.0001 mil 的保存精度差，每层须唯一匹配。仅在启用铜层为 1 和 2 时通过 layerId 12 的 NORMAL 普通过孔换层。多层板仅追踪同层。未建模穿孔焊盘、线段中部相交、边缘接触、弧线、铜区和孔深。过孔步骤的坐标为匹配的进出线端点。长度从 mil 换算为 mm 时乘 0.0254。不同几何链的电流分配、实际导通、回流路径与载流能力未知。
+
 ## 工具接口
 
 | 工具 | 参数 | 作用 |
@@ -75,7 +101,7 @@ CLI `invoke --code-file` 执行编辑命令文件。Agent 根据当前同版本 
 | `banyu_open_project(project)` | `project` 为工作目录内工程路径或工程目录 | 校验并切换本会话绑定 |
 | `banyu_project_overview` | `offset` 默认 0，`limit` 默认 30，最大 60 | 核对版本，列出板框、网络、焊盘数和分页器件布局 |
 | `banyu_project_status()` | 无 | 返回绑定状态、当前文件是否变化及报告状态 |
-| `banyu_pcb_context(region, net, kind, object_id, offset, limit, include_svg, include_review)` | 均可省略。区域为 `[xmin,ymin,xmax,ymax]` mil | 只读当前保存版 PCB 对象、网络、层、规则及指纹，支持筛选和 SVG |
+| `banyu_pcb_context(region, net, kind, object_id, offset, limit, include_svg, include_review, path_pairs)` | 均可省略。区域为 `[xmin,ymin,xmax,ymax]` mil | 只读当前保存版 PCB 对象、网络、层、规则及指纹，支持路径追踪、筛选和 SVG |
 | `banyu_inspect_verification()` | 无 | 读取绑定工程的 `verify.json` 摘要、指纹和最多 12 条违规样例 |
 | `banyu_trace(identifier)` | 保存版 Track ID | 返回原线网络、层、毫米坐标、线宽和锁定状态 |
 | `banyu_pin(ref, pin)` | 位号和脚号字符串 | 返回保存版焊盘网络及最多 10 个同网焊盘 |
@@ -122,5 +148,7 @@ $py = "$env:LOCALAPPDATA/Programs/Python/Python312/python.exe"
 & $py -I -B -X utf8 experiments/omp-base/check_mcp_stdio.py --workspace practice/555-breathing/native-checked/v1/Breathe
 & $py -B -X utf8 -m unittest tools.boardkit.test_m8_extract tools.boardkit.test_m8_query tools.boardkit.test_m9_evidence
 & $py -B -X utf8 experiments/omp-base/check_m92_stdio.py
+& $py -B -X utf8 -m unittest tools.boardkit.test_m9_paths
+& $py -B -X utf8 experiments/omp-base/check_m9_paths.py --html
 & $py -I -B -X utf8 tools/mcp-dsh/test_configure.py
 ```

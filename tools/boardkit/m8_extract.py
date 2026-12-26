@@ -161,7 +161,8 @@ def extract(project: Path, pcb_id: str = '') -> dict:
                                  (row['endX']+row['width']/2,row['endY']+row['width']/2)])
         elif kind == 'VIA':
             x, y, diameter = row['centerX'], row['centerY'], row['viaDiameter']
-            obj.update(kind='via', x=x, y=y, diameter=diameter, holeDiameter=row.get('holeDiameter'))
+            obj.update(kind='via', x=x, y=y, diameter=diameter, holeDiameter=row.get('holeDiameter'),
+                       viaType=row.get('viaType'))
             obj['bbox'] = [x-diameter/2, y-diameter/2, x+diameter/2, y+diameter/2]
         elif kind == 'PAD':
             x, y = row.get('centerX'), row.get('centerY')

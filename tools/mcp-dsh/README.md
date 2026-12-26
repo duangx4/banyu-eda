@@ -1,5 +1,7 @@
 # 板语 MCP M9 · DeepSeek Harness 安装包
 
+可用 banyu_pcb_context 的 path_pairs 追踪保存的走线，例如 `{"limit":1,"path_pairs":[{"start":"U2.8","end":"C5.1"}]}`。只查同网直线端点和双层普通过孔，缺少路径时请核对原生工程。
+
 把 `Banyu-MCP-M9-DSH-candidate.zip` 放进你想让板语访问的工作文件夹，在原生 Harness 桌面版打开该目录，发送下面这句话。
 
 > 读取当前目录 Banyu-MCP-M9-DSH-candidate.zip 内的 README.md，按说明用 Python 3.12 直接运行这个 ZIP 安装到 desktop，工作区用 ZIP 所在目录。保留其它配置。安装后实际调用 mcp__banyu__banyu_list_projects 并报告结果，不改工程。

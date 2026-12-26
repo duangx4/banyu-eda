@@ -16,7 +16,7 @@ FILES = {
         assembly.py delivery.py design.py desk_ticket.py desk_workspace.py fabrication.py
         handoff.py handoff_report.py inlet.py native.py netlist.py operations.py report.py
         router.py wish.py editor.js icons.svg library.toml review.html chat_ocr.ps1
-        m8_extract.py m8_query.py m9_evidence.py
+        m8_extract.py m8_query.py m9_evidence.py m9_paths.py
         mcp_build.py mcp_editor.js mcp_native.py mcp_reference.py mcp_repairs.py
         mcp_route.py mcp_route_worker.py mcp_stdio.py mcp_verification.py mcp_workspace.py
         requirements-mcp.txt requirements.txt''',

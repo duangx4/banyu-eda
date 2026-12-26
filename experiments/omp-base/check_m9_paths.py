@@ -1,0 +1,109 @@
+"""Official SDK demonstration on a disposable copy of the public 555 exercise."""
+import argparse
+import asyncio
+import shutil
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+
+from jsonschema import validate
+
+from check_mcp_stdio import ROOT, PROJECT, ClientSession, StdioServerParameters, stdio_client, snapshot
+
+
+PAIRS = [('U2.8', 'C5.1'), ('U2.8', 'C7.1'), ('U2.1', 'C5.2'), ('U2.1', 'C7.2'),
+         ('J1.SH', 'C5.2'), ('U2.8', 'C5.2'), ('ie72:ie30', 'ie81:ie7')]
+
+
+async def check(root, folder):
+    before = snapshot(folder)
+    params = StdioServerParameters(command=sys.executable, cwd=root, args=[
+        '-I', '-B', '-X', 'utf8', 'experiments/omp-base/mcp_service.py', '--project', str(folder)])
+    async with stdio_client(params) as streams, ClientSession(*streams) as client:
+        await client.initialize()
+        tools = (await client.list_tools()).tools
+        assert len(tools) == 12 and all(t.annotations.readOnlyHint for t in tools)
+        tool, = [t for t in tools if t.name == 'banyu_pcb_context']
+        pairs = [dict(start=a, end=b) for a, b in PAIRS]
+        args = dict(path_pairs=pairs, kind='pad', net='CTRL', limit=1)
+        validate(args, tool.inputSchema)
+        for invalid in ([], pairs * 2, [dict(start='U2.8')], [dict(start='U2.8', end='C5.1', net='X')]):
+            assert (await client.call_tool(tool.name, dict(path_pairs=invalid))).isError
+
+        async def observe():
+            reply = await client.call_tool(tool.name, args)
+            assert not reply.isError, reply.content
+            ctx = reply.structuredContent
+            validate(ctx, tool.outputSchema)
+            return ctx
+
+        ctx = await observe()
+        assert ctx['status'] == 'available' and ctx['applied'] is False
+        assert ctx['pcbSha256'] == before['pcb/Breathe.epcb2']
+        assert ctx['savedEvidence']['freshness'] == 'unknown'
+        assert len(ctx['objects']) == 1 and ctx['objects'][0]['net'] == 'CTRL'
+        paths = ctx['pathEvidence']
+        for row in paths:
+            assert row['electricalConnectivityVerified'] is False
+            print(row['start']['selector'], '->', row['end']['selector'], row['reason'],
+                  row['planarLengthMil'], row['layerChanges'], [s['id'] for s in row['steps']])
+        near, far, ground, unresolved, repeated, other, by_id = paths
+        for row, ids, length, changes in (
+            (near, 'ie281 ie273 ie270', 108.152816, 0),
+            (far, 'ie281 ie274 ie285 ie287 ie286 ie283 ie278 ie276 ie280 ie277 ie272', 736.944044, 2),
+            (ground, 'ie235 ie228 ie248 ie259 ie217', 535.045362, 0),
+        ):
+            assert row['status'] == 'chain_found' and row['layerChanges'] == changes
+            assert [s['id'] for s in row['steps']] == ids.split()
+            assert abs(row['planarLengthMil'] - length) < 1e-5
+            assert abs(row['minTraceWidthMil'] * 0.0254 - 0.27) < 1e-6
+        assert by_id['steps'] == near['steps']
+        assert unresolved['status'] == 'unknown' and not unresolved['steps']
+        assert repeated['reason'] == 'ambiguous_pad' and repeated['start']['candidateCount'] == 4
+        assert other['status'] == 'different_nets' and not other['steps']
+        assert before == snapshot(folder)
+        # Remove only a saved line in the disposable test fixture. Never edit the exercise.
+        pcb = folder / 'pcb/Breathe.epcb2'
+        lines = pcb.read_bytes().splitlines(keepends=True)
+        pcb.write_bytes(b''.join(line for line in lines if b'"id":"ie273"' not in line))
+        stale = await observe()
+        assert stale['status'] == 'stale' and not stale.get('pathEvidence')
+        rebound = await client.call_tool('banyu_open_project', dict(project=str(folder)))
+        assert rebound.structuredContent['status'] == 'bound', rebound.content
+        changed = await observe()
+        assert changed['pcbSha256'] != ctx['pcbSha256']
+        broken, intact = changed['pathEvidence'][:2]
+        assert broken['status'] == 'unknown' and broken['net'] == 'VLED' and not broken['steps']
+        assert intact == far
+        print('SHA256', ctx['pcbSha256'], 'stale and rebind checks passed')
+        return ctx
+
+
+async def main(package, html):
+    original = snapshot(ROOT / PROJECT)
+    with TemporaryDirectory() as tmp:
+        folder = Path(tmp) / 'Breathe'
+        shutil.copytree(ROOT / PROJECT, folder)
+        root = ROOT
+        if package:
+            root = Path(tmp) / 'server'
+            with ZipFile(package) as archive:
+                assert archive.testzip() is None
+                archive.extractall(root)
+        ctx = await check(root, folder)
+    assert snapshot(ROOT / PROJECT) == original
+    if html:
+        from m9_path_demo import render_demo
+        output = ROOT / 'native-replay' / 'M9-paths.html'
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(render_demo(ctx), encoding='utf8')
+        print(output)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--zip', type=Path)
+    parser.add_argument('--html', action='store_true', help='Write the verified 555 example to native-replay')
+    args = parser.parse_args()
+    asyncio.run(main(args.zip, args.html))
