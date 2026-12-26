@@ -10,7 +10,8 @@ from tempfile import mkdtemp
 
 from . import desk_workspace as work
 from . import native
-from .delivery import bill, check_rules, verify_pads
+from .delivery import check_rules
+from src.banyu.schematic.exports import _component_map, compare_exports
 from .design import require
 from .mcp_repairs import check_saved_geometry, validate_repairs
 from .mcp_verification import (EVIDENCE, REPAIR_EVIDENCE, _load, _summary, project_fingerprint,
@@ -70,46 +71,6 @@ class McpScratchProject(native.ScratchProject):
         self.log['stages'].append(phase)
         native.save(self.folder / 'run.json', self.log)
         return result
-
-
-def _component_map(data):
-    parts = {}
-    for item in data['components'].values():
-        props = item['props']
-        ref = props['Designator']
-        require(ref and ref not in parts, '导出网表位号为空或重复')
-        pins = {k: v['net'] for k, v in item['pinInfoMap'].items()}
-        if pins.get('') == '':
-            del pins['']  # An unnumbered, netless mechanical tab has no schematic terminal.
-        parts[ref] = dict(mpn=props['Manufacturer Part'], code=props.get('Supplier Part') or '',
-                          footprint=props['FootprintName'], pins=pins)
-    return parts
-
-
-def compare_exports(folder, report, board):
-    """Check every exported terminal, including repeated physical pad numbers."""
-    parts = bill(folder / 'BOM.csv')
-    sch = _component_map(_load(folder / 'sch.json'))
-    pcb = _component_map(_load(folder / 'pcb.json'))
-    require(sch == pcb and sch.keys() == parts.keys() == board.parts.keys(),
-            '原理图、PCB 逐脚网表或 BOM 位号不一致')
-    checks = verify_pads(board, report['all'])
-    for ref, row in sch.items():
-        item = parts[ref]
-        require((row['mpn'], row['code'], row['footprint']) ==
-                (item['Manufacturer Part'], item['Supplier Part'], item['Footprint']),
-                'BOM 料号或封装不一致 ' + ref)
-        observed = report['all'][ref]
-        require(row['footprint'] == observed['footprint'] and row['code'] == (observed.get('code') or ''),
-                '原生器件封装或料号不一致 ' + ref)
-        pads = [p for p in board.pads(board.parts[ref]) if p[0] or p[1]]
-        require(set(row['pins']) == {no for no, *_ in pads} and
-                all(row['pins'][no] == net for no, net, *_ in pads),
-                '保存的 PCB 脚号或网络不一致 ' + ref)
-    checks.update(bom=len(parts), logicalPins=sum(len(row['pins']) for row in sch.values()),
-                  netlistMatch=True, bomMatch=True,
-                  missingSupplierCodes=sum(not r['code'] for r in sch.values()))
-    return checks, (sch, parts)
 
 
 def _copy_inputs(job, project, plan):

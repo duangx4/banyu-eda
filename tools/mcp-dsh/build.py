@@ -11,6 +11,11 @@ NAME = 'Banyu-MCP-M11-dev.zip'
 
 # Explicit inputs keep local projects, logs, environment files and build products out.
 FILES = {
+    'src/banyu/pcb': 'extract.py query.py paths.py',
+    'src/banyu/review': 'facts.py',
+    'src/banyu/schematic': 'netlist.py exports.py',
+    'src/banyu/references': 'reader.py chat_ocr.ps1',
+    'src/banyu/verification': 'reports.py track_rules.py track_record.py track_width.py',
     'src/banyu/core': 'values.py',
     'src/banyu/easyeda': 'board.py',
     'src/banyu/workspace': 'discovery.py project.py session.py',

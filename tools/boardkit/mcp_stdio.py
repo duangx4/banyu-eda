@@ -8,19 +8,19 @@ from src.banyu.core.values import canonical_zeros, require
 from src.banyu.easyeda.board import line_info
 from src.banyu.workspace import project as work
 from src.banyu.workspace.session import Workspace
-from .mcp_reference import read_reference
+from src.banyu.references.reader import read_reference
 from .mcp_workspace import INSTRUCTIONS, Intent, opening_prompt, overview
-from .mcp_verification import inspect_report, project_fingerprint
+from src.banyu.verification.reports import inspect_report, project_fingerprint
 
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt
-from .m8_extract import extract
-from .m8_query import query
-from .m9_evidence import review_facts
-from .m10_tracks import inspect as inspect_tracks
-from .m9_paths import PathEvidence, PathPair, PathSummary, path_evidence, summarize_paths
-from .netlist import pad_names, pin_summary
+from src.banyu.pcb.extract import extract
+from src.banyu.pcb.query import query
+from src.banyu.review.facts import review_facts
+from src.banyu.verification.track_width import inspect as inspect_tracks
+from src.banyu.pcb.paths import PathEvidence, PathPair, PathSummary, path_evidence, summarize_paths
+from src.banyu.schematic.netlist import pad_names, pin_summary
 
 
 class SavedEvidence(BaseModel):

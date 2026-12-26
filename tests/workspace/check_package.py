@@ -7,10 +7,7 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[2]
 SERVICE = 'experiments/omp-base/mcp_service.py'
-READ_ONLY = {
-    'mcp_stdio', 'mcp_reference', 'mcp_verification', 'mcp_workspace', 'netlist',
-    'm8_extract', 'm8_query', 'm9_evidence', 'm9_paths', 'm10_tracks',
-}
+READ_ONLY = {'mcp_stdio', 'mcp_workspace'}
 
 
 def run(*args):

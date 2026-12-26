@@ -156,12 +156,12 @@ class PathTest(unittest.TestCase):
 
     def test_search_limit_never_returns_partial_minimum(self):
         rows = self.rows[:3] + [line('tail', (7, 0), (10, 0))]
-        with patch('tools.boardkit.m9_paths.MAX_ENDPOINT_PAIRS', 3):
+        with patch('src.banyu.pcb.paths.MAX_ENDPOINT_PAIRS', 3):
             info = lookup(rows).endpointComparison
             self.assertEqual((info.status, info.sameLayerPairs), ('pair_limit', 4))
             self.assertIsNone(info.separationMil)
             self.assertIsNone(info.startSide)
-        with patch('tools.boardkit.m9_paths._compare_endpoints', side_effect=AssertionError):
+        with patch('src.banyu.pcb.paths._compare_endpoints', side_effect=AssertionError):
             row, = path_evidence(dict(objects=rows, copperLayers=[1, 2]),
                                  [PathPair(start='a', end='b')], compare_endpoints=False)
             self.assertEqual(row['reason'], 'no_supported_chain')
