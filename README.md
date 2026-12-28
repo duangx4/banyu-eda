@@ -54,7 +54,20 @@
 
 ## 快速开始
 
-以 Windows 上的 DeepSeek Harness 桌面版为例。试用合成工程无需安装嘉立创 EDA。其他支持 MCP stdio 的客户端可参考[手动配置](mcp/README.md#其他-stdio-客户端)。
+### 复制一句话给 DSH 或 Codex
+
+在 Windows x64 上，打开能联网、运行本机命令并配置 MCP 的 DeepSeek Harness（DSH）或 Codex，复制下面整句发送。首次安装需要 64 位 Python 3.12 和联网下载依赖。
+
+```text
+请从 https://github.com/duangx4/banyu-eda/releases/tag/m14-beta.1 下载板语公测 ZIP 和 SHA256SUMS.txt，校验通过后按包内 README 为当前客户端安装板语 MCP（DSH 用内置安装器，Codex 用独立 Python 3.12 环境配置 stdio），保留已有配置，只绑定随包 examples/synthetic 目录，完成自检并实际调用 banyu_list_projects、打开 copies/baseline 查 J1 第 1 脚，告诉我结果和未完成的步骤，如需重启请提醒我。
+```
+
+**如何确认装好了？** 当前客户端应能列出 7 个示例工程，查到 J1 第 1 脚连接 `5V_IN`。如果提示重启，重新打开客户端后让它继续查这个引脚。只完成配置时，客户端连接仍待验证。
+
+[查看 GitHub Release](https://github.com/duangx4/banyu-eda/releases/tag/m14-beta.1) · [其他 stdio 客户端](mcp/README.md#其他-stdio-客户端) · [试用示例](#使用示例)
+
+<details>
+<summary>手动安装 · DeepSeek Harness 桌面版（PowerShell）</summary>
 
 ### 1. 准备环境
 
@@ -80,6 +93,8 @@ if ($LASTEXITCODE -ne 0) { throw '安装失败，请检查上方输出' }
 ```
 
 自检应发现 **14 个只读工具、7 个示例工程**。重新打开 Harness，在新对话中试用下方示例。
+
+</details>
 
 <details>
 <summary>找不到工具、工程数为零，或者想卸载？</summary>
