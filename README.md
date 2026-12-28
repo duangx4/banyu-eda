@@ -59,10 +59,14 @@
 在 Windows x64 上，打开能联网、运行本机命令并配置 MCP 的 DeepSeek Harness（DSH）或 Codex，复制下面整句发送。首次安装需要 64 位 Python 3.12 和联网下载依赖。
 
 ```text
-请从 https://github.com/duangx4/banyu-eda/releases/tag/m14-beta.1 下载板语公测 ZIP 和 SHA256SUMS.txt，校验通过后按包内 README 为当前客户端安装板语 MCP（DSH 用内置安装器，Codex 用独立 Python 3.12 环境配置 stdio），保留已有配置，只绑定随包 examples/synthetic 目录，完成自检并实际调用 banyu_list_projects、打开 copies/baseline 查 J1 第 1 脚，告诉我结果和未完成的步骤，如需重启请提醒我。
+请从 https://github.com/duangx4/banyu-eda/releases/tag/m14-beta.1 下载板语公测 ZIP 和 SHA256SUMS.txt，校验通过后按包内 README 为当前客户端安装板语 MCP（DSH 用内置安装器，Codex 用独立 Python 3.12 环境配置 stdio），保留已有配置，只绑定随包 examples/synthetic 目录，完成自检并实际调用板语确认能否使用，如需重启请提醒我。
 ```
 
-**如何确认装好了？** 当前客户端应能列出 7 个示例工程，查到 J1 第 1 脚连接 `5V_IN`。如果提示重启，重新打开客户端后让它继续查这个引脚。只完成配置时，客户端连接仍待验证。
+**如何确认装好了？** 直接问你的 Agent：
+
+> 板语 MCP 加载成功了吗？请调用它列出示例工程，告诉我能不能用。
+
+能列出示例工程就说明板语已可用。如果提示需要重启，重启客户端后再问一次。
 
 [查看 GitHub Release](https://github.com/duangx4/banyu-eda/releases/tag/m14-beta.1) · [其他 stdio 客户端](mcp/README.md#其他-stdio-客户端) · [试用示例](#使用示例)
 
