@@ -1,0 +1,32 @@
+{
+  "name": "Indicators",
+  "format": "folder",
+  "profile": {
+    "boards": {
+      "m11-board": {
+        "uuid": "m11-board"
+      }
+    },
+    "pcbs": {
+      "m11-pcb": {
+        "uuid": "m11-pcb",
+        "title": "Indicators",
+        "board": "m11-board"
+      }
+    },
+    "schematics": {
+      "m11-schematic": {
+        "uuid": "m11-schematic",
+        "name": "Main",
+        "board": "m11-board"
+      }
+    },
+    "sheets": {
+      "m11-sheet": {
+        "uuid": "m11-sheet",
+        "schematic_uuid": "m11-schematic",
+        "title": "Indicators"
+      }
+    }
+  }
+}

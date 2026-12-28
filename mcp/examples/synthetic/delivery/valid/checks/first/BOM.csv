@@ -1,0 +1,6 @@
+Designator,Quantity,Manufacturer,Manufacturer Part,Supplier Part,Footprint,Value
+J1,1,fixture,fixture-J1,test-J1,fixture-connector,Power input
+R1,1,fixture,fixture-R1,test-R1,fixture-resistor,1 kΩ
+D1,1,fixture,fixture-D1,test-D1,fixture-led,Fixture amber LED
+R2,1,fixture,fixture-R2,test-R2,fixture-resistor,680 Ω
+D2,1,fixture,fixture-D2,test-D2,fixture-led,Fixture green LED

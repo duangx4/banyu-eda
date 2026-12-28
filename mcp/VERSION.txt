@@ -1,0 +1,2 @@
+Banyu MCP M14 public beta 1 | read-only | m14-beta.1
+Windows x64 / CPython 3.12 / MCP stdio

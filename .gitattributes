@@ -1,2 +1,5 @@
 # The editor serializes this verified project with LF, even on Windows.
 practice/555-breathing/native-checked/v1/Breathe/** text=auto eol=lf
+
+# Preserve the exact release manifest and synthetic project bytes.
+mcp/** -text

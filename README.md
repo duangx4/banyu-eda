@@ -4,13 +4,27 @@
 
 **电源线加宽了，另一条支路也被改了吗？** 板语让你的 Agent 读取嘉立创 EDA 工程，对照改版前后的焊盘、网络、走线和铺铜，核对检查报告，找出超出授权范围的改动。
 
-## 试用 M11 开发版
+## 板语 MCP M14 · 只读公测 Beta 1
+
+[下载安装包](https://github.com/duangx4/banyu-eda/releases/download/m14-beta.1/Banyu-MCP-M14-public-beta1.zip) · [安装和移除](mcp/README.md) · [更新说明与校验值](https://github.com/duangx4/banyu-eda/releases/tag/m14-beta.1) · [反馈问题](https://github.com/duangx4/banyu-eda/issues)
+
+在 Windows x64 上用 Python 3.12 和 DeepSeek Harness 试用。首次安装需联网。包内含 14 个只读工具和 7 个合成工程，试用示例无需安装嘉立创 EDA。请下载上方 ZIP，保留原文件名。GitHub 自动生成的 Source code 压缩包不能直接安装。
+
+安装并重启 Harness 后，试着问：
+
+> 请用板语比较 copies/widen-5v 和 copies/wrong-5v 与 copies/baseline 的差异。要求只加宽 5V 进线，哪一版改错了支路？请列出网络名和修改前后的线宽。
+
+正确版本把 5V_IN 从 6 mil 加宽到 10 mil，另一版改动了 3V3_IN。还可以让模型查询引脚、网络，或预演指定的元件平移和走线。预演无法替代原生 DRC、实物验证或制造审核。公测不包含自主写板。
+
+客户端可能把工具结果发送给所选模型。请先使用合成示例，反馈时不要上传密钥、完整日志或未公开工程。
+
+## 早期 M11 开发版
 
 **[进入 M11 分支查看构建与安装步骤](https://github.com/duangx4/banyu-eda/tree/feature/mcp-m11#readme)** · [DeepSeek Harness 安装指南](https://github.com/duangx4/banyu-eda/blob/feature/mcp-m11/packaging/README.md) · [原生改版记录](https://github.com/duangx4/banyu-eda/blob/feature/mcp-m11/evidence/mcp/m11/05-native.md)
 
-M11 源码在 `feature/mcp-m11` 分支。请从该分支构建 `Banyu-MCP-M11-candidate.zip`。默认分支 `main` 保留早期工程和实验记录。
+M11 源码在 `feature/mcp-m11` 分支。请从该分支构建 `Banyu-MCP-M11-candidate.zip`。当前公测源码见 [mcp/](mcp/)。
 
-板语通过 MCP 提供 **12 个只读工具和 3 个提示词**。安装后，可以先让 Agent 用随包合成工程回答这个问题。
+M11 通过 MCP 提供 **12 个只读工具和 3 个提示词**。安装后，可以先让 Agent 用随包合成工程回答这个问题。
 
 > 用板语打开 copies/baseline，查一下 J1 各针接到哪些网络，并列出器件和焊盘数量。
 

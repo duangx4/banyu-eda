@@ -1,0 +1,169 @@
+{
+  "phase": "reopen",
+  "sessionId": "test-reopen",
+  "runId": "synthetic-only",
+  "projectSha256": "4268b41972f862b0db7faffe3d400a920cccb2c83b6a6f727d2e842d34f94d17",
+  "pcbSha256": "29186a5cfc841669a3fe6ec8b4e56e92bfac41cf3cfede22792b5ecefab21abe",
+  "erc": [],
+  "errors": [],
+  "detailed": {
+    "checkedAt": 1800000001100,
+    "state": "passed",
+    "totalCount": 0,
+    "failedItems": [],
+    "skippedItems": [],
+    "violations": [],
+    "groups": [
+      {
+        "name": "Clearance Error",
+        "count": 0
+      },
+      {
+        "name": "Clearance Error in the same footprint",
+        "count": 0
+      },
+      {
+        "name": "Physical Error",
+        "count": 0
+      },
+      {
+        "name": "Differential Pair Error",
+        "count": 0
+      },
+      {
+        "name": "Connection Error",
+        "count": 0
+      },
+      {
+        "name": "Netlist Error",
+        "count": 0
+      },
+      {
+        "name": "Panel Interference",
+        "count": 0
+      },
+      {
+        "name": "Creepage Error",
+        "count": 0
+      }
+    ]
+  },
+  "all": {
+    "J1": {
+      "id": "pcb-J1",
+      "x": 80,
+      "y": 80,
+      "a": 0,
+      "footprint": "fixture-connector",
+      "code": "test-J1",
+      "pads": [
+        [
+          1,
+          "5V_IN",
+          80,
+          80
+        ],
+        [
+          2,
+          "3V3_IN",
+          80,
+          240
+        ],
+        [
+          3,
+          "GND",
+          80,
+          400
+        ]
+      ]
+    },
+    "R1": {
+      "id": "pcb-R1",
+      "x": 200,
+      "y": 80,
+      "a": 0,
+      "footprint": "fixture-resistor",
+      "code": "test-R1",
+      "pads": [
+        [
+          1,
+          "5V_IN",
+          180,
+          80
+        ],
+        [
+          2,
+          "LED_5V_A",
+          220,
+          80
+        ]
+      ]
+    },
+    "D1": {
+      "id": "pcb-D1",
+      "x": 360,
+      "y": 80,
+      "a": 0,
+      "footprint": "fixture-led",
+      "code": "test-D1",
+      "pads": [
+        [
+          1,
+          "LED_5V_A",
+          340,
+          80
+        ],
+        [
+          2,
+          "GND",
+          380,
+          80
+        ]
+      ]
+    },
+    "R2": {
+      "id": "pcb-R2",
+      "x": 200,
+      "y": 240,
+      "a": 0,
+      "footprint": "fixture-resistor",
+      "code": "test-R2",
+      "pads": [
+        [
+          1,
+          "3V3_IN",
+          180,
+          240
+        ],
+        [
+          2,
+          "LED_3V3_A",
+          220,
+          240
+        ]
+      ]
+    },
+    "D2": {
+      "id": "pcb-D2",
+      "x": 360,
+      "y": 240,
+      "a": 0,
+      "footprint": "fixture-led",
+      "code": "test-D2",
+      "pads": [
+        [
+          1,
+          "LED_3V3_A",
+          340,
+          240
+        ],
+        [
+          2,
+          "GND",
+          380,
+          240
+        ]
+      ]
+    }
+  }
+}

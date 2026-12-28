@@ -1,0 +1,21 @@
+{
+  "runId": "synthetic-only",
+  "cliVersion": "synthetic-no-eda",
+  "operation": "revise",
+  "projectSha256": "b21f11adcb3d6a785a774c4483b81c0c697e8d42e91080b77ed55d147d7a2a1b",
+  "pcbSha256": "7c2810eb155058d953dfc5be28f39ee9cc3829339718982f6d7e958e3204df23",
+  "identity": {
+    "boardId": "m11-board",
+    "pcbId": "m11-pcb",
+    "schematicId": "m11-schematic",
+    "sheetId": "m11-sheet"
+  },
+  "phase": "reopen",
+  "sessionId": "test-reopen",
+  "startedAt": 1800000001000,
+  "closedAt": 1800000001200,
+  "action": "open_readback",
+  "outcome": "completed",
+  "errors": [],
+  "skipped": []
+}

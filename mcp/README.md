@@ -1,0 +1,156 @@
+# 板语 MCP · 只读公测 Beta 1
+
+适用于 Windows x64、64 位 Python 3.12 和 DeepSeek Harness 桌面版。先启动一次 Harness，关掉后再安装。首次需联网安装 Python 依赖。随包合成工程无需嘉立创 EDA。公开测试期间请使用随包合成示例。
+
+**本次只测工程理解、差异审查和布局布线预演。** 不提供自动改板、自动布线或投产批准。客户端可能把工具结果发给模型，请只绑定合成示例。请勿授权其他工具写入工程。安装会修改所选 Harness 配置并保留备份，已有板语用户请保留原 ZIP 和原工作区路径以便回退。
+
+## 开始试用
+
+把原始 ZIP 放在新建的空目录。在该目录打开 PowerShell，执行以下命令。若 Python 安装在其他位置，请修改第一行。
+~~~powershell
+$py = "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"
+$zip = (Resolve-Path '.\Banyu-MCP-M14-public-beta1.zip').Path
+Expand-Archive -LiteralPath $zip -DestinationPath '.\trial'
+$ws = (Resolve-Path '.\trial\examples\synthetic').Path
+& $py -I -B -X utf8 $zip --install --profile desktop --workspace $ws
+if ($LASTEXITCODE -ne 0) { throw '安装失败，请保留错误信息' }
+& $py -I -B -X utf8 $zip --check --profile desktop --workspace $ws
+~~~
+
+自检应列出 14 个工具。重启 Harness 后，分别发送以下两条消息。
+
+> 只使用板语只读工具，列出工程，打开 copies/baseline。告诉我 J1 每个引脚连接的网络并列出依据。
+
+> 分别对比 copies/widen-5v 和 copies/wrong-5v 与 copies/baseline 的差异。要求只加宽 5V，指出哪个版本改错了支路，给出网络和线宽证据。
+
+请反馈是否安装成功、能否查到工程、有没有识别出错误支路、哪一步最难理解。仅提供脱敏错误摘要和版本信息，勿附密钥、完整日志或真实工程。
+
+## 移除注册
+
+在同一 PowerShell 窗口执行下行，然后重启 Harness。保留安装文件和示例。恢复旧版请用旧 ZIP 重新安装并指定原工作区。
+~~~powershell
+& $py -I -B -X utf8 $zip --remove --profile desktop
+~~~
+
+## 参考资料
+
+以下为只读接口说明。涉及原生操作的说明不属于本次试用任务。
+
+准备 Windows x64、Python 3.12、一个支持 stdio MCP 的客户端和本 ZIP。首次安装依赖需要联网访问 Python 包索引。试用随包合成案例只需这些软件。可选 OCR 使用 Windows OCR，原生操作另需兼容的嘉立创EDA、官方 CLI 和相应器件库。本包的版本、文件摘要和依赖见 [VERSION.txt](VERSION.txt)、[SHA256SUMS.txt](SHA256SUMS.txt)、[requirements-dsh.txt](requirements-dsh.txt) 和[第三方说明](THIRD-PARTY.md)。
+
+## 继承的 M12.5 功能
+
+精确核对 TLV75533PDRVR 的 DRV 封装与 TLV75533PDBVR 的 DBV 封装，参考 TI SBVS320D 第 3–6 页。直通或串联保护的受电路径都需给出工况。热阻仅供估算，500 mA 压差不代替其他负载的保证值。
+
+项目级精简安装须连同 src/ 解出 tools/M8-CLI直接操作流程.md 并按 SHA256SUMS.txt 校验。启动后实际调用 plan、schematic、layout、routing、delivery、uncertain、cli 七阶段，核对 cli 的 guide 正文。
+
+无 PCB 板框可用 banyu_design_review 的 sheet 参数单读 .esch2。绑定后请检查 knowledge.powerInput 的缺项。
+交付审查优先读取 verification/final_verification_summary.json。索引存在但失效时请重新导出。没有索引时，在交付目录根部放 SHA256SUMS.txt 和唯一工程 ZIP，清单记录工程 ZIP 的 SHA-256 和文件名。包内 project/ 须与绑定工程文件集合和摘要一致，deliverables/ 内七项文件须与交付目录下同路径散件逐字节一致。缺包或摘要时只列发现的文件。PDF 仅核文件头与摘要。
+
+七项包括 BOM 和完整位置表各一份 CSV、XLSX，原理图 PNG、PDF 和 Gerber 钻孔 ZIP。支持最多三层子目录。改名后按嘉立创导出表头、原理图文件名中的 Schematic、原理图或电路图、制造包内 GTL、GBL、GKO 识别。SMT 专用表不能代替完整位置表。跳过 evidence、verification、project 和隐藏目录。查看 knowledge.delivery 的 resolved、candidates 和 diagnostics，遇到同类多份请核实后重新打包。
+
+DRILL 比对制造 ZIP 内 Drill_PTH_Through.DRL、Drill_NPTH_Through.DRL 和可选的 Drill_PTH_Through_Via.DRL 的孔中心，槽孔仅比较中点。PASTE 对已匹配的 TLV75533PDRVR 顶面裸露焊盘计算 GTP 连通开口数和覆盖率。TI DRV0006A 的 0.125 mm 钢网和 88% 覆盖率仅为示例。请与贴装厂确认工艺，另行核对混装、图纸与实际投产孔表。
+
+选型前可用 `banyu_design_guide({"stage":"schematic","mpn":"AMS1117-3.3"})`。绑定后用 `banyu_design_review({"power_case":"load.json","delivery":"exports"})`。未导出时省略 delivery。以下是假设工况，保存为工作区相对路径 load.json。没有外部约定时省略 pinout 和 indicators。
+
+~~~json
+{
+  "rail5_mA": 300,
+  "rail3_mA": 50,
+  "internalMax_mA": 36.9,
+  "sourceMin_mA": 500,
+  "vinMin_V": 4.75,
+  "vinMax_V": 5.25,
+  "ambientMax_C": 65,
+  "simultaneous": true,
+  "regulator": {
+    "ref": "U1",
+    "seriesOhm": 0.85,
+    "outputAux_mA": 18.5,
+    "ground_mA": 11,
+    "tjMin_C": -40,
+    "tjMax_C": 125,
+    "thetaJA_C_W": 65,
+    "thetaSource": "datasheet"
+  },
+  "pinout": {
+    "J2": {
+      "1": "5V",
+      "2": "3V3",
+      "3": "GND"
+    }
+  },
+  "indicators": {
+    "D1": "5V",
+    "D2": "3V3"
+  }
+}
+~~~
+
+- 03 和 04 共用下方八个基础字段。internalMax_mA 已含板上输出负载 outputAux_mA、地电流 ground_mA 和其余板内支路，外载另计。seriesOhm 为板端到稳压器的串联路径假设，不重复扣线损。也可用 pathDrop_V 直接指定路径压降，两项互斥。可将 outputMin_V、outputMax_V 填入 regulator，分别按输出下沿评估耗散、上沿评估稳压余量，默认均取 3.3 V。支持已识别的 USB-C 直通与串联保护路径。按精确版本、负载与结温查压差，热损耗用最高输入，thetaSource 可取 scenario、evaluation、datasheet。铜面积与示例热阻不能证明实板连续能力。
+- 05 逐端核回路与极性。AMS1117-3.3 和 TLV755P 的判据分开。TI 只核已收录的 DBV 和 DRV，EN 接 IN，DRV 裸露焊盘接地。可附 `"capacitors":{"C1":{"mpn":"CL21A106KAYNNNE","bias_V":5.25,"tempMin_C":-40,"tempMax_C":85,"biasRetention":0.6,"tempRetention":0.9}}`。各保留率在 0 到 1 之间，另扣初始容差。只试算指定温区覆盖最高环境温度时的单件值。须另查实际器件温度、偏压曲线、老化与 ESR。
+- 06 按完整脚号和网络名核外部约定。顶层邻近文字仅供比对。LED 限已核型号和独立高侧串阻，按固定 VF 范围试算。接线符合也要复核实物极性、曲线和功耗。资料冲突或工况改变后重新检查。
+
+## M12.2 已有能力
+
+- 摆件前用 layout 查板边，布线后用 routing 查地孔，导出后用 delivery 查 BOM。确认屏蔽要求时传 `banyu_design_review({"delivery":"exports","shield_stitching":true})`，未知时省略该参数。不会批准删孔。
+- 09 限同版双层正极性铜、直线板框与公制绝对坐标 PTH。坐标为保存版原点，右下为正，单位 mm。仅在固定铜面试断层间连接。地脚中心 3 mm 内优先保留，距边不超过 2 mm 且距最近地脚至少 4 mm 才列精简复核候选。这是筛选参数，须再核阻抗、回流和屏蔽。
+- MECH 限顶面 HRO TYPE-C-31-M-12 指定封装与矩形板，比较沿插拔方向的双孔距边与厂图推荐值。未传 delivery 时限保存版。插合须实测。
+- TABLE 回读清单内 bom/BOM.csv、bom/BOM.xlsx、bom/BOM_utf8.csv、manufacturing/pick_and_place.csv 和同名 xlsx。原生 CSV 限 UTF-16 制表符，UTF-8 版用逗号。位置表按原生 Y 向上、mm 与角度核对。混装需另核钢网和贴片过滤。缺件或不同版的证据不沿用。
+
+保留 14 个只读工具及 M11 的调用方式。知识结果在 `knowledge`，不计入原几何 `total`。先看 `conflicts` 与 `unresolved`。风险等级表示该类问题潜在影响，判定状态另列。相符只覆盖列出的事实。不会认证资料来源、批准制造或自动执行 CLI。
+
+- 选型前用 `banyu_design_guide({"stage":"schematic","task":"USB-C","role":"sink","mpn":"TYPE-C-31-M-12"})`。可选 footprint 为完整封装名，最多给三个问题。无匹配时查原厂页表，不借近似型号。
+- 仅有图页时用 `banyu_design_review({"sheet":"sch/P1.esch2","chinese_frames":true})`。sheet 单独读取，不绑定工程。缺整页渲染时只能列图元和离线符号疑点。
+- 绑定保存版后，示例 `banyu_design_review({"delivery":"exports","usb_role":"sink-discrete-no-detect","chinese_frames":true,"power_case":"load.json"})`。只传用户指定的工作区相对路径和已确认条件。可省略任何字段。分立受电仅支持已核型号和无电流识别方案，控制器用 sink-ic，供电端用 source。只读取保存的 PCB 焊盘网络及对应原理图属性，未证明实物导通。
+- delivery 内 verification/final_verification_summary.json 的 filesSha256 应逐一匹配工程文件相对路径及 SHA-256。deliverables 下 manufacturing/gerber.zip、schematic/schematic.png 用 bytes 及 sha256 关联。存在该索引时按旧版格式核验，未提供的项目保留缺证。缺少索引时按上文工程 ZIP 流程核验。清单一致不证明来源，忽略其中自述的 ERC、DRC 或通过结论。正极性同侧 Gerber 名义求交，位置单位 mm，命中及近邻各最多展示 12 项，标注为位置候选。独立空层待核，不保证制造间隙。改版后重绑、重导、重查。
+- power_case 仅作双路同时供电的条件演算。示例 `{"rail5_mA":110,"rail3_mA":125,"internalMax_mA":15,"sourceMin_mA":300,"ambientMax_C":40,"vinMin_V":4.75,"vinMax_V":5.25,"simultaneous":true}`。预算余量 50 mA，持续能力仍未核实。不能传入审批、通过或实测结论。
+
+## 新建与审查
+
+- 制定方案前调用 `banyu_design_guide`，无需已有工程。按需要指定 `stage` 为 `plan`、`schematic`、`layout`、`routing`、`delivery` 或 `cli`；最后一项可在没有 Prompt 面板的客户端直接获取 CLI 指引。指导不是检查结果。
+- 设计值、引脚或 CLI 参数不明时调用 `banyu_design_guide({"stage":"uncertain"})`。先列依据、条件和缺口，暂停依赖未知值的操作。服务还提供两个静态资源 `banyu://design/cli` 和 `banyu://design/workflow`，客户端不支持资源时直接用工具。
+- 布局或布线保存后，以 `banyu_open_project` 重新绑定指定版本，确认返回 `bound`，再调用 `banyu_design_review`。可用随包 `copies/baseline` 复现一个独立直角。返回定位使用 EPCB2 原始 mil 坐标。每次改动后重新绑定，不复用旧结果。
+- 几何检查覆盖普通顶面直角矩形和直边多边形贴片焊盘与过孔钻孔、邻件顶丝印直线笔画的相交，以及同网同层恰好两条共享端点的直角。查看 `coverage` 和 `unchecked`；不能替代 Gerber、文字碰撞、原生检查和实物验证。
+- `schematicDrawing` 只统计原理图页上的独立图形线索。`no_separate_graphics` 表示没找到独立图形，不能把模板内图框、标题文字或电气导线当作功能框。仍须查看导出图，逐区检查符号与文字。
+- `reference` 仅传用户指定资料在工作区中的相对路径。支持整行“尺寸不超过 35×25 mm”“最大板宽 10 mm”“R1 = 5.1 kΩ”等。按 `page`、`start` 读最多 40 行，按 `parameterEvidence.source.nextStart` 翻页。阻值只与原理图唯一位号的 Value 比对，不能推断实际电阻、器件额定值或工况。
+- `available` 只是读取成功。`parameterEvidence` 的 `conflict` 须先解决，`partial` 仍有未核实项或未覆盖页行，`compared` 也仅指当前可解析项目。资料真伪、OCR、电压等不得自证。未提供资料时为 `not_provided`，不能用自己编的资料或自报通过字段补证。两个新工具拒绝未知参数。
+
+## 其他 stdio 客户端
+
+解压 ZIP 后在解压目录创建虚拟环境并安装明确列出的依赖。下例中的 `$py` 是上文选定的 Python 3.12。
+
+```powershell
+& $py -m venv .venv
+& .\.venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-dsh.txt
+& .\.venv\Scripts\python.exe -m pip check
+```
+
+按客户端的 stdio 配置方式设置 `command` 为解压目录的 `.venv\Scripts\python.exe` 绝对路径。设置 `args` 为 `["-I","-B","-X","utf8","<解压目录绝对路径>/src/banyu/stdio.py","--workspace","<工作区绝对路径>"]`，如有 `cwd` 则填解压目录绝对路径。首次试用使用解压目录下的 `examples/synthetic` 作为工作区。重启服务后，在客户端实际执行 `banyu_list_projects`。
+
+## 三个随包案例
+
+案例都是自制合成保存数据，供只读查询和复核。案例通过不代表嘉立创EDA可打开，也不代表真实 ERC、DRC 或制造通过。每个案例可从新会话独立执行。记录客户端、日期、耗时、工具参数和结果。修改实验用另存的副本。
+
+| 案例 | 请求或工具调用 | 核对结果 |
+| --- | --- | --- |
+| 1. 查板 | 绑定 `copies/baseline`，调用 `banyu_project_overview`，再查 J1 各引脚。 | 5 件器件，J1.1 为 `5V_IN`，J1.2 为 `3V3_IN`，J1.3 为 `GND`。找不到工程时先检查服务工作区。 |
+| 2. 比较改版 | 规格只允许把顶层 5 V 电源进线由 6 mil 加宽到 10 mil。分别绑定 `copies/widen-5v` 和 `copies/wrong-5v`，每次调用 `banyu_changes({"baseline":"copies/baseline"})`。 | 正例只涉及 `trace-5v-feed`。错例改了 `trace-3v3-feed`，同时漏改 5 V。分别用 `banyu_inspect_verification({"track_baseline":"copies/baseline"})` 可查看原下限和现下限，线宽本身合规的错支路仍应拒绝。 |
+| 3. 交付复核 | 绑定 `delivery/valid/project`，调用 `banyu_inspect_verification({"manifest":"delivery/valid/manifest.json"})`。再用同样方法核对 `delivery/wrong-branch/project` 和同目录交付清单。 | 正例应返回 `consistent`，错支路应拦截，即使随包合成 DRC 记录为零。核对 `fabricationApproved`，两例均为 false。 |
+
+## 接手你自己的工程
+
+把获授权的完整文件夹工程复制进单独的工作区，保留 `.eprj3` 与所有配套目录。改版时另存原版和候选，先确认身份、尺寸单位、规则、改动目标、保护对象与允许的动作。新建时先确认供电、连接器针脚、安装尺寸、器件来源和验收工况。可从以下要求起步。
+
+> 在空的试用工作区规划一块 5 V 供电的 LED 指示板。先向我确认输入接口、极性、板尺寸和限制，确认后再调用官方 CLI 另存可编辑工程并复验。
+
+> 将原版复制到隔离目录，只将我指定的顶层 5 V 支路从 6 mil 改成 10 mil，保留 3.3 V、规则和其它几何。请先读回对象并核对授权，再执行改动。
+
+查看[原生 CLI 操作流程](tools/M8-CLI直接操作流程.md)及[交付清单格式](docs/verification-format.md)。按[原生复验说明](docs/native-trial.md)准备环境。使用自己的授权输入及现场导出进行两轮 ERC、严格 DRC、网表、BOM 和范围检查。保存、关闭、重开并复核，交付原理图、PCB、BOM 及报告。每次工程落盘变化后重新绑定。原生线宽历史记录的高级交叉校验需要外部源码中的 `experiments/omp-base/check_m10_drc.py` 及其依赖，如需运行请从对应板语源码版本取得。随包的保存版线宽比较可单独运行。
+
+## 切换、升级与移除
+
+- 切换工作区时用同一个 ZIP 重新运行 `--install --workspace <绝对路径>`。重复安装同版本和同目录会沿用现有注册。随后执行 `--check`，重启客户端并实际查工程。
+- 工作区丢失时先恢复目录，或指定新的已存在目录重新安装。依赖安装报错时保留原配置，恢复网络并重跑相同命令。工具未出现时先核对 profile、`DSH_HOME` 和客户端诊断，再重启客户端。未检测到 CLI 或缺少库时仍可查随包合成数据，等待原生环境补齐后再做工程改动。
+- DSH 受管注册标识沿用 `mcp-banyu-m7`，安装在 `DSH_HOME/mcp/banyu-m8/<ZIP 摘要前缀>`。升级时用新 ZIP 安装并保留旧 ZIP，回退时用旧 ZIP 重跑安装，指定原 profile 和工作区。脚本遇到手工同名条目或编辑过的受管段会停下。请在本机核对，再处理冲突。
+- 用当前已注册版本的 ZIP 执行 `--remove --profile desktop`，只移除受管注册段。配置修改前会建立同目录 `.bak`。安装文件、试用目录、工程和备份保留在原处。需要恢复历史配置时先对比备份与当前补丁，保留其他插件的后续修改。

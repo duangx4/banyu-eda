@@ -1,0 +1,109 @@
+{
+  "request": "Only 5V feed to 10 mil",
+  "confirmed": true,
+  "baseline": "original",
+  "baseProjectSha256": "2ae9296b9078a887c58ddaa55b74ca297810c831baea8cb50c73abd8b60366bb",
+  "parts": {
+    "J1": {
+      "pins": {
+        "1": "5V_IN",
+        "2": "3V3_IN",
+        "3": "GND"
+      },
+      "bom": {
+        "Manufacturer": "fixture",
+        "Manufacturer Part": "fixture-J1",
+        "Supplier Part": "test-J1",
+        "Footprint": "fixture-connector",
+        "Value": "Power input"
+      }
+    },
+    "R1": {
+      "pins": {
+        "1": "5V_IN",
+        "2": "LED_5V_A"
+      },
+      "bom": {
+        "Manufacturer": "fixture",
+        "Manufacturer Part": "fixture-R1",
+        "Supplier Part": "test-R1",
+        "Footprint": "fixture-resistor",
+        "Value": "1 kΩ"
+      }
+    },
+    "D1": {
+      "pins": {
+        "1": "LED_5V_A",
+        "2": "GND"
+      },
+      "bom": {
+        "Manufacturer": "fixture",
+        "Manufacturer Part": "fixture-D1",
+        "Supplier Part": "test-D1",
+        "Footprint": "fixture-led",
+        "Value": "Fixture amber LED"
+      }
+    },
+    "R2": {
+      "pins": {
+        "1": "3V3_IN",
+        "2": "LED_3V3_A"
+      },
+      "bom": {
+        "Manufacturer": "fixture",
+        "Manufacturer Part": "fixture-R2",
+        "Supplier Part": "test-R2",
+        "Footprint": "fixture-resistor",
+        "Value": "680 Ω"
+      }
+    },
+    "D2": {
+      "pins": {
+        "1": "LED_3V3_A",
+        "2": "GND"
+      },
+      "bom": {
+        "Manufacturer": "fixture",
+        "Manufacturer Part": "fixture-D2",
+        "Supplier Part": "test-D2",
+        "Footprint": "fixture-led",
+        "Value": "Fixture green LED"
+      }
+    }
+  },
+  "allowed": [
+    {
+      "group": "traces",
+      "document": "pcb",
+      "kind": "LINE",
+      "id": "trace-5v-feed",
+      "fields": [
+        "width"
+      ],
+      "before": {
+        "startX": 80,
+        "startY": 80,
+        "endX": 180,
+        "endY": 80,
+        "width": 6,
+        "netName": "5V_IN",
+        "layerId": 1,
+        "locked": false
+      },
+      "after": {
+        "startX": 80,
+        "startY": 80,
+        "endX": 180,
+        "endY": 80,
+        "width": 10,
+        "netName": "5V_IN",
+        "layerId": 1,
+        "locked": false
+      },
+      "net": "5V_IN",
+      "layer": 1,
+      "beforeMil": 6,
+      "afterMil": 10
+    }
+  ]
+}

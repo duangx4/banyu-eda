@@ -1,0 +1,66 @@
+{"type":"DOCHEAD","ticket":1}||{"docType":"FOOTPRINT","uuid":"fixture-connector"}|
+{"type":"META","ticket":2,"id":"META"}||{"title":"fixture-connector"}|
+{"type":"POLY","ticket":3,"id":"body"}||{"layerId":48,"path":[-12,-12,"L",12,-12,12,332,-12,332,-12,-12]}|
+{"type":"PAD","ticket":4,"id":"pad-1"}||{"centerX":0,"centerY":0,"num":"1","layerId":1,"padAngle":0,"defaultPad":{"padType":"RECT","width":18,"height":18}}|
+{"type":"PAD","ticket":5,"id":"pad-2"}||{"centerX":0,"centerY":160,"num":"2","layerId":1,"padAngle":0,"defaultPad":{"padType":"RECT","width":18,"height":18}}|
+{"type":"PAD","ticket":6,"id":"pad-3"}||{"centerX":0,"centerY":320,"num":"3","layerId":1,"padAngle":0,"defaultPad":{"padType":"RECT","width":18,"height":18}}|
+{"type":"DOCHEAD","ticket":7}||{"docType":"FOOTPRINT","uuid":"fixture-resistor"}|
+{"type":"META","ticket":8,"id":"META"}||{"title":"fixture-resistor"}|
+{"type":"POLY","ticket":9,"id":"body"}||{"layerId":48,"path":[-32,-12,"L",32,-12,32,12,-32,12,-32,-12]}|
+{"type":"PAD","ticket":10,"id":"pad-1"}||{"centerX":-20,"centerY":0,"num":"1","layerId":1,"padAngle":0,"defaultPad":{"padType":"RECT","width":18,"height":18}}|
+{"type":"PAD","ticket":11,"id":"pad-2"}||{"centerX":20,"centerY":0,"num":"2","layerId":1,"padAngle":0,"defaultPad":{"padType":"RECT","width":18,"height":18}}|
+{"type":"DOCHEAD","ticket":12}||{"docType":"FOOTPRINT","uuid":"fixture-led"}|
+{"type":"META","ticket":13,"id":"META"}||{"title":"fixture-led"}|
+{"type":"POLY","ticket":14,"id":"body"}||{"layerId":48,"path":[-32,-12,"L",32,-12,32,12,-32,12,-32,-12]}|
+{"type":"PAD","ticket":15,"id":"pad-1"}||{"centerX":-20,"centerY":0,"num":"1","layerId":1,"padAngle":0,"defaultPad":{"padType":"RECT","width":18,"height":18}}|
+{"type":"PAD","ticket":16,"id":"pad-2"}||{"centerX":20,"centerY":0,"num":"2","layerId":1,"padAngle":0,"defaultPad":{"padType":"RECT","width":18,"height":18}}|
+{"type":"DOCHEAD","ticket":17}||{"docType":"PCB","uuid":"m11-pcb"}|
+{"type":"META","ticket":18,"id":"META"}||{"title":"Indicators"}|
+{"type":"LAYER","ticket":19,"id":"[\"LAYER\",1]"}||{"layerType":"TOP","layerName":"Top Layer","use":true,"locked":false}|
+{"type":"LAYER","ticket":20,"id":"[\"LAYER\",2]"}||{"layerType":"BOTTOM","layerName":"Bottom Layer","use":true,"locked":false}|
+{"type":"LAYER","ticket":21,"id":"[\"LAYER\",11]"}||{"layerType":"BOARDOUTLINE","layerName":"Board Outline","use":true,"locked":false}|
+{"type":"POLY","ticket":22,"id":"board-outline"}||{"layerId":11,"path":[0,0,"L",450,0,450,460,0,460,0,0]}|
+{"type":"RULE","ticket":23,"id":"[\"RULE\",\"TRACK\",\"Synthetic default\"]"}||{"ruleState":"DEFAULT","ruleContext":{"unit":"mm","track":{"isOpen":true,"content":[{"layerId":1,"stroMin":5,"stroDef":6,"stroMax":20}]}}}|
+{"type":"NET","ticket":24,"id":"[\"NET\",\"3V3_IN\"]"}||{"netName":"3V3_IN"}|
+{"type":"NET","ticket":25,"id":"[\"NET\",\"5V_IN\"]"}||{"netName":"5V_IN"}|
+{"type":"NET","ticket":26,"id":"[\"NET\",\"GND\"]"}||{"netName":"GND"}|
+{"type":"NET","ticket":27,"id":"[\"NET\",\"LED_3V3_A\"]"}||{"netName":"LED_3V3_A"}|
+{"type":"NET","ticket":28,"id":"[\"NET\",\"LED_5V_A\"]"}||{"netName":"LED_5V_A"}|
+{"type":"COMPONENT","ticket":29,"id":"pcb-J1"}||{"layerId":1,"locked":true,"x":80,"y":80,"angle":0}|
+{"type":"ATTR","ticket":30,"id":"pcb-J1-Designator"}||{"parentId":"pcb-J1","key":"Designator","value":"J1"}|
+{"type":"ATTR","ticket":31,"id":"pcb-J1-Footprint"}||{"parentId":"pcb-J1","key":"Footprint","value":"fixture-connector"}|
+{"type":"ATTR","ticket":32,"id":"pcb-J1-Value"}||{"parentId":"pcb-J1","key":"Value","value":"Power input"}|
+{"type":"PAD_NET","ticket":33,"id":"[\"PAD_NET\",\"pcb-J1\",\"1\",\"pad-1\"]"}||{"padNet":"5V_IN"}|
+{"type":"PAD_NET","ticket":34,"id":"[\"PAD_NET\",\"pcb-J1\",\"2\",\"pad-2\"]"}||{"padNet":"3V3_IN"}|
+{"type":"PAD_NET","ticket":35,"id":"[\"PAD_NET\",\"pcb-J1\",\"3\",\"pad-3\"]"}||{"padNet":"GND"}|
+{"type":"COMPONENT","ticket":36,"id":"pcb-R1"}||{"layerId":1,"locked":false,"x":200,"y":80,"angle":0}|
+{"type":"ATTR","ticket":37,"id":"pcb-R1-Designator"}||{"parentId":"pcb-R1","key":"Designator","value":"R1"}|
+{"type":"ATTR","ticket":38,"id":"pcb-R1-Footprint"}||{"parentId":"pcb-R1","key":"Footprint","value":"fixture-resistor"}|
+{"type":"ATTR","ticket":39,"id":"pcb-R1-Value"}||{"parentId":"pcb-R1","key":"Value","value":"1 kΩ"}|
+{"type":"PAD_NET","ticket":40,"id":"[\"PAD_NET\",\"pcb-R1\",\"1\",\"pad-1\"]"}||{"padNet":"5V_IN"}|
+{"type":"PAD_NET","ticket":41,"id":"[\"PAD_NET\",\"pcb-R1\",\"2\",\"pad-2\"]"}||{"padNet":"LED_5V_A"}|
+{"type":"COMPONENT","ticket":42,"id":"pcb-D1"}||{"layerId":1,"locked":false,"x":360,"y":80,"angle":0}|
+{"type":"ATTR","ticket":43,"id":"pcb-D1-Designator"}||{"parentId":"pcb-D1","key":"Designator","value":"D1"}|
+{"type":"ATTR","ticket":44,"id":"pcb-D1-Footprint"}||{"parentId":"pcb-D1","key":"Footprint","value":"fixture-led"}|
+{"type":"ATTR","ticket":45,"id":"pcb-D1-Value"}||{"parentId":"pcb-D1","key":"Value","value":"Fixture amber LED"}|
+{"type":"PAD_NET","ticket":46,"id":"[\"PAD_NET\",\"pcb-D1\",\"1\",\"pad-1\"]"}||{"padNet":"LED_5V_A"}|
+{"type":"PAD_NET","ticket":47,"id":"[\"PAD_NET\",\"pcb-D1\",\"2\",\"pad-2\"]"}||{"padNet":"GND"}|
+{"type":"COMPONENT","ticket":48,"id":"pcb-R2"}||{"layerId":1,"locked":false,"x":200,"y":240,"angle":0}|
+{"type":"ATTR","ticket":49,"id":"pcb-R2-Designator"}||{"parentId":"pcb-R2","key":"Designator","value":"R2"}|
+{"type":"ATTR","ticket":50,"id":"pcb-R2-Footprint"}||{"parentId":"pcb-R2","key":"Footprint","value":"fixture-resistor"}|
+{"type":"ATTR","ticket":51,"id":"pcb-R2-Value"}||{"parentId":"pcb-R2","key":"Value","value":"680 Ω"}|
+{"type":"PAD_NET","ticket":52,"id":"[\"PAD_NET\",\"pcb-R2\",\"1\",\"pad-1\"]"}||{"padNet":"3V3_IN"}|
+{"type":"PAD_NET","ticket":53,"id":"[\"PAD_NET\",\"pcb-R2\",\"2\",\"pad-2\"]"}||{"padNet":"LED_3V3_A"}|
+{"type":"COMPONENT","ticket":54,"id":"pcb-D2"}||{"layerId":1,"locked":false,"x":360,"y":240,"angle":0}|
+{"type":"ATTR","ticket":55,"id":"pcb-D2-Designator"}||{"parentId":"pcb-D2","key":"Designator","value":"D2"}|
+{"type":"ATTR","ticket":56,"id":"pcb-D2-Footprint"}||{"parentId":"pcb-D2","key":"Footprint","value":"fixture-led"}|
+{"type":"ATTR","ticket":57,"id":"pcb-D2-Value"}||{"parentId":"pcb-D2","key":"Value","value":"Fixture green LED"}|
+{"type":"PAD_NET","ticket":58,"id":"[\"PAD_NET\",\"pcb-D2\",\"1\",\"pad-1\"]"}||{"padNet":"LED_3V3_A"}|
+{"type":"PAD_NET","ticket":59,"id":"[\"PAD_NET\",\"pcb-D2\",\"2\",\"pad-2\"]"}||{"padNet":"GND"}|
+{"type":"LINE","ticket":60,"id":"trace-5v-feed"}||{"startX":80,"startY":80,"endX":180,"endY":80,"width":10,"netName":"5V_IN","layerId":1,"locked":false}|
+{"type":"LINE","ticket":61,"id":"trace-3v3-feed"}||{"startX":80,"startY":240,"endX":180,"endY":240,"width":6,"netName":"3V3_IN","layerId":1,"locked":false}|
+{"type":"LINE","ticket":62,"id":"trace-5v-anode"}||{"startX":220,"startY":80,"endX":340,"endY":80,"width":8,"netName":"LED_5V_A","layerId":1,"locked":false}|
+{"type":"LINE","ticket":63,"id":"trace-3v3-anode"}||{"startX":220,"startY":240,"endX":340,"endY":240,"width":8,"netName":"LED_3V3_A","layerId":1,"locked":false}|
+{"type":"LINE","ticket":64,"id":"trace-return-upper"}||{"startX":380,"startY":80,"endX":380,"endY":240,"width":8,"netName":"GND","layerId":1,"locked":false}|
+{"type":"LINE","ticket":65,"id":"trace-return-lower"}||{"startX":380,"startY":240,"endX":380,"endY":400,"width":8,"netName":"GND","layerId":1,"locked":false}|
+{"type":"LINE","ticket":66,"id":"trace-return-locked"}||{"startX":380,"startY":400,"endX":80,"endY":400,"width":8,"netName":"GND","layerId":1,"locked":true}|

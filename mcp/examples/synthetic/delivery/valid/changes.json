@@ -1,0 +1,40 @@
+{
+  "projectSha256": "4268b41972f862b0db7faffe3d400a920cccb2c83b6a6f727d2e842d34f94d17",
+  "baseProjectSha256": "2ae9296b9078a887c58ddaa55b74ca297810c831baea8cb50c73abd8b60366bb",
+  "unresolvedFiles": [],
+  "changes": [
+    {
+      "group": "traces",
+      "document": "pcb",
+      "kind": "LINE",
+      "id": "trace-5v-feed",
+      "fields": [
+        "width"
+      ],
+      "before": {
+        "startX": 80,
+        "startY": 80,
+        "endX": 180,
+        "endY": 80,
+        "width": 6,
+        "netName": "5V_IN",
+        "layerId": 1,
+        "locked": false
+      },
+      "after": {
+        "startX": 80,
+        "startY": 80,
+        "endX": 180,
+        "endY": 80,
+        "width": 10,
+        "netName": "5V_IN",
+        "layerId": 1,
+        "locked": false
+      },
+      "net": "5V_IN",
+      "layer": 1,
+      "beforeMil": 6,
+      "afterMil": 10
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "banyu.delivery.v1",
+  "runId": "synthetic-only",
+  "cliVersion": "synthetic-no-eda",
+  "operation": "revise",
+  "projectSha256": "b21f11adcb3d6a785a774c4483b81c0c697e8d42e91080b77ed55d147d7a2a1b",
+  "pcbSha256": "7c2810eb155058d953dfc5be28f39ee9cc3829339718982f6d7e958e3204df23",
+  "identity": {
+    "boardId": "m11-board",
+    "pcbId": "m11-pcb",
+    "schematicId": "m11-schematic",
+    "sheetId": "m11-sheet"
+  },
+  "evidence": {
+    "README.md": "7c77536df8164f422abe9bba969ca3aeb18e1581abf61342d195745253302716",
+    "changes.json": "a1d37e4034992c4d2b2047de839a653cd051de947a6560206dd62bf9b2cb3849",
+    "checks/first/BOM.csv": "39943d777783f628bc813a647e480ff94abd9f22c7a05081c7ac56e399acc8c8",
+    "checks/first/pcb.json": "3d23a18dc0dbacfe1c7b92cc14a8c60cafc5dc87b093575eb5b33ec066da0a3f",
+    "checks/first/report.json": "356478edb8ae1c26bf2489117f517d5cef1d2d68fe8a44b6b23b083281e4368b",
+    "checks/first/sch.json": "3d23a18dc0dbacfe1c7b92cc14a8c60cafc5dc87b093575eb5b33ec066da0a3f",
+    "checks/first/session.json": "1a86a9495ff47605766af4a8d76f14455554ba009395d184c15810780c77dd18",
+    "checks/reopen/BOM.csv": "39943d777783f628bc813a647e480ff94abd9f22c7a05081c7ac56e399acc8c8",
+    "checks/reopen/pcb.json": "3d23a18dc0dbacfe1c7b92cc14a8c60cafc5dc87b093575eb5b33ec066da0a3f",
+    "checks/reopen/report.json": "89eeee8915848d6b29270f3c97f95793438489094ad3e93b95c143c6b7f18cef",
+    "checks/reopen/sch.json": "3d23a18dc0dbacfe1c7b92cc14a8c60cafc5dc87b093575eb5b33ec066da0a3f",
+    "checks/reopen/session.json": "eb3e8223699102ed048bd14aa49f4d769ce197f1b298cfd2cb152b09b443d36e",
+    "reports/BOM.csv": "39943d777783f628bc813a647e480ff94abd9f22c7a05081c7ac56e399acc8c8",
+    "reports/review.md": "50a1f7b756563ead93147eaf5eae60b1c02aa4d5d550758b17aafd86f644c939",
+    "spec.json": "aece545d067793440f083525d87dd8c6b7e3c7c7d24118d56716bf9d4a24f26c"
+  }
+}

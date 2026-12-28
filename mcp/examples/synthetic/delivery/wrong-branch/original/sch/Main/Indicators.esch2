@@ -1,0 +1,72 @@
+{"type":"DOCHEAD","ticket":1}||{"docType":"SYMBOL","uuid":"symbol-fixture-connector"}|
+{"type":"META","ticket":2,"id":"META"}||{"title":"symbol-fixture-connector"}|
+{"type":"PART","ticket":3,"id":"symbol-fixture-connector.1"}||{"title":"symbol-fixture-connector.1"}|
+{"type":"PIN","ticket":4,"id":"pin-1"}||{"partId":"symbol-fixture-connector.1","x":0,"y":0,"length":10,"rotation":0,"yAxisDirection":"up"}|
+{"type":"ATTR","ticket":5,"id":"pin-1-number"}||{"parentId":"pin-1","key":"Pin Number","value":"1"}|
+{"type":"PIN","ticket":6,"id":"pin-2"}||{"partId":"symbol-fixture-connector.1","x":0,"y":-160,"length":10,"rotation":0,"yAxisDirection":"up"}|
+{"type":"ATTR","ticket":7,"id":"pin-2-number"}||{"parentId":"pin-2","key":"Pin Number","value":"2"}|
+{"type":"PIN","ticket":8,"id":"pin-3"}||{"partId":"symbol-fixture-connector.1","x":0,"y":-320,"length":10,"rotation":0,"yAxisDirection":"up"}|
+{"type":"ATTR","ticket":9,"id":"pin-3-number"}||{"parentId":"pin-3","key":"Pin Number","value":"3"}|
+{"type":"DOCHEAD","ticket":10}||{"docType":"SYMBOL","uuid":"symbol-fixture-resistor"}|
+{"type":"META","ticket":11,"id":"META"}||{"title":"symbol-fixture-resistor"}|
+{"type":"PART","ticket":12,"id":"symbol-fixture-resistor.1"}||{"title":"symbol-fixture-resistor.1"}|
+{"type":"PIN","ticket":13,"id":"pin-1"}||{"partId":"symbol-fixture-resistor.1","x":-20,"y":0,"length":10,"rotation":0,"yAxisDirection":"up"}|
+{"type":"ATTR","ticket":14,"id":"pin-1-number"}||{"parentId":"pin-1","key":"Pin Number","value":"1"}|
+{"type":"PIN","ticket":15,"id":"pin-2"}||{"partId":"symbol-fixture-resistor.1","x":20,"y":0,"length":10,"rotation":180,"yAxisDirection":"up"}|
+{"type":"ATTR","ticket":16,"id":"pin-2-number"}||{"parentId":"pin-2","key":"Pin Number","value":"2"}|
+{"type":"DOCHEAD","ticket":17}||{"docType":"SYMBOL","uuid":"symbol-fixture-led"}|
+{"type":"META","ticket":18,"id":"META"}||{"title":"symbol-fixture-led"}|
+{"type":"PART","ticket":19,"id":"symbol-fixture-led.1"}||{"title":"symbol-fixture-led.1"}|
+{"type":"PIN","ticket":20,"id":"pin-1"}||{"partId":"symbol-fixture-led.1","x":-20,"y":0,"length":10,"rotation":0,"yAxisDirection":"up"}|
+{"type":"ATTR","ticket":21,"id":"pin-1-number"}||{"parentId":"pin-1","key":"Pin Number","value":"1"}|
+{"type":"PIN","ticket":22,"id":"pin-2"}||{"partId":"symbol-fixture-led.1","x":20,"y":0,"length":10,"rotation":180,"yAxisDirection":"up"}|
+{"type":"ATTR","ticket":23,"id":"pin-2-number"}||{"parentId":"pin-2","key":"Pin Number","value":"2"}|
+{"type":"DOCHEAD","ticket":24}||{"docType":"SCH_PAGE","uuid":"m11-sheet"}|
+{"type":"META","ticket":25,"id":"META"}||{"title":"Indicators","schematic":"m11-schematic"}|
+{"type":"CANVAS","ticket":26,"id":"CANVAS"}||{"originX":0,"originY":0,"yAxisDirection":"up"}|
+{"type":"COMPONENT","ticket":27,"id":"sch-J1"}||{"partId":"symbol-fixture-connector.1","x":80,"y":-80,"rotation":0,"isMirror":false,"yAxisDirection":"up"}|
+{"type":"ATTR","ticket":28,"id":"sch-J1-Designator"}||{"parentId":"sch-J1","key":"Designator","value":"J1"}|
+{"type":"ATTR","ticket":29,"id":"sch-J1-Symbol"}||{"parentId":"sch-J1","key":"Symbol","value":"symbol-fixture-connector"}|
+{"type":"ATTR","ticket":30,"id":"sch-J1-Footprint"}||{"parentId":"sch-J1","key":"Footprint","value":"fixture-connector"}|
+{"type":"ATTR","ticket":31,"id":"sch-J1-Value"}||{"parentId":"sch-J1","key":"Value","value":"Power input"}|
+{"type":"COMPONENT","ticket":32,"id":"sch-R1"}||{"partId":"symbol-fixture-resistor.1","x":200,"y":-80,"rotation":0,"isMirror":false,"yAxisDirection":"up"}|
+{"type":"ATTR","ticket":33,"id":"sch-R1-Designator"}||{"parentId":"sch-R1","key":"Designator","value":"R1"}|
+{"type":"ATTR","ticket":34,"id":"sch-R1-Symbol"}||{"parentId":"sch-R1","key":"Symbol","value":"symbol-fixture-resistor"}|
+{"type":"ATTR","ticket":35,"id":"sch-R1-Footprint"}||{"parentId":"sch-R1","key":"Footprint","value":"fixture-resistor"}|
+{"type":"ATTR","ticket":36,"id":"sch-R1-Value"}||{"parentId":"sch-R1","key":"Value","value":"1 kΩ"}|
+{"type":"COMPONENT","ticket":37,"id":"sch-D1"}||{"partId":"symbol-fixture-led.1","x":360,"y":-80,"rotation":0,"isMirror":false,"yAxisDirection":"up"}|
+{"type":"ATTR","ticket":38,"id":"sch-D1-Designator"}||{"parentId":"sch-D1","key":"Designator","value":"D1"}|
+{"type":"ATTR","ticket":39,"id":"sch-D1-Symbol"}||{"parentId":"sch-D1","key":"Symbol","value":"symbol-fixture-led"}|
+{"type":"ATTR","ticket":40,"id":"sch-D1-Footprint"}||{"parentId":"sch-D1","key":"Footprint","value":"fixture-led"}|
+{"type":"ATTR","ticket":41,"id":"sch-D1-Value"}||{"parentId":"sch-D1","key":"Value","value":"Fixture amber LED"}|
+{"type":"COMPONENT","ticket":42,"id":"sch-R2"}||{"partId":"symbol-fixture-resistor.1","x":200,"y":-240,"rotation":0,"isMirror":false,"yAxisDirection":"up"}|
+{"type":"ATTR","ticket":43,"id":"sch-R2-Designator"}||{"parentId":"sch-R2","key":"Designator","value":"R2"}|
+{"type":"ATTR","ticket":44,"id":"sch-R2-Symbol"}||{"parentId":"sch-R2","key":"Symbol","value":"symbol-fixture-resistor"}|
+{"type":"ATTR","ticket":45,"id":"sch-R2-Footprint"}||{"parentId":"sch-R2","key":"Footprint","value":"fixture-resistor"}|
+{"type":"ATTR","ticket":46,"id":"sch-R2-Value"}||{"parentId":"sch-R2","key":"Value","value":"680 Ω"}|
+{"type":"COMPONENT","ticket":47,"id":"sch-D2"}||{"partId":"symbol-fixture-led.1","x":360,"y":-240,"rotation":0,"isMirror":false,"yAxisDirection":"up"}|
+{"type":"ATTR","ticket":48,"id":"sch-D2-Designator"}||{"parentId":"sch-D2","key":"Designator","value":"D2"}|
+{"type":"ATTR","ticket":49,"id":"sch-D2-Symbol"}||{"parentId":"sch-D2","key":"Symbol","value":"symbol-fixture-led"}|
+{"type":"ATTR","ticket":50,"id":"sch-D2-Footprint"}||{"parentId":"sch-D2","key":"Footprint","value":"fixture-led"}|
+{"type":"ATTR","ticket":51,"id":"sch-D2-Value"}||{"parentId":"sch-D2","key":"Value","value":"Fixture green LED"}|
+{"type":"WIRE","ticket":52,"id":"wire-trace-5v-feed"}||{"locked":false}|
+{"type":"LINE","ticket":53,"id":"segment-trace-5v-feed"}||{"lineGroup":"wire-trace-5v-feed","startX":80,"startY":-80,"endX":180,"endY":-80,"yAxisDirection":"up"}|
+{"type":"ATTR","ticket":54,"id":"net-trace-5v-feed"}||{"parentId":"wire-trace-5v-feed","key":"NET","value":"5V_IN"}|
+{"type":"WIRE","ticket":55,"id":"wire-trace-3v3-feed"}||{"locked":false}|
+{"type":"LINE","ticket":56,"id":"segment-trace-3v3-feed"}||{"lineGroup":"wire-trace-3v3-feed","startX":80,"startY":-240,"endX":180,"endY":-240,"yAxisDirection":"up"}|
+{"type":"ATTR","ticket":57,"id":"net-trace-3v3-feed"}||{"parentId":"wire-trace-3v3-feed","key":"NET","value":"3V3_IN"}|
+{"type":"WIRE","ticket":58,"id":"wire-trace-5v-anode"}||{"locked":false}|
+{"type":"LINE","ticket":59,"id":"segment-trace-5v-anode"}||{"lineGroup":"wire-trace-5v-anode","startX":220,"startY":-80,"endX":340,"endY":-80,"yAxisDirection":"up"}|
+{"type":"ATTR","ticket":60,"id":"net-trace-5v-anode"}||{"parentId":"wire-trace-5v-anode","key":"NET","value":"LED_5V_A"}|
+{"type":"WIRE","ticket":61,"id":"wire-trace-3v3-anode"}||{"locked":false}|
+{"type":"LINE","ticket":62,"id":"segment-trace-3v3-anode"}||{"lineGroup":"wire-trace-3v3-anode","startX":220,"startY":-240,"endX":340,"endY":-240,"yAxisDirection":"up"}|
+{"type":"ATTR","ticket":63,"id":"net-trace-3v3-anode"}||{"parentId":"wire-trace-3v3-anode","key":"NET","value":"LED_3V3_A"}|
+{"type":"WIRE","ticket":64,"id":"wire-trace-return-upper"}||{"locked":false}|
+{"type":"LINE","ticket":65,"id":"segment-trace-return-upper"}||{"lineGroup":"wire-trace-return-upper","startX":380,"startY":-80,"endX":380,"endY":-240,"yAxisDirection":"up"}|
+{"type":"ATTR","ticket":66,"id":"net-trace-return-upper"}||{"parentId":"wire-trace-return-upper","key":"NET","value":"GND"}|
+{"type":"WIRE","ticket":67,"id":"wire-trace-return-lower"}||{"locked":false}|
+{"type":"LINE","ticket":68,"id":"segment-trace-return-lower"}||{"lineGroup":"wire-trace-return-lower","startX":380,"startY":-240,"endX":380,"endY":-400,"yAxisDirection":"up"}|
+{"type":"ATTR","ticket":69,"id":"net-trace-return-lower"}||{"parentId":"wire-trace-return-lower","key":"NET","value":"GND"}|
+{"type":"WIRE","ticket":70,"id":"wire-trace-return-locked"}||{"locked":false}|
+{"type":"LINE","ticket":71,"id":"segment-trace-return-locked"}||{"lineGroup":"wire-trace-return-locked","startX":380,"startY":-400,"endX":80,"endY":-400,"yAxisDirection":"up"}|
+{"type":"ATTR","ticket":72,"id":"net-trace-return-locked"}||{"parentId":"wire-trace-return-locked","key":"NET","value":"GND"}|

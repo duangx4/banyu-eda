@@ -1,0 +1,87 @@
+{
+  "components": {
+    "J1": {
+      "props": {
+        "Manufacturer Part": "fixture-J1",
+        "Supplier Part": "test-J1",
+        "FootprintName": "fixture-connector",
+        "Designator": "J1"
+      },
+      "pinInfoMap": {
+        "1": {
+          "net": "5V_IN"
+        },
+        "2": {
+          "net": "3V3_IN"
+        },
+        "3": {
+          "net": "GND"
+        }
+      }
+    },
+    "R1": {
+      "props": {
+        "Manufacturer Part": "fixture-R1",
+        "Supplier Part": "test-R1",
+        "FootprintName": "fixture-resistor",
+        "Designator": "R1"
+      },
+      "pinInfoMap": {
+        "1": {
+          "net": "5V_IN"
+        },
+        "2": {
+          "net": "LED_5V_A"
+        }
+      }
+    },
+    "D1": {
+      "props": {
+        "Manufacturer Part": "fixture-D1",
+        "Supplier Part": "test-D1",
+        "FootprintName": "fixture-led",
+        "Designator": "D1"
+      },
+      "pinInfoMap": {
+        "1": {
+          "net": "LED_5V_A"
+        },
+        "2": {
+          "net": "GND"
+        }
+      }
+    },
+    "R2": {
+      "props": {
+        "Manufacturer Part": "fixture-R2",
+        "Supplier Part": "test-R2",
+        "FootprintName": "fixture-resistor",
+        "Designator": "R2"
+      },
+      "pinInfoMap": {
+        "1": {
+          "net": "3V3_IN"
+        },
+        "2": {
+          "net": "LED_3V3_A"
+        }
+      }
+    },
+    "D2": {
+      "props": {
+        "Manufacturer Part": "fixture-D2",
+        "Supplier Part": "test-D2",
+        "FootprintName": "fixture-led",
+        "Designator": "D2"
+      },
+      "pinInfoMap": {
+        "1": {
+          "net": "LED_3V3_A"
+        },
+        "2": {
+          "net": "GND"
+        }
+      }
+    }
+  }
+}
