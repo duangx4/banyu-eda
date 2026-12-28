@@ -1,19 +1,37 @@
-# 板语 MCP · 嘉立创 EDA 工程审查助手
+# 板语 Banyu · AI 硬件设计与工程审查助手
 
 [![M14 Beta 1](https://img.shields.io/badge/M14-Beta%201-2563eb)](https://github.com/duangx4/banyu-eda/releases/tag/m14-beta.1)
 ![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB)
 ![MCP stdio](https://img.shields.io/badge/MCP-stdio-0f766e)
 
-**让 AI 助手读懂嘉立创 EDA 工程，找出改版中容易漏掉的错误。**
+**从一句需求开始，让 AI 助手陪你在嘉立创 EDA 里设计第一块板，也能帮你改板、审板和复核交付。**
 
 [下载 M14 Beta 1](https://github.com/duangx4/banyu-eda/releases/download/m14-beta.1/Banyu-MCP-M14-public-beta1.zip) · [快速开始](#快速开始) · [核心能力](#核心能力) · [使用示例](#使用示例) · [系统架构](#系统架构) · [版本说明](https://github.com/duangx4/banyu-eda/releases/tag/m14-beta.1) · [反馈问题](https://github.com/duangx4/banyu-eda/issues)
 
-板语（Banyu）让支持 MCP 的 AI 助手读取本机保存的嘉立创 EDA 专业版工程（`.eprj3`）。你提出改版要求，助手可以对照原版、候选版和交付报告，指出哪个器件、哪条网络、哪一段走线需要复核。
+## 从零建板到工程交付
+
+```mermaid
+flowchart LR
+    A["需求与约束"] --> B["方案与选型"]
+    B --> C["原理图"]
+    C --> D["PCB 布局布线"]
+    D --> E["检查与复核"]
+    E -->|修正| D
+    E -->|通过| F["可编辑工程与 BOM"]
+```
+
+| 你想做什么 | 可以这样问 AI 助手 |
+| --- | --- |
+| **从零建板** | “帮我设计一块 5 V 供电的呼吸灯板。先确认接口和尺寸，再给出器件选型、原理图方案和验证步骤。” |
+| **已有工程改版** | “只加宽 5 V 进线，保持接口位置不变。先预演，再对比改版前后的实际变化。” |
+| **专业工程审查** | “两份报告都显示零错误，帮我查查哪份工程改错了支路。” |
+
+**当前公测版提供只读 MCP 服务。** 板语为 AI 助手提供设计指导、工程查询、几何预演与交付核验。创建或修改工程需要另装嘉立创 EDA 专业版，并授权助手通过官方 CLI 在隔离副本中执行。[指定案例已跑通设计与交付流程](DEVELOPMENT.md#早期原型与工程实验)，独立模型在陌生工程上自主完成全流程仍待验证。
 
 **首次试用**　[下载 ZIP](https://github.com/duangx4/banyu-eda/releases/download/m14-beta.1/Banyu-MCP-M14-public-beta1.zip) → [安装并自检](#快速开始) → [让助手找出改错的支路](#对比两份改版)。随包提供 7 个合成工程，无需安装嘉立创 EDA。
 
-## 两份报告都是零错误，哪块板改错了？
+## 改版审查实例
 
 > 只允许把顶层 5V 进线从 6 mil 加宽到 10 mil。请找出不符合要求的版本，告诉我具体改了哪里。
 
