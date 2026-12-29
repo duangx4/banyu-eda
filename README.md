@@ -1,13 +1,22 @@
 # 板语 Banyu · AI 硬件设计与工程审查助手
 
-[![M14 Beta 1](https://img.shields.io/badge/M14-Beta%201-2563eb)](https://github.com/duangx4/banyu-eda/releases/tag/m14-beta.1)
+[![M14 Beta 2](https://img.shields.io/badge/M14-Beta%202-2563eb)](https://github.com/duangx4/banyu-eda/releases/tag/m14-beta.2)
 ![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB)
 ![MCP stdio](https://img.shields.io/badge/MCP-stdio-0f766e)
 
 **从一句需求开始，让 AI 助手陪你在嘉立创 EDA 里设计第一块板，也能帮你改板、审板和复核交付。**
 
-[下载 M14 Beta 1](https://github.com/duangx4/banyu-eda/releases/download/m14-beta.1/Banyu-MCP-M14-public-beta1.zip) · [快速开始](#快速开始) · [核心能力](#核心能力) · [使用示例](#使用示例) · [系统架构](#系统架构) · [版本说明](https://github.com/duangx4/banyu-eda/releases/tag/m14-beta.1) · [反馈问题](https://github.com/duangx4/banyu-eda/issues)
+[下载 M14 Beta 2](https://github.com/duangx4/banyu-eda/releases/download/m14-beta.2/Banyu-MCP-M14-public-beta2.zip) · [SHA256SUMS.txt](https://github.com/duangx4/banyu-eda/releases/download/m14-beta.2/SHA256SUMS.txt) · [快速开始](#快速开始) · [核心能力](#核心能力) · [使用示例](#使用示例) · [系统架构](#系统架构) · [版本说明](https://github.com/duangx4/banyu-eda/releases/tag/m14-beta.2) · [反馈问题](https://github.com/duangx4/banyu-eda/issues)
+
+## Beta 2 新增功能
+
+| 想检查什么 | 让助手调用 | 看结果时注意 |
+| --- | --- | --- |
+| PCB 丝印、位号和焊盘是否挤在一起 | `banyu_pcb_preview` 返回整板或局部 PNG，支持顶面和底面 | 保存版按几何近似绘制。核对实际笔画需要同版 Gerber。 |
+| 原理图是否分区、器件放在哪个区 | `banyu_design_review` 检查独立功能框、编号中文标题和器件归属 | `layoutBlocked=true` 时先看问题清单。文字遮挡还需对照原生导出图。 |
+
+[试用 PCB 预览和原理图审查](#预览与排版审查) · [查看这版的完整源码](https://github.com/duangx4/banyu-eda/tree/m14-beta.2)
 
 ## 从零建板到工程交付
 
@@ -29,18 +38,18 @@ flowchart LR
 
 **当前公测版提供只读 MCP 服务。** 板语为 AI 助手提供设计指导、工程查询、几何预演与交付核验。创建或修改工程需要另装嘉立创 EDA 专业版，并授权助手通过官方 CLI 在隔离副本中执行。[指定案例已跑通设计与交付流程](DEVELOPMENT.md#早期原型与工程实验)，独立模型在陌生工程上自主完成全流程仍待验证。
 
-**首次试用**　[下载 ZIP](https://github.com/duangx4/banyu-eda/releases/download/m14-beta.1/Banyu-MCP-M14-public-beta1.zip) → [安装并自检](#快速开始) → [让助手找出改错的支路](#对比两份改版)。随包提供 7 个合成工程，无需安装嘉立创 EDA。
+**首次试用**　[下载 ZIP](https://github.com/duangx4/banyu-eda/releases/download/m14-beta.2/Banyu-MCP-M14-public-beta2.zip) → [安装并自检](#快速开始) → [让助手找出改错的支路](#对比两份改版)。随包提供 7 个合成工程，无需安装嘉立创 EDA。
 
 ## 改版审查实例
 
 > 只允许把顶层 5V 进线从 6 mil 加宽到 10 mil。请找出不符合要求的版本，告诉我具体改了哪里。
 
-下表来自[随包合成案例](mcp/examples/synthetic)。前两列可通过工程差异查询复核，后两列来自对应交付清单的核验。
+下表来自[随包合成案例](https://github.com/duangx4/banyu-eda/tree/m14-beta.2/mcp/examples/synthetic)。前两列可通过工程差异查询复核，后两列来自对应交付清单的核验。
 
 | 候选工程 | 实际变化 | 合成 DRC 记录 | 板语交付核验 |
 | --- | --- | --- | --- |
-| [widen-5v](mcp/examples/synthetic/copies/widen-5v) | `5V_IN` · `trace-5v-feed` 从 6 加宽到 10 mil | 0 错误 | `consistent` · 符合要求 |
-| [wrong-5v](mcp/examples/synthetic/copies/wrong-5v) | `3V3_IN` · `trace-3v3-feed` 从 6 加宽到 10 mil | 0 错误 | `unverified` · 改错支路 |
+| [widen-5v](https://github.com/duangx4/banyu-eda/tree/m14-beta.2/mcp/examples/synthetic/copies/widen-5v) | `5V_IN` · `trace-5v-feed` 从 6 加宽到 10 mil | 0 错误 | `consistent` · 符合要求 |
+| [wrong-5v](https://github.com/duangx4/banyu-eda/tree/m14-beta.2/mcp/examples/synthetic/copies/wrong-5v) | `3V3_IN` · `trace-3v3-feed` 从 6 加宽到 10 mil | 0 错误 | `unverified` · 改错支路 |
 
 第二版的 5V 进线仍为 6 mil。工程师可以直接按 `trace-3v3-feed` 定位误改对象，再检查原本指定的 `trace-5v-feed`。两份结果的 `fabricationApproved` 均为 `false`。
 
@@ -48,7 +57,7 @@ flowchart LR
 
 ![板语只读公测支持查询引脚与网络、对比改版范围、预演布局布线、核对交付清单](docs/banyu-capabilities.svg)
 
-**14 个只读工具**可以组合使用。查到误改支路后，还能追踪关联引脚、预演修正方案，再核对新版交付报告。
+**15 个只读工具**可以组合使用。需要核对 PCB 实际制造笔画时，可用[独立导出脚本](https://github.com/duangx4/banyu-eda/blob/m14-beta.2/mcp/tools/export_preview.py)通过官方 CLI 在临时副本上导出同版 Gerber，再让助手读取导出结果。
 
 <details>
 <summary>展开专项检查清单 · 公测范围与限制</summary>
@@ -60,6 +69,8 @@ flowchart LR
 | USB-C 受电 | CC 连接、受电路径、电流能力依据 | 部分支持 · 取决于受电方式 |
 | 供电与散热 | 双路带载、自耗、路径压降、稳压余量、功耗与温升估算 | 部分支持 · 需负载与环境参数 |
 | 料号与封装 | TLV75533 的 DRV / DBV 区分、ST LD1117 封装匹配 | 部分支持 · 限已收录组合 |
+| PCB 视觉预览 | 保存版整板和局部图、上下层丝印与开窗相对位置 | 公测可用 · 保存版为几何近似，原生笔画须独立导出复核 |
+| 原理图排版 | 独立功能框、编号中文标题、器件归属与文字遮挡候选 | 公测可用 · 文字避让须看同版整页和局部图 |
 | PCB 工艺 | 盘中孔、邻件丝印压焊盘、同层直角走线 | 部分支持 · 限可解析几何 |
 | 布局与布线 | 多器件平移、接触变化、折线与通孔净距、候选间冲突 | 部分支持 · 仅预演，部分距离为保守估计 |
 | 交付复核 | 工程指纹、文件摘要、报告版本、允许改动范围 | 公测可用 · 需对应清单和证据 |
@@ -68,7 +79,7 @@ flowchart LR
 
 </details>
 
-预演无法替代原生 DRC 或制造审核。参数与示例见[使用手册](mcp/README.md)。
+预演无法替代原生 DRC 或制造审核。参数与示例见[使用手册](https://github.com/duangx4/banyu-eda/blob/m14-beta.2/mcp/README.md)。
 
 ## 快速开始
 
@@ -77,7 +88,7 @@ flowchart LR
 在 Windows x64 上，打开能联网、运行本机命令并配置 MCP 的 DeepSeek Harness（DSH）或 Codex，复制下面整句发送。首次安装需要 64 位 Python 3.12 和联网下载依赖。
 
 ```text
-请从 https://github.com/duangx4/banyu-eda/releases/tag/m14-beta.1 下载板语公测 ZIP 和 SHA256SUMS.txt，校验通过后按包内 README 为当前客户端安装板语 MCP（DSH 用内置安装器，Codex 用独立 Python 3.12 环境配置 stdio），保留已有配置，只绑定随包 examples/synthetic 目录，完成自检并实际调用板语确认能否使用，如需重启请提醒我。
+请从 https://github.com/duangx4/banyu-eda/releases/tag/m14-beta.2 下载板语公测 ZIP 和 SHA256SUMS.txt，校验通过后按包内 README 为当前客户端安装板语 MCP（DSH 用内置安装器，Codex 用独立 Python 3.12 环境配置 stdio），保留已有配置，只绑定随包 examples/synthetic 目录，完成自检并实际调用板语确认能否使用，如需重启请提醒我。
 ```
 
 **如何确认装好了？** 直接问你的 Agent：
@@ -86,7 +97,7 @@ flowchart LR
 
 能列出示例工程就说明板语已可用。如果提示需要重启，重启客户端后再问一次。
 
-[查看 GitHub Release](https://github.com/duangx4/banyu-eda/releases/tag/m14-beta.1) · [其他 stdio 客户端](mcp/README.md#其他-stdio-客户端) · [试用示例](#使用示例)
+[查看 GitHub Release](https://github.com/duangx4/banyu-eda/releases/tag/m14-beta.2) · [其他 stdio 客户端](https://github.com/duangx4/banyu-eda/blob/m14-beta.2/mcp/README.md#其他-stdio-客户端) · [试用示例](#使用示例)
 
 <details>
 <summary>手动安装 · DeepSeek Harness 桌面版（PowerShell）</summary>
@@ -95,16 +106,16 @@ flowchart LR
 
 - Windows x64、64 位 Python 3.12。首次安装需联网下载 Python 依赖。
 - 启动一次 DeepSeek Harness 桌面版，随后退出。安装器会备份配置并注册板语。
-- 下载 [Banyu-MCP-M14-public-beta1.zip](https://github.com/duangx4/banyu-eda/releases/download/m14-beta.1/Banyu-MCP-M14-public-beta1.zip)，保留原文件名，放入新建的空目录。GitHub 自动生成的 Source code 压缩包不能直接安装。
+- 下载 [Banyu-MCP-M14-public-beta2.zip](https://github.com/duangx4/banyu-eda/releases/download/m14-beta.2/Banyu-MCP-M14-public-beta2.zip)，保留原文件名，放入新建的空目录。GitHub 自动生成的 Source code 压缩包不能直接安装。
 
 ### 2. 安装并自检
 
-在 ZIP 所在目录打开 PowerShell。若 Python 装在其他位置，请修改第一行。以下命令仅绑定随包示例目录。
+在 ZIP 所在目录打开 PowerShell。下方命令会先校验 Beta 2 安装包的 SHA-256。若 Python 装在其他位置，请修改第一行。以下命令仅绑定随包示例目录。
 
 ```powershell
 $py = "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"
-$zip = (Resolve-Path '.\Banyu-MCP-M14-public-beta1.zip').Path
-$expected = '5bb82cac5707e97d841499b516eb84bb130c520f8bd3c944cee030f44d160ee6'
+$zip = (Resolve-Path '.\Banyu-MCP-M14-public-beta2.zip').Path
+$expected = '90d70f678ed7282b4e56b3aee77187ec9e31a6f2930285c7a22766e0be19dcfc'
 if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $expected) { throw '校验失败，请重新下载' }
 
 Expand-Archive -LiteralPath $zip -DestinationPath '.\trial'
@@ -114,7 +125,7 @@ if ($LASTEXITCODE -ne 0) { throw '安装失败，请检查上方输出' }
 & $py -I -B -X utf8 $zip --check --profile desktop --workspace $ws
 ```
 
-自检应发现 **14 个只读工具、7 个示例工程**。重新打开 Harness，在新对话中试用下方示例。
+自检应发现 **15 个只读工具、7 个示例工程**。重新打开 Harness，在新对话中试用下方示例。
 
 </details>
 
@@ -129,13 +140,23 @@ if ($LASTEXITCODE -ne 0) { throw '安装失败，请检查上方输出' }
 & $py -I -B -X utf8 $zip --remove --profile desktop
 ```
 
-更多说明见[切换、升级与移除](mcp/README.md#切换升级与移除)。
+从 Beta 1 升级时，请保留旧 ZIP 和原工作区路径，方便回退。更多说明见[切换、升级与移除](https://github.com/duangx4/banyu-eda/blob/m14-beta.2/mcp/README.md#切换升级与移除)。
 
 </details>
 
 ## 使用示例
 
 把下面任意一段发给已连接板语的 AI 助手。可以在客户端的工具调用记录中核实它读取了哪些工程。
+
+### 预览与排版审查
+
+**试用 PCB 预览**。将工作区绑定到随包的 `examples/synthetic` 后，发送下面这段话。
+
+> 打开 copies/baseline，调用 banyu_pcb_preview 给我看顶面整板 PNG，再放大 J1 附近。根据图中实际可见的内容说明哪些地方需要复核。缺少文字或图层时请直接指出。
+
+**审查自己的原理图**。先将获准使用的图纸副本放在独立工作区，把下面的路径换成实际相对路径。
+
+> 用 banyu_design_review 的 sheet 参数读取 sch/P1.esch2。列出没有归框或同时属于多个区的器件，检查每个区左上角的编号中文标题。告诉我 layoutBlocked 的值，把确定的问题和需要看图确认的文字遮挡分开列出。
 
 ### 查连接器针脚
 
@@ -178,11 +199,11 @@ flowchart TD
 
 | 源码入口 | 职责 |
 | --- | --- |
-| [stdio.py](mcp/src/banyu/stdio.py) · [reader.py](mcp/src/banyu/reader.py) | 注册工具、接收请求，组织查询与审查结果。 |
-| [workspace](mcp/src/banyu/workspace) · [easyeda](mcp/src/banyu/easyeda) | 发现工程、绑定工作区中的副本，读取保存版对象。 |
-| [schematic](mcp/src/banyu/schematic) · [pcb](mcp/src/banyu/pcb) | 解析网表，追踪路径，复算间距、平移和接触变化。 |
-| [knowledge](mcp/src/banyu/knowledge) · [review](mcp/src/banyu/review) | 检查设计条件、资料冲突和工程差异。 |
-| [verification](mcp/src/banyu/verification) | 将报告、交付文件和原版差异与当前工程对应起来。 |
+| [stdio.py](https://github.com/duangx4/banyu-eda/blob/m14-beta.2/mcp/src/banyu/stdio.py) · [reader.py](https://github.com/duangx4/banyu-eda/blob/m14-beta.2/mcp/src/banyu/reader.py) | 注册工具、接收请求，组织查询与审查结果。 |
+| [workspace](https://github.com/duangx4/banyu-eda/tree/m14-beta.2/mcp/src/banyu/workspace) · [easyeda](https://github.com/duangx4/banyu-eda/tree/m14-beta.2/mcp/src/banyu/easyeda) | 发现工程、绑定工作区中的副本，读取保存版对象。 |
+| [schematic](https://github.com/duangx4/banyu-eda/tree/m14-beta.2/mcp/src/banyu/schematic) · [pcb](https://github.com/duangx4/banyu-eda/tree/m14-beta.2/mcp/src/banyu/pcb) | 解析网表，追踪路径，复算间距、平移和接触变化。 |
+| [knowledge](https://github.com/duangx4/banyu-eda/tree/m14-beta.2/mcp/src/banyu/knowledge) · [review](https://github.com/duangx4/banyu-eda/tree/m14-beta.2/mcp/src/banyu/review) | 检查设计条件、资料冲突和工程差异。 |
+| [verification](https://github.com/duangx4/banyu-eda/tree/m14-beta.2/mcp/src/banyu/verification) | 将报告、交付文件和原版差异与当前工程对应起来。 |
 
 ## 数据与反馈
 
@@ -190,11 +211,15 @@ flowchart TD
 
 [提交问题](https://github.com/duangx4/banyu-eda/issues/new)时，请附上操作系统、Python 与客户端版本、复现步骤、预期结果和脱敏后的实际输出。请勿上传真实工程、密钥或完整日志。
 
+## 验证范围
+
+在 Windows x64、Python 3.12.7 的隔离环境中，Beta 2 已通过安装、`--check` 和移除注册，识别到 15 个只读工具与 7 个合成工程。10 项原理图排版测试和 PCB 预览回归通过，发布附件已回下载校验。真实 Harness 桌面交互、其他用户设备和实物效果仍待验证。
+
 ## 项目资料
 
-- [公测使用手册](mcp/README.md) · [示例工程](mcp/examples/synthetic) · [交付核验格式](mcp/docs/verification-format.md)
+- [公测使用手册](https://github.com/duangx4/banyu-eda/blob/m14-beta.2/mcp/README.md) · [示例工程](https://github.com/duangx4/banyu-eda/tree/m14-beta.2/mcp/examples/synthetic) · [交付核验格式](https://github.com/duangx4/banyu-eda/blob/m14-beta.2/mcp/docs/verification-format.md)
 - [开发记录与早期实验](DEVELOPMENT.md) · [目标验收表](立项文案与目标验收表.md) · [赛事案例](cases/README.md)
-- [第三方依赖与示例来源](mcp/THIRD-PARTY.md) · [PCB 参考资料](references/pcb/README.md)
+- [第三方依赖与示例来源](https://github.com/duangx4/banyu-eda/blob/m14-beta.2/mcp/THIRD-PARTY.md) · [PCB 参考资料](references/pcb/README.md)
 
 本仓库尚未声明覆盖全部代码、工程和资料的统一许可证。复用前请核对相应文件及上游项目的授权条款。
 
