@@ -143,7 +143,7 @@ def drawing(required, page, frames, before=None, after=None):
     if required is True:
         if not page:
             gaps.append("同版整页图")
-        elif frames is None:
+        if frames is None:
             gaps.append("图框与器件归属")
         elif not frames:
             errors.append("无独立功能框")

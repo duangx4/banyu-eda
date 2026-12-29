@@ -17,7 +17,7 @@ BASE = Path(__file__).resolve().parent
 ID = 'mcp-banyu-m7'
 START = '# >>> Banyu MCP M7 '
 END = '# <<< Banyu MCP M7'
-EXPECTED = {'banyu_list_projects', 'banyu_read_reference', 'banyu_open_project', 'banyu_project_status',
+EXPECTED = {'banyu_pcb_preview', 'banyu_list_projects', 'banyu_read_reference', 'banyu_open_project', 'banyu_project_status',
             'banyu_pcb_context', 'banyu_project_overview', 'banyu_inspect_verification', 'banyu_trace',
             'banyu_pin', 'banyu_net', 'banyu_changes', 'banyu_ticket', 'banyu_design_guide', 'banyu_design_review'}
 

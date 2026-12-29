@@ -1,5 +1,11 @@
 # 板语硬件审查
 
+## 原理图排版与进板前复核
+
+先在图纸外框内留出标题栏，按实际功能安排电源、主控、接口等区域。各区画可编辑细线矩形，在左上角单独放置编号中文标题，例如「01 电源输入」。位号、参数、网络名和引脚文字各自留白，导线避开文字与标题栏。按本机官方 CLI 文档核实 sch_PrimitiveRectangle 与 sch_PrimitiveText，禁止用电气导线充当框线。
+
+进 PCB 前用 banyu_design_review 的 sheet 参数读取保存版 .esch2 相对路径。默认检查分框，用户明确免除这一要求时可传 chinese_frames=false。若 layoutBlocked 为 true，先整改 drawing.layout.issues 并保存复查。绑定工程看 knowledge.checks 的 07 项。layoutBlocked 为 false 只表示未发现明确违规。按 visualCandidates、pending 核同版整页和局部图，确认实际功能归属、字形和遮挡。纯排版复核逐脚网表与 ERC。
+
 遇到 no_supported_chain 或 no_unique_endpoint 时，去掉 paths_only，查 pathEvidence 中的 endpointComparison。仅 unique 提供两侧最近的同层复查点。traceIds 对应线端，kind 为 pad 或 via 时只表示没有匹配线端的中心。separationMil 只量两点距离，不能当成铜间隙、断线结论或补线指令。将两侧坐标和对象与当前版本原生严格 DRC 的网络及图元交叉核对。并列、无共同层、超出比较上限时不要自行选点。
 
 路径结果先看 reason。rounded_line_candidate 只表示孤立线段的两端和线宽都与四位小数保存精度相符。用详情核对原坐标，并用原生 CLI 在同一版本重开核对严格 DRC。不要把取整差异直接判成断路、缩颈或导通。

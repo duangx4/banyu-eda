@@ -6,7 +6,8 @@ from pathlib import Path
 
 from shapely.geometry import Point, LineString
 
-from .checks import drawing, UNKNOWN
+from .checks import drawing, UNKNOWN, FAIL
+from .sheet_layout import inspect_layout
 
 
 def docs(raw):
@@ -42,6 +43,7 @@ def one(seq):
 
 
 def inspect_sheet(raw, required, bound_render=None):
+    required = True if required is None else required
     sections = docs(raw)
     page = one(s for (t, _), s in sections.items() if t == "SCH_PAGE")
     wires = {key for t, key in page if t == "WIRE" and key}
@@ -53,7 +55,20 @@ def inspect_sheet(raw, required, bound_render=None):
         elif kind not in ("META", "CANVAS", "ATTR", "WIRE", "COMPONENT", "TEXT"):
             graphics.append(kind)
     components = {k: v for (t, k), v in page.items() if t == "COMPONENT"}
-    report = drawing(required, bound_render if components else None, None if graphics else [])
+    layout = inspect_layout(page, sections, lines, required)
+    report = drawing(required, bound_render if components else None, None)
+    if layout['designators'] and not layout['unsupported']:
+        report['missing'] = [v for v in report['missing'] if v!='图框与器件归属']
+    report['layout'] = layout
+    report['facts'] = layout['issues']
+    report['missing'].extend(layout['pending'])
+    if layout['issues']:
+        report['state'] = FAIL
+        report['recheck'] = '先整改图面，再核同版整页和局部图、逐脚网表与 ERC，未通过前暂停进入 PCB。'
+    elif layout['pending'] or layout['visualCandidates']:
+        report['state'] = UNKNOWN
+    if layout['visualCandidates']:
+        report['missing'].append('放大复核文字与符号包围盒疑点')
     attrs = {(v.get("parentId"), v.get("key")): v.get("value")
              for (t, _), v in page.items() if t == "ATTR"}
     suspects = []
@@ -69,7 +84,7 @@ def inspect_sheet(raw, required, bound_render=None):
     report.update(sha256=hashlib.sha256(raw).hexdigest(), components=len(components),
                   texts=sum(t == "TEXT" for t, _ in page), wireSegments=len(lines),
                   otherGraphics=graphics, offWire=suspects,
-                  scope="仅统计独立图元与原点单脚全局符号到线段距离，须查直连引脚，不能据此判开路")
+                  scope="检查保存版图面结构，单脚全局符号离线疑点须另查直连引脚")
     return report
 
 

@@ -1,13 +1,13 @@
 # 板语 Banyu · AI 硬件设计与工程审查助手
 
-[![M14 Beta 1](https://img.shields.io/badge/M14-Beta%201-2563eb)](https://github.com/duangx4/banyu-eda/releases/tag/m14-beta.1)
+[![M14 Beta 2](https://img.shields.io/badge/M14-Beta%202-2563eb)](https://github.com/duangx4/banyu-eda/releases/tag/m14-beta.2)
 ![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB)
 ![MCP stdio](https://img.shields.io/badge/MCP-stdio-0f766e)
 
 **从一句需求开始，让 AI 助手陪你在嘉立创 EDA 里设计第一块板，也能帮你改板、审板和复核交付。**
 
-[下载 M14 Beta 1](https://github.com/duangx4/banyu-eda/releases/download/m14-beta.1/Banyu-MCP-M14-public-beta1.zip) · [快速开始](#快速开始) · [核心能力](#核心能力) · [使用示例](#使用示例) · [系统架构](#系统架构) · [版本说明](https://github.com/duangx4/banyu-eda/releases/tag/m14-beta.1) · [反馈问题](https://github.com/duangx4/banyu-eda/issues)
+[下载 M14 Beta 2](https://github.com/duangx4/banyu-eda/releases/download/m14-beta.2/Banyu-MCP-M14-public-beta2.zip) · [快速开始](#快速开始) · [核心能力](#核心能力) · [使用示例](#使用示例) · [系统架构](#系统架构) · [版本说明](https://github.com/duangx4/banyu-eda/releases/tag/m14-beta.2) · [反馈问题](https://github.com/duangx4/banyu-eda/issues)
 
 ## 从零建板到工程交付
 
@@ -29,7 +29,7 @@ flowchart LR
 
 **当前公测版提供只读 MCP 服务。** 板语为 AI 助手提供设计指导、工程查询、几何预演与交付核验。创建或修改工程需要另装嘉立创 EDA 专业版，并授权助手通过官方 CLI 在隔离副本中执行。[指定案例已跑通设计与交付流程](DEVELOPMENT.md#早期原型与工程实验)，独立模型在陌生工程上自主完成全流程仍待验证。
 
-**首次试用**　[下载 ZIP](https://github.com/duangx4/banyu-eda/releases/download/m14-beta.1/Banyu-MCP-M14-public-beta1.zip) → [安装并自检](#快速开始) → [让助手找出改错的支路](#对比两份改版)。随包提供 7 个合成工程，无需安装嘉立创 EDA。
+**首次试用**　[下载 ZIP](https://github.com/duangx4/banyu-eda/releases/download/m14-beta.2/Banyu-MCP-M14-public-beta2.zip) → [安装并自检](#快速开始) → [让助手找出改错的支路](#对比两份改版)。随包提供 7 个合成工程，无需安装嘉立创 EDA。
 
 ## 改版审查实例
 
@@ -48,7 +48,7 @@ flowchart LR
 
 ![板语只读公测支持查询引脚与网络、对比改版范围、预演布局布线、核对交付清单](docs/banyu-capabilities.svg)
 
-**14 个只读工具**可以组合使用。查到误改支路后，还能追踪关联引脚、预演修正方案，再核对新版交付报告。
+**15 个只读工具**可以组合使用。保存 PCB 可生成整板与局部图，查看丝印、位号、排针文字和焊盘的相对位置。保存版图像是几何近似图。需要核对实际制造笔画时，可用随包的独立脚本在官方 CLI 临时副本导出同版 Gerber，再让 MCP 读取导出摘要。原理图审查会检查可编辑分区框、编号中文标题和器件归属。图面与功能含义仍须由用户复核。
 
 <details>
 <summary>展开专项检查清单 · 公测范围与限制</summary>
@@ -60,6 +60,8 @@ flowchart LR
 | USB-C 受电 | CC 连接、受电路径、电流能力依据 | 部分支持 · 取决于受电方式 |
 | 供电与散热 | 双路带载、自耗、路径压降、稳压余量、功耗与温升估算 | 部分支持 · 需负载与环境参数 |
 | 料号与封装 | TLV75533 的 DRV / DBV 区分、ST LD1117 封装匹配 | 部分支持 · 限已收录组合 |
+| PCB 视觉预览 | 保存版整板和局部图、上下层丝印与开窗相对位置 | 公测可用 · 保存版为几何近似，原生笔画须独立导出复核 |
+| 原理图排版 | 独立功能框、编号中文标题、器件归属与文字遮挡候选 | 公测可用 · 文字避让须看同版整页和局部图 |
 | PCB 工艺 | 盘中孔、邻件丝印压焊盘、同层直角走线 | 部分支持 · 限可解析几何 |
 | 布局与布线 | 多器件平移、接触变化、折线与通孔净距、候选间冲突 | 部分支持 · 仅预演，部分距离为保守估计 |
 | 交付复核 | 工程指纹、文件摘要、报告版本、允许改动范围 | 公测可用 · 需对应清单和证据 |
@@ -77,7 +79,7 @@ flowchart LR
 在 Windows x64 上，打开能联网、运行本机命令并配置 MCP 的 DeepSeek Harness（DSH）或 Codex，复制下面整句发送。首次安装需要 64 位 Python 3.12 和联网下载依赖。
 
 ```text
-请从 https://github.com/duangx4/banyu-eda/releases/tag/m14-beta.1 下载板语公测 ZIP 和 SHA256SUMS.txt，校验通过后按包内 README 为当前客户端安装板语 MCP（DSH 用内置安装器，Codex 用独立 Python 3.12 环境配置 stdio），保留已有配置，只绑定随包 examples/synthetic 目录，完成自检并实际调用板语确认能否使用，如需重启请提醒我。
+请从 https://github.com/duangx4/banyu-eda/releases/tag/m14-beta.2 下载板语公测 ZIP 和 SHA256SUMS.txt，校验通过后按包内 README 为当前客户端安装板语 MCP（DSH 用内置安装器，Codex 用独立 Python 3.12 环境配置 stdio），保留已有配置，只绑定随包 examples/synthetic 目录，完成自检并实际调用板语确认能否使用，如需重启请提醒我。
 ```
 
 **如何确认装好了？** 直接问你的 Agent：
@@ -86,7 +88,7 @@ flowchart LR
 
 能列出示例工程就说明板语已可用。如果提示需要重启，重启客户端后再问一次。
 
-[查看 GitHub Release](https://github.com/duangx4/banyu-eda/releases/tag/m14-beta.1) · [其他 stdio 客户端](mcp/README.md#其他-stdio-客户端) · [试用示例](#使用示例)
+[查看 GitHub Release](https://github.com/duangx4/banyu-eda/releases/tag/m14-beta.2) · [其他 stdio 客户端](mcp/README.md#其他-stdio-客户端) · [试用示例](#使用示例)
 
 <details>
 <summary>手动安装 · DeepSeek Harness 桌面版（PowerShell）</summary>
@@ -95,7 +97,7 @@ flowchart LR
 
 - Windows x64、64 位 Python 3.12。首次安装需联网下载 Python 依赖。
 - 启动一次 DeepSeek Harness 桌面版，随后退出。安装器会备份配置并注册板语。
-- 下载 [Banyu-MCP-M14-public-beta1.zip](https://github.com/duangx4/banyu-eda/releases/download/m14-beta.1/Banyu-MCP-M14-public-beta1.zip)，保留原文件名，放入新建的空目录。GitHub 自动生成的 Source code 压缩包不能直接安装。
+- 下载 [Banyu-MCP-M14-public-beta2.zip](https://github.com/duangx4/banyu-eda/releases/download/m14-beta.2/Banyu-MCP-M14-public-beta2.zip)，保留原文件名，放入新建的空目录。GitHub 自动生成的 Source code 压缩包不能直接安装。
 
 ### 2. 安装并自检
 
@@ -103,8 +105,8 @@ flowchart LR
 
 ```powershell
 $py = "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"
-$zip = (Resolve-Path '.\Banyu-MCP-M14-public-beta1.zip').Path
-$expected = '5bb82cac5707e97d841499b516eb84bb130c520f8bd3c944cee030f44d160ee6'
+$zip = (Resolve-Path '.\Banyu-MCP-M14-public-beta2.zip').Path
+$expected = '90d70f678ed7282b4e56b3aee77187ec9e31a6f2930285c7a22766e0be19dcfc'
 if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $expected) { throw '校验失败，请重新下载' }
 
 Expand-Archive -LiteralPath $zip -DestinationPath '.\trial'
@@ -114,7 +116,7 @@ if ($LASTEXITCODE -ne 0) { throw '安装失败，请检查上方输出' }
 & $py -I -B -X utf8 $zip --check --profile desktop --workspace $ws
 ```
 
-自检应发现 **14 个只读工具、7 个示例工程**。重新打开 Harness，在新对话中试用下方示例。
+自检应发现 **15 个只读工具、7 个示例工程**。重新打开 Harness，在新对话中试用下方示例。
 
 </details>
 

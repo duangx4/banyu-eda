@@ -196,9 +196,16 @@ class Reader:
             knowledge = review(self.workspace, board, objects, data, plan, report['parameterEvidence'],
                                delivery, chinese_frames, usb_role, power_case, shield_stitching)
             report['knowledge'] = knowledge
+            drawing = next(row for row in knowledge['checks'] if row['rule']=='07')
+            report['layoutBlocked'] = drawing['state']=='不符合'
+            report['schematicDrawing'].update(layoutBlocked=report['layoutBlocked'],
+                                               issues=drawing['layout']['issues'])
             if any(row['state'] == '不符合' for row in knowledge['checks']) and report['action'] != 'resolve_parameter_conflict':
                 report['action'] = 'review_knowledge_findings'
                 report['nextAction'] = '逐项处理 knowledge.unresolved，整改后保存并重新绑定。另查几何项。'
+                if report['layoutBlocked']:
+                    report['action'] = 'fix_schematic_layout'
+                    report['nextAction'] = drawing['recheck']
             if issue := self.bound.issue():
                 return dict(issue, **unavailable)
             return canonical_zeros(dict(report, status='available', projectSha256=plan['projectSha256'],

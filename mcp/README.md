@@ -1,4 +1,25 @@
-# 板语 MCP · 只读公测 Beta 1
+# 板语 MCP · 只读公测 Beta 2
+
+## 原理图排版与进板前复核
+
+先在图纸外框内留出标题栏，按实际功能安排电源、主控、接口等区域。各区画可编辑细线矩形，在左上角单独放置编号中文标题，例如「01 电源输入」。位号、参数、网络名和引脚文字各自留白，导线避开文字与标题栏。按本机官方 CLI 文档核实 sch_PrimitiveRectangle 与 sch_PrimitiveText，禁止用电气导线充当框线。
+
+进 PCB 前用 banyu_design_review 的 sheet 参数读取保存版 .esch2 相对路径。默认检查分框，用户明确免除这一要求时可传 chinese_frames=false。若 layoutBlocked 为 true，先整改 drawing.layout.issues 并保存复查。绑定工程看 knowledge.checks 的 07 项。layoutBlocked 为 false 只表示未发现明确违规。按 visualCandidates、pending 核同版整页和局部图，确认实际功能归属、字形和遮挡。纯排版复核逐脚网表与 ERC。
+
+## PCB 视觉预览
+
+绑定合成工程后调用 banyu_pcb_preview。默认图像由保存版对象几何绘制，可看整板、局部区域和底面。它帮助定位丝印与焊盘的相对关系，不代表实际字符笔画或嘉立创制造图层。
+
+若要核对原生 Gerber，请先把获准工程副本放入工作区，在工作区中选一个尚不存在的 JSON 输出文件，再用随包独立脚本调用官方 CLI。脚本会复制项目文件到临时目录，在临时副本读取同版 Gerber，并核对源文件摘要。示例命令如下。
+
+~~~powershell
+$py = "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"
+& $py -I -B -X utf8 .\tools\export_preview.py `
+  'C:\approved-copy\Board.eprj3' `
+  'C:\approved-copy\workspace\native-preview.json'
+~~~
+
+然后将工程绑定到 MCP 工作区，调用 banyu_pcb_preview，并传 native-preview.json 的工作区相对路径。检查返回图片和 PCB / Gerber 摘要是否对应当前保存版。脚本需要已安装的嘉立创EDA官方 CLI。导出会临时读取独立副本，不能用于替代 ERC、DRC 或人工审图。
 
 适用于 Windows x64、64 位 Python 3.12 和 DeepSeek Harness 桌面版。先启动一次 Harness，关掉后再安装。首次需联网安装 Python 依赖。随包合成工程无需嘉立创 EDA。公开测试期间请使用随包合成示例。
 
@@ -9,7 +30,7 @@
 把原始 ZIP 放在新建的空目录。在该目录打开 PowerShell，执行以下命令。若 Python 安装在其他位置，请修改第一行。
 ~~~powershell
 $py = "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"
-$zip = (Resolve-Path '.\Banyu-MCP-M14-public-beta1.zip').Path
+$zip = (Resolve-Path '.\Banyu-MCP-M14-public-beta2.zip').Path
 Expand-Archive -LiteralPath $zip -DestinationPath '.\trial'
 $ws = (Resolve-Path '.\trial\examples\synthetic').Path
 & $py -I -B -X utf8 $zip --install --profile desktop --workspace $ws
@@ -17,7 +38,7 @@ if ($LASTEXITCODE -ne 0) { throw '安装失败，请保留错误信息' }
 & $py -I -B -X utf8 $zip --check --profile desktop --workspace $ws
 ~~~
 
-自检应列出 14 个工具。重启 Harness 后，分别发送以下两条消息。
+自检应列出 15 个工具。重启 Harness 后，分别发送以下两条消息。
 
 > 只使用板语只读工具，列出工程，打开 copies/baseline。告诉我 J1 每个引脚连接的网络并列出依据。
 
@@ -98,7 +119,7 @@ DRILL 比对制造 ZIP 内 Drill_PTH_Through.DRL、Drill_NPTH_Through.DRL 和可
 - MECH 限顶面 HRO TYPE-C-31-M-12 指定封装与矩形板，比较沿插拔方向的双孔距边与厂图推荐值。未传 delivery 时限保存版。插合须实测。
 - TABLE 回读清单内 bom/BOM.csv、bom/BOM.xlsx、bom/BOM_utf8.csv、manufacturing/pick_and_place.csv 和同名 xlsx。原生 CSV 限 UTF-16 制表符，UTF-8 版用逗号。位置表按原生 Y 向上、mm 与角度核对。混装需另核钢网和贴片过滤。缺件或不同版的证据不沿用。
 
-保留 14 个只读工具及 M11 的调用方式。知识结果在 `knowledge`，不计入原几何 `total`。先看 `conflicts` 与 `unresolved`。风险等级表示该类问题潜在影响，判定状态另列。相符只覆盖列出的事实。不会认证资料来源、批准制造或自动执行 CLI。
+保留 15 个只读工具及 M11 的调用方式。知识结果在 `knowledge`，不计入原几何 `total`。先看 `conflicts` 与 `unresolved`。风险等级表示该类问题潜在影响，判定状态另列。相符只覆盖列出的事实。不会认证资料来源、批准制造或自动执行 CLI。
 
 - 选型前用 `banyu_design_guide({"stage":"schematic","task":"USB-C","role":"sink","mpn":"TYPE-C-31-M-12"})`。可选 footprint 为完整封装名，最多给三个问题。无匹配时查原厂页表，不借近似型号。
 - 仅有图页时用 `banyu_design_review({"sheet":"sch/P1.esch2","chinese_frames":true})`。sheet 单独读取，不绑定工程。缺整页渲染时只能列图元和离线符号疑点。

@@ -16,9 +16,9 @@ from .package_review import review_parts
 def sheet_only(root, path, required):
     data = read(root, path, ".esch2")
     row = inspect_sheet(data, required)
-    return dict(status="available", scope="sheet_only", knowledgeVersion=VERSION,
+    return dict(status="available", scope="sheet_only", layoutBlocked=row["state"] == FAIL, knowledgeVersion=VERSION,
                 sheetSha256=row["sha256"], drawing=row, applied=False, fabricationApproved=False,
-                nextAction="按整页与局部复核，尚未绑定 PCB，不沿用此前工程审查结果。")
+                nextAction=row["recheck"])
 
 
 def libraries(data):
@@ -232,7 +232,7 @@ def review(root, board, objects, data, plan, parameters, folder, required, role,
                        nextAction="将确认值写入工作区 JSON，以 power_case 传相对路径。稳压器参数放 regulator 对象，未知项省略。provided 只表示基础字段已传。")
     return dict(version=VERSION, checks=rows, conflicts=conflicts, delivery=binding, powerInput=power_input,
                 sheetSha256=sha256(data).hexdigest(), pcbSha256=board.digest,
-                requirements=dict(operatingCase=conditions, chineseFrames=required, usbRole=role, shieldStitching=shield), measured=False,
+                requirements=dict(operatingCase=conditions, chineseFrames=True if required is None else required, usbRole=role, shieldStitching=shield), measured=False,
                 projectSha256=plan["projectSha256"],
                 sourceAuthenticated=False, scope="按保存版与指定工况分项检查，不能据此批准制造",
                 unresolved=[dict(rule=r["rule"], target=r["target"], state=r["state"], recheck=r["recheck"])

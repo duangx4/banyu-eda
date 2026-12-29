@@ -1,5 +1,11 @@
 # M8 · 通过嘉立创 CLI 直接操作
 
+## 原理图排版与进板前复核
+
+先在图纸外框内留出标题栏，按实际功能安排电源、主控、接口等区域。各区画可编辑细线矩形，在左上角单独放置编号中文标题，例如「01 电源输入」。位号、参数、网络名和引脚文字各自留白，导线避开文字与标题栏。按本机官方 CLI 文档核实 sch_PrimitiveRectangle 与 sch_PrimitiveText，禁止用电气导线充当框线。
+
+进 PCB 前用 banyu_design_review 的 sheet 参数读取保存版 .esch2 相对路径。默认检查分框，用户明确免除这一要求时可传 chinese_frames=false。若 layoutBlocked 为 true，先整改 drawing.layout.issues 并保存复查。绑定工程看 knowledge.checks 的 07 项。layoutBlocked 为 false 只表示未发现明确违规。按 visualCandidates、pending 核同版整页和局部图，确认实际功能归属、字形和遮挡。纯排版复核逐脚网表与 ERC。
+
 本文说明 Agent 直接调用本机嘉立创 EDA CLI 的流程。MCP 可提供工程事实和意图提示，布局与走线计划由 Agent 形成。执行命令需使用与桌面端同版本的 `lceda-pro` 或 `easyeda-pro`。本流程使用 CLI 命令和 CLI 暴露的 EDA API，不依赖 `easyeda-api` skill。
 
 ## 命令入口
