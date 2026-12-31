@@ -7,6 +7,8 @@
 
 **从一句需求开始，让 AI 助手陪你在嘉立创 EDA 里设计第一块板，也能帮你改板、审板和复核交付。**
 
+**B 站视频** · [板语 MCP：我给 AI 做了一套硬件设计工作流｜板语开发日志 #02](https://www.bilibili.com/video/BV1Y424zaEyu/)
+
 [下载 M16 Beta 3](https://github.com/duangx4/banyu-eda/releases/download/m16-beta.3/Banyu-MCP-M16-public-beta3.zip) · [SHA256SUMS.txt](https://github.com/duangx4/banyu-eda/releases/download/m16-beta.3/SHA256SUMS.txt) · [快速开始](#快速开始) · [核心能力](#核心能力) · [使用示例](#使用示例) · [系统架构](#系统架构) · [版本说明](https://github.com/duangx4/banyu-eda/releases/tag/m16-beta.3) · [反馈问题](https://github.com/duangx4/banyu-eda/issues)
 
 ## Beta 3 新增功能
