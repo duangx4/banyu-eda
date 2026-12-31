@@ -116,7 +116,8 @@ def observation_snapshot(project, *, geometry_only=False):
     root = project.parent
     files = snapshot(root)
     require(_unique(files, '.eprj3') == project.name, '工程文件名不匹配')
-    pcb, sheet = _unique(files, '.epcb2'), _unique(files, '.esch2')
+    pcb = _unique(files, '.epcb2')
+    sheets = sorted(name for name in files if name.lower().endswith('.esch2'))
 
     def verified(name):
         data = stable_read(root / name)
@@ -125,19 +126,46 @@ def observation_snapshot(project, *, geometry_only=False):
 
     try:
         doc = json.loads(verified(project.name))
-        require(doc['format'] == 'folder', '需要完整的 .eprj3 目录工程')
-        board_id, design, sch, page = (_entry(doc['profile'], key)
-                                      for key in ('boards', 'pcbs', 'schematics', 'sheets'))
+        implicit = 'format' not in doc
+        if implicit:
+            require(geometry_only and isinstance(doc.get('config'), dict)
+                    and isinstance(doc.get('default_sheet'), str) and doc['default_sheet']
+                    and isinstance(doc['config'].get('settings'), dict),
+                    '需要完整的 .eprj3 目录工程')
+        else:
+            require(doc['format'] == 'folder', '需要完整的 .eprj3 目录工程')
+        profile = doc['profile']
+        board_id, design, sch = (_entry(profile, key) for key in ('boards', 'pcbs', 'schematics'))
+        pages = profile['sheets']
+        require(isinstance(pages, dict) and 1 <= len(sheets) == len(pages) <= 32,
+                '图页文件与工程索引数量不符或超过 32 页')
+        require(geometry_only or len(sheets) == 1, '多页工程仅开放只读几何与逐页审查')
         board = read_observation(verified(pcb), geometry_only=geometry_only)
         require(design['board'] == sch['board'] == board_id['uuid'], '板与 PCB、原理图身份不匹配')
         require(Path(pcb).parent.as_posix().lower() == 'pcb' and design['title'] == Path(pcb).stem
                 and design['uuid'] == board.pcb['DOCHEAD', None]['uuid'], 'PCB 文件与工程身份不匹配')
-        require(page['schematic_uuid'] == sch['uuid'] and page['title'] == Path(sheet).stem
-                and Path(sheet).parent.name == sch['name']
-                and set(_document_ids(verified(sheet), 'SCH_PAGE')) == {page['uuid']}, '原理图与页身份不匹配')
+        sheet_ids = {}
+        folder = Path(sheets[0]).parent
+        require(folder.name == sch['name'], '原理图目录身份不匹配')
+        if implicit:
+            require(len(sheets) > 1 and folder.parent == Path('sch')
+                    and board.pcb['DOCHEAD', None].get('editVersion') == '4.1.128',
+                    '无法核实无格式标记的工程目录')
+        for sheet in sheets:
+            ids = set(_document_ids(verified(sheet), 'SCH_PAGE'))
+            require(len(ids) == 1 and Path(sheet).parent == folder, '图页身份或目录不唯一')
+            uid, = ids
+            page = pages.get(uid)
+            require(uid and isinstance(page, dict) and page['uuid'] == uid
+                    and page['schematic_uuid'] == sch['uuid'] and page['title'] == Path(sheet).stem,
+                    '原理图与页身份不匹配')
+            sheet_ids[sheet] = uid
+        require(set(sheet_ids.values()) == set(pages), '原理图页身份重复或缺失')
         configs = [name for name in files if name.lower().endswith('.ecfg')]
+        if implicit:
+            require(configs, '缺少原理图配置，无法确认目录工程')
         if configs:
-            require(len(configs) == 1 and Path(configs[0]).parent == Path(sheet).parent,
+            require(len(configs) == 1 and Path(configs[0]).parent == folder,
                     '原理图配置不唯一或不在图页目录内')
             _check_schematic(verified(configs[0]), sch)
         inventory = board.inventory()
@@ -145,8 +173,12 @@ def observation_snapshot(project, *, geometry_only=False):
         raise ValueError(f'工程结构无效或缺少必要字段，检查 {error}') from error
     require(files == snapshot(root), '读取期间工程文件已变化，请重新绑定')
     plan = dict(root=str(root), project=project.name, pcb=pcb, files=files,
-                pcbId=design['uuid'], sheetId=page['uuid'],
+                pcbId=design['uuid'], sheetId=next(iter(pages)) if len(pages) == 1 else None,
                 excludedPanelCount=sum(name.lower().endswith('.epan2') for name in files))
+    if len(pages) > 1:
+        plan['sheetIds'] = sheet_ids
+        # The editor's last active page is not proof of page membership.
+        plan['defaultSheetUnresolved'] = 'default_sheet' in doc and doc['default_sheet'] not in pages
     plan_id = sha256(json.dumps(plan, sort_keys=True, allow_nan=False).encode()).hexdigest()
     return dict(plan, planId=plan_id, boardId=board_id['uuid'], schematicId=sch['uuid'],
                 schematicSource='profile_and_config' if configs else 'profile_only',

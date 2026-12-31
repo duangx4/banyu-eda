@@ -1,2 +1,2 @@
-Banyu MCP M14 public beta 2 | read-only | m14-beta.2
+Banyu MCP M16 public beta 3 | read-only | m16-beta.3
 Windows x64 / CPython 3.12 / MCP stdio

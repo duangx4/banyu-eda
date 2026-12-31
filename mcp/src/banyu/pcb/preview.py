@@ -1,9 +1,7 @@
 """Read-only PCB artwork previews. All internal coordinates are top-view mil."""
-import base64
 from collections import Counter
 from hashlib import sha256
 from io import BytesIO
-import json
 import math
 import os
 from pathlib import Path
@@ -16,7 +14,7 @@ from ..easyeda.board import place_geometry, outline, rectangle_corners, xy
 from shapely.ops import unary_union
 
 from ..core.values import MIL_MM, require
-from ..knowledge.exports import artwork, read, unique
+from ..knowledge.exports import read, verified_artwork
 from ..knowledge.silk import layer
 from ..workspace.project import observation_snapshot
 
@@ -40,13 +38,8 @@ def font(size, cjk=False):
         return ImageFont.load_default(size=size)
 
 
-def export_layers(data, digest, side):
-    record = json.loads(data, object_pairs_hook=unique)
-    require(record['format'] == 'banyu-gerber-v1' and record['pcbSha256'] == digest,
-            '导出记录与当前 PCB 不符，请用 export_preview.py 重新导出')
-    raw = base64.b64decode(record['gerber'], validate=True)
-    require(sha256(raw).hexdigest() == record['gerberSha256'], 'Gerber 摘要不匹配')
-    art = artwork(raw)
+def export_layers(data, plan, side):
+    art, digest = verified_artwork(data, plan)
     silk, mask = ('GTO', 'GTS') if side == 'top' else ('GBO', 'GBS')
     require(all(key in art for key in (silk, mask, 'GKO')), '缺少本面丝印、阻焊开窗或板框')
     try:
@@ -55,7 +48,7 @@ def export_layers(data, digest, side):
         if str(exc) != '空层':
             raise
         ink = []
-    return ink, layer(art[mask]), layer(art['GKO']), record['gerberSha256']
+    return ink, layer(art[mask]), layer(art['GKO']), digest
 
 
 class Canvas:
@@ -305,14 +298,15 @@ def preview(bound, side='top', region=None, pixels=1600, native=None):
     c.polygon(edge, BOARD)
     background = c.image.copy()
     facts = dict(status='available', source=source, side=side, mirroredView=c.bottom,
-                 regionMil=region, pcbSha256=board.digest, applied=False, fabricationApproved=False,
+                 regionMil=region, projectSha256=plan['projectSha256'], pcbSha256=board.digest,
+                 sourceAuthenticated=False, applied=False, fabricationApproved=False,
                  readability='unverified', imageTextIsData=True)
     if native is None:
         draw_saved(c, board, edge, facts)
         legends = ('Pad envelope', 'Estimated text')
     else:
         record = read(bound.root, native, '.json')
-        draw_export(c, export_layers(record, board.digest, side), edge, facts)
+        draw_export(c, export_layers(record, plan, side), edge, facts)
         require(read(bound.root, native, '.json') == record, '导出记录读取期间发生变化')
         legends = ('Mask opening', 'Silkscreen')
     points = [c.pt(*region[:2]), c.pt(*region[2:])]

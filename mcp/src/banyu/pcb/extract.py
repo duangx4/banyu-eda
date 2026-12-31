@@ -3,7 +3,8 @@ import json
 import math
 from pathlib import Path
 from ..core.values import MIL_MM
-from ..easyeda.board import rectangle_corners, xy
+from ..easyeda.board import board_outline, place_geometry, rectangle_corners, xy
+from shapely.geometry import Point
 from ..workspace.project import observation_snapshot
 
 
@@ -55,6 +56,26 @@ def _component_outline(master):
         for path in source if kind == 'FILL' else [source]:
             paths.append(path)
     return paths
+
+
+def footprint_hole(ref, part, ident, fill):
+    """Only the verified single circular multilayer cutout representation."""
+    obj = dict(kind='hole', id=f'{part["id"]}:{ident}', parentId=part['id'], ref=ref,
+               primitiveType='FILL', layer=12, net=None, locked=part['locked'], bbox=None,
+               holeShape='unknown')
+    paths = fill.get('path')
+    if (fill.get('fillStyle') != 'SOLID' or fill.get('isBridgingCopper') is not False
+            or fill.get('netName') or fill.get('networkList') or part['layer'] not in (1, 2)
+            or not isinstance(paths, list) or len(paths) != 1 or not isinstance(paths[0], list)
+            or len(paths[0]) != 4 or paths[0][0] != 'CIRCLE'):
+        return obj
+    a, b, r = paths[0][1:]
+    if not all(type(v) in (int, float) and math.isfinite(v) for v in (a,b,r)) or r <= 0:
+        return obj
+    p = place_geometry(Point(xy(a,b)), part)
+    x, y = p.x/MIL_MM, -p.y/MIL_MM
+    return dict(obj, holeShape='round', x=x, y=y, diameter=2*r, holeDiameter=2*r,
+                plated=False, bbox=[x-r,y-r,x+r,y+r])
 
 
 def saved_evidence(rules, stack, pours, resolved):
@@ -243,7 +264,6 @@ def extract(project: Path, pcb_id: str = '') -> dict:
         transformed = []
         for x, y in outline_points:
             x_mm, y_mm = xy(x, y)
-            from shapely.geometry import Point
             if part['layer'] == 2:
                 y_mm = -y_mm
             x_mm, y_mm = affinity.rotate(Point(x_mm, y_mm), -part['angle'], origin=(0, 0)).coords[0]
@@ -256,6 +276,8 @@ def extract(project: Path, pcb_id: str = '') -> dict:
                             outlineAvailable=bool(outline_paths)))
         primitives = {row[0]: row for row in board.pad_primitives(part)}
         for (kind, pad_id), pad in master.items():
+            if kind == 'FILL' and pad.get('layerId') == 12:
+                objects.append(footprint_hole(ref, part, pad_id, pad))
             if kind != 'PAD':
                 continue
             net_key = part['id'], pad_id
@@ -306,7 +328,8 @@ def extract(project: Path, pcb_id: str = '') -> dict:
             x, y = row.get('centerX'), row.get('centerY')
             shape = row.get('defaultPad') or {}
             width, height = shape.get('width'), shape.get('height')
-            obj.update(kind='hole', x=x, y=y, diameter=width, holeDiameter=row['hole']['width'], plated=row['plated'], primitiveType='PAD')
+            obj.update(kind='hole', x=x, y=y, diameter=width, holeDiameter=row['hole']['width'],
+                       holeShape='round', plated=row['plated'], primitiveType='PAD')
             if isinstance(x, (int, float)) and isinstance(y, (int, float)) and isinstance(width, (int, float)):
                 width = width / 2
                 height = (height if isinstance(height, (int, float)) else shape['width']) / 2
@@ -325,7 +348,16 @@ def extract(project: Path, pcb_id: str = '') -> dict:
                 obj.update(keepIsland=row.get('keepIsland'), pourType=row.get('pourType'), order=row.get('order'))
             if kind == 'REGION':
                 obj.update(regionType=row['regionType'], name=row.get('name'), prohibitType=row.get('prohibitType'))
-            obj['bbox'] = _bbox([point for path in paths for point in _path_points(path)])
+            if obj['kind'] == 'outline' or kind == 'POUR':
+                # A pour path bounds a definition, not its actual filled copper.
+                def bounds_points(path):
+                    if path and path[0] == 'R':
+                        board_outline(path)  # validate angle, dimensions and radius
+                        return rectangle_corners([*path[:6], 0])
+                    return _path_points(path)
+                obj['bbox'] = _bbox([point for path in paths for point in bounds_points(path)])
+            else:
+                obj['bbox'] = _bbox([point for path in paths for point in _path_points(path)])
         elif kind == 'STRING':
             obj.update(kind='string', text=row.get('text'), x=row.get('x'), y=row.get('y'),
                        rotation=row.get('angle'), fontSize=row.get('fontSize'),
@@ -401,6 +433,8 @@ def extract(project: Path, pcb_id: str = '') -> dict:
                     projectUuid=None, pcbId=native_id, savedEditorVersion=head.get('editVersion'),
                     savedUpdateTime=head.get('updateTime'), liveCliVersion=None,
                     source='saved_folder', session='no_live_session')
+    if 'sheetIds' in inventory:
+        identity['sheetIds'] = inventory['sheetIds']
     return dict(identity=identity, pcbId=native_id, pcbSha256=board.digest, sourceSha256=board.digest,
                 units='mil', coordinates=dict(origin='native PCB origin', xAxis='right', yAxis='up',
                                               source='EPCB2 raw coordinates', milToMm=MIL_MM),

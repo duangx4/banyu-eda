@@ -40,14 +40,14 @@ def export(project, target):
             (root/name).write_bytes(payload)
         clone = root / project.name
         opened = invoke_cli(cli, 'open', '--headless', 'true', '--path', str(clone))
-        require(opened['headless'] and Path(opened['path']).resolve() == clone.resolve(),
-                'CLI 未返回本次临时工程')
         sid = str(opened['sessionId'])
 
         def run(code):
             return invoke_cli(cli, 'invoke', '--session', sid, '--code', code)
 
         try:
+            require(opened['headless'] and Path(opened['path']).resolve() == clone.resolve(),
+                    'CLI 未返回本次临时工程')
             until = time.monotonic() + 30
             while not run('return !!(await eda.dmt_Project.getCurrentProjectInfo())'):
                 require(time.monotonic() < until, '工程加载超时')
@@ -67,13 +67,12 @@ def export(project, target):
             """)
         finally:
             invoke_cli(cli, 'session', 'close', '--session', sid, '--destroy', 'true')
-        require(sha256(stable_read(root / plan['pcb'])).hexdigest() == files[plan['pcb']],
-                '原生打开后临时 PCB 字节变化，拒绝关联')
+        require(snapshot(root) == files, '原生打开后临时工程变化，拒绝关联')
     raw = base64.b64decode(data, validate=True)
     layers = artwork(raw)
     require('GKO' in layers and ('GTO' in layers or 'GBO' in layers), '缺少板框或丝印')
     require(snapshot(project.parent) == files, '导出期间工程已变动，请重新绑定')
-    info = dict(format='banyu-gerber-v1', pcbSha256=files[plan['pcb']],
+    info = dict(format='banyu-gerber-v2', projectSha256=plan['projectSha256'], pcbSha256=plan['pcbSha256'],
                 gerberSha256=sha256(raw).hexdigest())
     with target.open('x', encoding='utf8') as stream:
         json.dump(dict(info, gerber=data), stream)

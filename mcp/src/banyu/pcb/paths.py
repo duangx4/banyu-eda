@@ -82,6 +82,7 @@ class PathEvidence(BaseModel):
     reason: str
     net: str | None = None
     centerDistanceMil: float | None = None
+    planarToDirectRatio: float | None = None
     planarLengthMil: float | None = None
     minTraceWidthMil: float | None = None
     narrowestTraceIds: list[str] = Field(default_factory=list)
@@ -102,6 +103,8 @@ class PathBrief(BaseModel):
     status: Literal['unknown', 'different_nets', 'chain_found']
     reason: str
     orderedIds: list[str]
+    centerDistanceMil: float | None
+    planarToDirectRatio: float | None
     planarLengthMil: float | None
     layerChanges: int | None
     minTraceWidthMil: float | None
@@ -143,7 +146,8 @@ def summarize_paths(rows):
     paths = [dict(start=r['start']['selector'], end=r['end']['selector'],
                   orderedIds=[step['id'] for step in r['steps']],
                   **{k: r[k] for k in ('net', 'status', 'reason', 'planarLengthMil', 'layerChanges',
-                                       'minTraceWidthMil', 'narrowestTraceIds')}) for r in rows]
+                                       'minTraceWidthMil', 'narrowestTraceIds', 'centerDistanceMil',
+                                       'planarToDirectRatio')}) for r in rows]
     method = ROUNDTRIP_METHOD if any(p['reason'] == ROUNDTRIP_REASON for p in paths) else next(
         (r['method'] for r in rows if r['reason'] == 'saved_centerlines'), rows[0]['method'])
     if any(p['reason']==PAD_CONTACT for p in paths) and PAD_METHOD not in method:
@@ -582,6 +586,9 @@ def path_evidence(snapshot, pairs, *, compare_endpoints=True):
         result.steps = steps
         result.layerChanges = len(steps) - len(widths)
         result.planarLengthMil = sum(step.planarLengthMil for step in steps)
+        # Offset contacts omit pad approach distances; their ratio is not comparable.
+        if result.reason == 'saved_centerlines' and result.centerDistanceMil > CENTER_TOLERANCE:
+            result.planarToDirectRatio = result.planarLengthMil / result.centerDistanceMil
         result.minTraceWidthMil = min(widths)
         result.narrowestTraceIds = [s.id for s in steps if s.widthMil == result.minTraceWidthMil]
         return result

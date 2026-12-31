@@ -21,6 +21,17 @@ def gerber(raw):
         return GerberFile.from_string(raw.decode("utf-8-sig"))
 
 
+def _recover_region(shape):
+    # Native keyhole pours can double back. Never choose between different fills.
+    require(sh.is_valid_reason(shape).startswith(("Ring Self-intersection", "Self-intersection")),
+            "不支持的铜区几何")
+    fixed, alternative = shape.buffer(0), sh.make_valid(shape)
+    require(fixed.is_valid and alternative.is_valid and fixed.area > 0
+            and abs(shape.area-fixed.area) < 1e-8 and abs(fixed.area-alternative.area) < 1e-8
+            and fixed.symmetric_difference(alternative).area < 1e-8, "铜区自交无法唯一恢复")
+    return fixed
+
+
 def copper(raw):
     areas, repaired = [], 0
     for obj in gerber(raw).objects:
@@ -30,14 +41,7 @@ def copper(raw):
             require(piece.polarity_dark, "不支持负极性铜层")
             s = contour(piece)
             if not s.is_valid:
-                # Keyhole pours may double back along a cut. Discard line remnants
-                # only when both polygon interpretations yield the same area set.
-                fixed = s.buffer(0)
-                require(sh.is_valid_reason(s).startswith("Ring Self-intersection")
-                        and abs(s.area-fixed.area) < 1e-8
-                        and fixed.symmetric_difference(sh.make_valid(s)).area < 1e-8,
-                        "铜区自交无法唯一恢复")
-                s = fixed
+                s = _recover_region(s)
                 repaired += 1
             require(s.is_valid and s.area > 0, "无效铜区")
             areas.append(s)
@@ -45,14 +49,17 @@ def copper(raw):
     return list(sh.get_parts(affinity.scale(sh.union_all(areas), 1, -1, origin=(0, 0)))), repaired
 
 
-def drills(raw, plated):
+def drill_paths(raw, plated):
     """Limited metric absolute Excellon dialect, no implicit decimal coordinates."""
     header, body = raw.decode("ascii").replace("\r", "").split("\nG90\n")
     units = [line for line in header.splitlines() if line.startswith(("METRIC", "INCH"))]
     require(units in (["METRIC,LZ,0000.00000"], ["METRIC,LZ,0000.000000"])
             and (";TYPE=PLATED" if plated else ";TYPE=NON_PLATED") in header.splitlines(),
             "钻孔文件单位或孔型不符")
-    tools = dict(re.findall(r"^(T\d+)C(\d+\.\d+)$", header, re.M))
+    definitions = re.findall(r"^(T\d+)C(\d+\.\d+)$", header, re.M)
+    tools = dict(definitions)
+    require(len(tools) == len(definitions) == sum(s.startswith('T') for s in header.splitlines()),
+            '重复或不支持的钻刀定义')
     tool, points = None, []
     lines = body.strip().splitlines()
     require(lines[-1:] == ["M30"], "钻孔文件缺结束标志")
@@ -64,25 +71,35 @@ def drills(raw, plated):
         match = re.fullmatch(coord + "(?:G85" + coord + ")?", line)
         require(match and tool and (plated or not match[3]), "未知孔表格式")
         x, y, u, v = match.groups()
-        points.append((Point((float(x)+float(u or x))/2, -(float(y)+float(v or y))/2), tool))
+        a, b = (float(x), -float(y)), (float(u or x), -float(v or y))
+        points.append((LineString([a, b]) if u else Point(a), tool))
     return points
+
+
+def drills(raw, plated):
+    return [(path.centroid, size) for path, size in drill_paths(raw, plated)]
 
 
 def verify_outline(board, raw):
     lines = []
     for obj in gerber(raw).objects:
-        for p in obj.to_primitives(unit=MM):
-            require(type(p).__name__ == "Line" and p.polarity_dark, "不支持的板框")
-            lines.append(LineString([(p.x1, -p.y1), (p.x2, -p.y2)]))
-    edge = sh.line_merge(sh.union_all(lines))
+        require(obj.polarity_dark and type(obj).__name__ in ('Line', 'Arc'), '不支持的板框')
+        segments = obj.approximate(max_error=0.0001, unit=MM) if type(obj).__name__ == 'Arc' else [obj]
+        for segment in segments:
+            for p in segment.to_primitives(unit=MM):
+                require(type(p).__name__ == 'Line' and p.polarity_dark, '不支持的板框')
+                lines.append(LineString([(p.x1, -p.y1), (p.x2, -p.y2)]))
+    # Remove only floating-point noise from tessellated arc endpoints, not real gaps.
+    edge = sh.line_merge(sh.union_all(lines, grid_size=1e-9))
     require(edge.is_ring and edge.hausdorff_distance(board.edge.exterior) < 0.001
             and abs(edge.length-board.edge.length) < 0.001, "导出板框与保存版不符")
+    return sh.Polygon(edge.coords)
 
 
 def datum(edge, holes, direction):
     """Ray from each locating hole toward the mouth, never nearest-edge distance."""
-    require(len(holes) == 2 and edge.equals(edge.envelope)
-            and all(edge.contains(p) for p in holes), "仅核对矩形板内两定位孔")
+    require(len(holes) == 2 and edge.equals(edge.convex_hull)
+            and all(edge.contains(p) for p in holes), '需凸板框内的两个定位孔')
     dx, dy = direction
     a, b = holes
     require((abs(dx), abs(dy)) in ((1, 0), (0, 1))
@@ -93,6 +110,8 @@ def datum(edge, holes, direction):
     for p in holes:
         cross = edge.boundary.intersection(LineString([p, (p.x+span*dx, p.y+span*dy)]))
         require(isinstance(cross, Point) and not cross.is_empty, "插拔方向板边不唯一")
+        # Do not measure the mouth against a corner, a chamfer or a curved edge.
+        require(cross.distance(edge.envelope.boundary) < 1e-6, '插拔方向未命中外框直边')
         distances.append(p.distance(cross))
     return distances
 
@@ -104,6 +123,7 @@ def mechanical(board, ref, identity, art):
     try:
         require(identity == HRO, "需精确匹配 HRO 料号、供应商编号和封装")
         part = board.parts[ref]
+        require(part.get('layer', 1) == 1, '未支持底面安装的连接器')
         angle = part["angle"]
         require(angle in (0, 90, 180, 270), "未支持的安装角度")
         shapes = board.footprints[part["footprint"]]

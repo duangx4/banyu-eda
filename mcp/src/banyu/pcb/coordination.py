@@ -1,8 +1,13 @@
 """Measure an arbitrary simultaneous proposal. No design selection or write authority."""
-from .contacts import changes
-from itertools import combinations
+from .contacts import changes, geometry, iter_changes
+from .via_limits import size_screen
+from .npth import track_screen
+from ..core.values import require
+from itertools import chain, combinations
 from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt
+import numpy as np
+import shapely
 from shapely.geometry import LineString, Point, box
 from shapely.ops import nearest_points
 
@@ -25,14 +30,18 @@ class ProposedVia(BaseModel):
     net: Name
     at: XY
     diameter: Size
+    hole_diameter: Size | None = None
 
 
-class Routes(BaseModel):
+class RouteGeometry(BaseModel):
     model_config = ConfigDict(extra='forbid', allow_inf_nan=False)
-    pcb_sha256: str = Field(pattern='^[0-9a-f]{64}$')
     lines: list[ProposedLine] = Field(default_factory=list, max_length=16)
     through: list[ProposedVia] = Field(default_factory=list, max_length=16)
     replace_trace_ids: list[Name] = Field(default_factory=list, max_length=64)
+
+
+class Routes(RouteGeometry):
+    pcb_sha256: str = Field(pattern='^[0-9a-f]{64}$')
     screen_mil: Annotated[StrictFloat, Field(ge=0, le=1e6)] | None = None
 
 
@@ -75,7 +84,7 @@ def _chain(edges):
     return ends
 
 
-def _replacement(data, plan, original_board, candidates):
+def _replacement(data, plan, original_board, candidates, *, compact=False):
     rows = data['objects']
     ids = set(plan.replace_trace_ids)
     if len(ids) != len(plan.replace_trace_ids):
@@ -104,7 +113,9 @@ def _replacement(data, plan, original_board, candidates):
     if _chain(edges + switches) != ends:
         raise ValueError('original endpoints or layers not restored')
     internal = {node for edge in original for node in edge} - ends
-    for o in rows:
+    # Moving a pad must not conceal a landing on the original chain.
+    junctions = rows if original_board is data else chain(original_board['objects'], rows)
+    for o in junctions:
         if o.get('net') != net or o.get('id') in ids:
             continue
         if o['kind'] == 'trace' and any((o['layer'], tuple(o[k])) in internal for k in ('start','end')):
@@ -115,16 +126,47 @@ def _replacement(data, plan, original_board, candidates):
             raise ValueError('existing landing at internal junction')
     before = sum(LineString([a[1], b[1]]).length for a, b in original)
     after = sum(_track(p.points).length for p in lines)
+    contacts = iter_changes if compact else changes
     return dict(net=net, excludedTraceIds=sorted(ids), endpointChainMatched=True,
                 proposedTransitions=len(switches), oldLengthMil=before, newLengthMil=after,
-                planarDeltaMil=after-before, contactChanges=changes(original_board, data, old=old, candidates=candidates), limits='Nominal contacts only. Drills, '
+                planarDeltaMil=after-before, contactChanges=contacts(original_board, data, old=old, candidates=candidates), limits='Nominal contacts only. Drills, '
                 'plane contacts, other same-net branches, via depth and electrical continuity unverified.')
 
 
-def route_preview(data, proposal, *, original=None):
+def overlay(projected, routes):
+    excluded = set(routes.replace_trace_ids)
+    rows = [o for o in projected['objects'] if o['id'] not in excluded]
+    seen = {o['id'] for o in projected['objects']}
+    require(not seen.intersection(f'lines[{i}]' for i in range(len(routes.lines))), 'candidate line ID collision')
+    def append(key, xs, ys, radius, **obj):
+        require(key not in seen, 'candidate ID collides with saved object')
+        rows.append(dict(id=key, bbox=[min(xs)-radius, min(ys)-radius, max(xs)+radius, max(ys)+radius], **obj))
+    for i, line in enumerate(routes.lines):
+        for j, (a, z) in enumerate(zip(line.points, line.points[1:])):
+            append(f'lines[{i}]:{j}', (a[0],z[0]), (a[1],z[1]), line.width/2,
+                   kind='trace', net=line.net, layer=line.layer, start=a, end=z, width=line.width)
+    for i, via in enumerate(routes.through):
+        x, y = via.at
+        append(f'through[{i}]', [x], [y], via.diameter/2, kind='via', net=via.net, layer=12,
+               viaType='NORMAL', x=x, y=y, diameter=via.diameter, holeDiameter=via.hole_diameter)
+    return dict(projected, objects=rows)
+
+
+def route_preview(data, proposal, *, original=None, npth_track_mil=None):
+    plan = Routes.model_validate(proposal)
+    result = measure_routes(data, plan, original=original)[0]
+    result['npthTrackScreen'] = track_screen(overlay(data, plan), npth_track_mil)
+    return result
+
+
+def measure_routes(data, proposal, *, original=None):
     plan = Routes.model_validate(proposal)
     if plan.pcb_sha256 != data['pcbSha256']:
         raise ValueError('PCB fingerprint changed')
+    return measure_geometry(data, plan, plan.screen_mil, original=original)
+
+
+def measure_geometry(data, plan, screen, *, original=None, compact=False):
     layers = frozenset(data['copperLayers'])
     if not layers or not (plan.lines or plan.through):
         raise ValueError('missing copper layers or candidates')
@@ -134,19 +176,41 @@ def route_preview(data, proposal, *, original=None):
             raise ValueError('unknown copper layer')
         candidates.append((f'lines[{i}]', p.net, {p.layer}, _track(p.points), p.width / 2))
     for i, v in enumerate(plan.through):
+        if v.hole_diameter is not None and v.hole_diameter >= v.diameter:
+            raise ValueError('invalid through drill')
         candidates.append((f'through[{i}]', v.net, layers, Point(v.at), v.diameter / 2))
     if any(net not in data['nets'] or not net.strip() for _, net, *_ in candidates):
         raise ValueError('unknown net')
     rows = data['objects']
-    if (sum(len(p.points)-1 for p in plan.lines)+len(plan.through))*len(rows) > 2_000_000:
+    segments = sum(len(p.points)-1 for p in plan.lines) + len(plan.through)
+    if segments * len(rows) > 2_000_000 or segments > 2048:
         raise ValueError('comparison budget exceeded')
     extra = {}
     if plan.replace_trace_ids:
-        extra['replacement'] = _replacement(data, plan, original or data, candidates)
+        extra['replacement'] = _replacement(data, plan, original or data, candidates, compact=compact)
         exclude = set(plan.replace_trace_ids)
         rows = [o for o in rows if o.get('id') not in exclude]
+    if plan.through:
+        extra['viaSizeScreen'] = size_screen(data, plan.through)
+    return dict(**extra, **_clearances(rows, layers, candidates, screen, compact=compact)), candidates
+
+
+def pair_gaps(candidates, screen_mil, *, compact=False):
+    for a, b in combinations(candidates, 2):
+        if a[1] == b[1]:
+            continue
+        if a[2].isdisjoint(b[2]):
+            if not compact:
+                yield dict(first=a[0], second=b[0], differentLayers=True, gapMil=None, belowScreen=None)
+        else:
+            yield _gap(a, b, screen_mil)
+
+
+def _clearances(rows, layers, candidates, screen_mil, *, compact=False):
     obstacles, skipped = [], {}
+    parts = {o['id']: o for o in rows if o['kind']=='component'}
     for o in rows:
+        pad_box = False
         kind, layer = o['kind'], o.get('layer')
         if kind == 'trace' and layer in layers and o.get('width') and o['width'] > 0:
             shape, radius, active = _track([o['start'], o['end']]), o['width']/2, {layer}
@@ -156,37 +220,34 @@ def route_preview(data, proposal, *, original=None):
               and o.get('bbox') and layer in layers and o.get('width', 0) > 0):
             shape, radius, active = box(*o['bbox']), o['width']/2, {layer}
         elif kind == 'pad' and o.get('bbox') and (layer in layers or layer == 12):
-            shape, radius = box(*o['bbox']), 0
-            active = layers if layer == 12 else {layer}
+            active, shape, radius, exact = geometry(o, parts, layers)
+            pad_box = not exact
         else:
             if kind in ('trace','via','pad','arc','hole','constraint','copper','pour','poured','fill'):
                 skipped[kind] = skipped.get(kind, 0) + 1
             continue
-        obstacles.append((o['id'], o.get('net'), active, shape, radius, kind))
-    pairs, items = [], []
-    for a, b in combinations(candidates, 2):
-        if a[1] == b[1]:
-            continue
-        if a[2].isdisjoint(b[2]):
-            pairs.append(dict(first=a[0], second=b[0], differentLayers=True, gapMil=None, belowScreen=None))
-        else:
-            pairs.append(_gap(a, b, plan.screen_mil))
+        obstacles.append((o['id'], o.get('net'), active, shape, radius, kind, pad_box))
+    # Comparisons consume pair details lazily; the small routes API retains its full table.
+    pairs = [] if compact else list(pair_gaps(candidates, screen_mil))
+    items = []
+    shapes = np.asarray([o[3] for o in obstacles], dtype=object)
     for a in candidates:
         key, net, active, g, radius = a
-        others = ((g.distance(o[3])-radius-o[4], o[0], k) for k, o in enumerate(obstacles)
+        distances = shapely.distance(g, shapes)
+        others = ((float(distances[k])-radius-o[4], o[0], k) for k, o in enumerate(obstacles)
                   if net != o[1] and not active.isdisjoint(o[2]))
         near = min(others, default=None)
         closest = None
         if near is not None:
             obj = obstacles[near[2]]
-            closest = dict(_gap(a, obj[:5], plan.screen_mil), kind=obj[5], net=obj[1],
-                           padBoxLowerBound=obj[5]=='pad')
+            closest = dict(_gap(a, obj[:5], screen_mil), kind=obj[5], net=obj[1],
+                           padBoxLowerBound=obj[6])
             if obj[5]=='copper':
                 closest['fillBoxLowerBound']=True
         items.append(dict(id=key, net=net, layers=sorted(active), lengthMil=g.length,
                           simple=g.is_simple, nearestSaved=closest))
-    return dict(**extra, units='mil', screenMil=plan.screen_mil, candidates=items, between=pairs,
+    return dict(units='mil', screenMil=screen_mil, candidates=items, between=pairs,
                 skipped=skipped, connectivity='unknown', ruleCompliance='unknown',
-                limits='Foreign nets only. Signed centreline gap with round ends, through vias and conservative '
-                       'pad and solid fill boxes. Negative means possible overlap. Caller screen is not a design rule. '
+                limits='Foreign nets only. Nominal pad cores, round ends and through vias; conservative boxes for '
+                       'unsupported pads and solid fills. Negative means possible overlap. Caller screen is not a design rule. '
                        'No outline, region, hole, arc, poured copper, electrical or DRC verdict.')

@@ -38,6 +38,11 @@ class Workspace:
         result = dict(status='bound', project=str(project), pcbSha256=pcb_hash,
                       projectSha256=project_fingerprint(plan['files']),
                       boardBoundsMm=inventory['boardBoundsMm'], parts=len(parts))
+        if 'sheetIds' in plan:
+            result.update(sheetCount=len(plan['sheetIds']), scope='pcb_and_individual_sheets',
+                          defaultSheetUnresolved=plan['defaultSheetUnresolved'],
+                          sheets=[(project.parent / name).relative_to(self.root).as_posix()
+                                  for name in plan['sheetIds']])
         self.project, self.session, self.copy = project, session, copy
         self.plan, self.inventory, self.parts = plan, inventory, parts
         self.snapshot = dict(pcbSha256=pcb_hash, basis='已保存的 PCB 网表，不代表实物导通或 DRC 通过')

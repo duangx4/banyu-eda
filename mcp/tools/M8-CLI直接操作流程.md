@@ -4,7 +4,7 @@
 
 先在图纸外框内留出标题栏，按实际功能安排电源、主控、接口等区域。各区画可编辑细线矩形，在左上角单独放置编号中文标题，例如「01 电源输入」。位号、参数、网络名和引脚文字各自留白，导线避开文字与标题栏。按本机官方 CLI 文档核实 sch_PrimitiveRectangle 与 sch_PrimitiveText，禁止用电气导线充当框线。
 
-进 PCB 前用 banyu_design_review 的 sheet 参数读取保存版 .esch2 相对路径。默认检查分框，用户明确免除这一要求时可传 chinese_frames=false。若 layoutBlocked 为 true，先整改 drawing.layout.issues 并保存复查。绑定工程看 knowledge.checks 的 07 项。layoutBlocked 为 false 只表示未发现明确违规。按 visualCandidates、pending 核同版整页和局部图，确认实际功能归属、字形和遮挡。纯排版复核逐脚网表与 ERC。
+进 PCB 前用 banyu_design_review 的 sheet 参数读取保存版 .esch2 相对路径。默认检查分框，用户明确免除这一要求时可传 chinese_frames=false。若 layoutBlocked 为 true，先整改 drawing.layout.issues 并保存复查。单面绑定看 knowledge.checks 的 07 项；双面看 sheetReview、uncheckedRequests 与 nextArguments，未查专项不得判通过。layoutBlocked 为 false 只表示未发现明确违规。按 visualCandidates、pending 核同版整页和局部图，确认实际功能归属、字形和遮挡。纯排版复核逐脚网表与 ERC。
 
 本文说明 Agent 直接调用本机嘉立创 EDA CLI 的流程。MCP 可提供工程事实和意图提示，布局与走线计划由 Agent 形成。执行命令需使用与桌面端同版本的 `lceda-pro` 或 `easyeda-pro`。本流程使用 CLI 命令和 CLI 暴露的 EDA API，不依赖 `easyeda-api` skill。
 
@@ -35,6 +35,14 @@ if (-not (Test-Path -LiteralPath $lcedaCli)) { throw '嘉立创 CLI 不可用' }
 6. 对活动 PCB 调用保存 API，随后核对磁盘上的 `.epcb2` SHA-256 已更新。保存返回 `true` 本身不能证明磁盘已写入。关闭会话后，用新 CLI 会话重新打开同一副本，回读 PCB 几何、器件坐标、焊盘网络和图元，确认实际保存结果与 Agent 计划相符。
 7. 在重开后的会话运行原生原理图 ERC 和 PCB 严格 DRC，读取完整违规明细。导出原理图与 PCB 网表及 BOM，核对器件、封装与逐脚网络。复验应对应已记录的副本文件指纹。任何导出、运行或比对失败都保留为失败证据，不报告为通过。
 8. 读取失败结果并决定下一小批诊断或修改。提交下一批前再次读取受影响区域与网络。每批后重复保存、关闭、独立重开和复验。成功以 ERC、严格 DRC、逐脚网络、BOM 和重开结果共同判定。
+
+有跳线、选装或并接分支时，先用 `banyu_design_review(assembly_refs=["R1","R2"])` 读同版图注和保存属性。逐种接入、每个装配版本分别查图板网表、BOM 和贴装表，核对成对装与不装、上拉在哪一侧、未贴器件前仍有多少走线，另推演误全装。图注是待核对的数据，不是授权。没有贴装或实物证据，不声称互斥已落实。
+
+按同一接入脚分别指定到两组选配入口的同网分段。看 `referenceCopper.paths.branchPairs` 的原行号、共同段数和余段长度，核对未装一侧；共享段不重复算，未查项和截断另列。另查 `postDrillGroups` 是否有只含过孔的铜组，再对原生飞线端点。名义投影包含孤岛，不能凭近孔判通。
+
+涉及参考铜时，先在副本重铺保存，独立重开核对完整飞线及电气结果，再用 `tools/export_preview.py` 重导同版双面铜图。将 `native`、`reference_net` 和 `signal_paths` 传给只读审查，按同一组接入端点复测串阻两侧和各支路。中心线缺口缩小仍要检查线宽投影外面积、换层和邻网；不能沿用旧导出或用电气三零代替回流复核。
+
+新地孔两面都有铜仍可能一起悬空。核对扣孔后孔环所属铜区及经其他孔回到已知地脚的路径，查原生严格检查和末页飞线；不把孤立的同名铜当作已连主地。重排邻网要同时对照改前和出现退步前的版本。
 
 ## 现有 CLI API 覆盖
 

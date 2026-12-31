@@ -77,6 +77,34 @@ def outline(path):
     return poly
 
 
+def board_outline(path):
+    """Parse a board boundary or pour extent. Chords stay inside rounded edges."""
+    if not path or path[0] != 'R':
+        return outline(path)
+    require(len(path) == 7 and type(path[6]) in (int, float) and isfinite(path[6]),
+            '板框圆角半径无效')
+    corners = rectangle_corners([*path[:6], 0])
+    radius = path[6]
+    require(0 <= 2 * radius <= min(path[3], path[4]), '板框圆角超出尺寸')
+    if not radius:
+        return outline(path)
+    # Direct arc samples also handle a capsule or a circle without a zero-area inset.
+    r = radius * MIL
+    segments = max(8, math.ceil(math.pi / 4 * math.sqrt(r / 0.0002)))
+    require(segments <= 1024, '板框圆角超出近似精度预算')
+    points = []
+    for i, corner in enumerate(corners):
+        x, y = xy(*corner)
+        cx = x + (r if i in (0, 3) else -r)
+        cy = y + (r if i < 2 else -r)
+        for j in range(segments + 1):
+            angle = (i + 2 + j / segments) * math.pi / 2
+            points.append((cx + r * math.cos(angle), cy + r * math.sin(angle)))
+    poly = Polygon(points)
+    require(poly.is_valid and poly.area > 0, '圆角板框无效')
+    return poly
+
+
 def place_geometry(shape, part):
     """Reflected local mm -> reflected board mm. Reflect before applying the saved angle."""
     if part.get('layer', 1) == 2:
@@ -104,7 +132,7 @@ class Layout:
                     raise ValueError('焊盘网络映射不唯一')
                 self.nets[parent, pad] = (str(number), row['padNet'])
             elif kind == 'POLY' and row['layerId'] == 11:
-                edges.append(outline(row['path']))
+                edges.append(board_outline(row['path']))
         if len(edges) != 1:
             raise ValueError('需要一个明确的直线板框')
         self.edge = edges[0]

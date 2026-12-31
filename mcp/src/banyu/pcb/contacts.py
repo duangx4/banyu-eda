@@ -49,50 +49,65 @@ def measure(left, right):
         return dict(state='unknown',basis='missing_geometry')
     gap = g.distance(h)-r-s
     state = 'clear' if gap>1e-8 else 'unknown'
-    if gap < -1e-8 and exact and known and la and lb:
-        state = 'touch'
+    if exact and known and la and lb:
+        # Distance between two unbuffered polygons is zero even for interior overlap.
+        if gap < -1e-8 or (r == s == 0 and gap == 0 and g.intersection(h).area > 1e-8):
+            state = 'touch'
     return dict(state=state, basis='nominal' if exact and known else 'outer_bound',
                 layers=sorted(la & lb) if la and lb else None, gapMil=gap,
                 nearestCoreMil=[list(p.coords[0]) for p in nearest_points(g,h)])
 
 
 def changes(data, projected, *, old=None, candidates=()):
+    result = []
+    for row in iter_changes(data, projected, old=old, candidates=candidates):
+        if len(result) >= 512:
+            raise ValueError('contact report too large')
+        result.append(row)
+    return result
+
+
+def iter_changes(data, projected, *, old=None, candidates=()):
     """Compare against the original snapshot even for a simultaneous displacement."""
     rows = data['objects']
     layers = set(data.get('copperLayers') or [1,2])
     parts = {o['id']:o for o in rows if o['kind']=='component'}
+    moved = {o['id']:o for o in projected['objects'] if o['kind']=='component'}
     counts = Counter(o.get('id') for o in rows)
     exclude = {o['id'] for o in old or ()}
     pairs = [(a,b) for a,b in zip(rows,projected['objects'],strict=True)
-             if a['kind'] in ('trace','pad','via','hole','arc') and a.get('id') not in exclude]
-    def geom(o):
-        return geometry(o,parts,layers)
+             if a['kind'] in ('trace','pad','via','arc') and a.get('id') not in exclude]
+    def geom(o, poses=parts):
+        return geometry(o,poses,layers)
     groups = []
     if old:
         net = old[0]['net']
         groups.append((None, net, [(o['id'],geom(o)) for o in old],
                        [(key,(active,g,r,True)) for key,n,active,g,r in candidates if n==net]))
     else:
+        additions = {}
+        for key, net, active, g, r in candidates:
+            additions.setdefault(net, []).append((key, (active, g, r, True)))
+        groups.extend((None, net, [], items) for net, items in additions.items())
         for a,b in pairs:
             if a is not b and a['kind']=='pad':
-                groups.append((a['id'],a.get('net'),[(a['id'],geom(a))],[(b['id'],geom(b))]))
+                groups.append((a['id'],a.get('net'),[(a['id'],geom(a))],[(b['id'],geom(b,moved))]))
     if sum(len(x)+len(y) for _,_,x,y in groups)*len(pairs)>4_000_000:
         raise ValueError('contact comparison budget exceeded')
-    result = []
     for pad,net,before,after in groups:
         for a,b in pairs:
             key = a.get('id')
             if (pad and key==pad) or (net and a.get('net') and net!=a['net']):
                 continue
-            def check(items,other):
-                shape = geom(other)
+            def check(items,other,poses):
+                shape = geom(other,poses)
                 hits = []
                 for name,source in items:
                     hit = measure(source,shape)
                     if hit['state']!='clear':
                         hits.append(dict(source=name,**hit))
                 return hits
-            pre,post = check(before,a),check(after,b)
+            pre,post = check(before,a,parts),check(after,b,moved)
             if not (pre or post):
                 continue
             uncertain = not net or not a.get('net') or not key or counts[key]!=1 or (pad and counts[pad]!=1)
@@ -103,8 +118,5 @@ def changes(data, projected, *, old=None, candidates=()):
                 state = 'retained'
             else:
                 state = 'lost' if pre else 'added'
-            result.append(dict(pad=pad,net=net,objectId=key,kind=a['kind'],change=state,
-                               identityKnown=not bool(uncertain),before=pre,after=post))
-            if len(result)>512:
-                raise ValueError('contact report too large')
-    return result
+            yield dict(pad=pad, net=net, objectId=key, kind=a['kind'], change=state,
+                       identityKnown=not bool(uncertain), before=pre, after=post)

@@ -1,4 +1,5 @@
 """Opt-in workspace files. Digest agreement is not authentication."""
+import base64
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -54,6 +55,21 @@ def positions(board):
     return centers, labels
 
 
+def verified_artwork(data, plan, unrecognized_drills=None):
+    record = json.loads(data, object_pairs_hook=unique)
+    require(isinstance(record, dict) and record.get('format') == 'banyu-gerber-v2'
+            and record.get('projectSha256') == plan['projectSha256']
+            and record.get('pcbSha256') == plan['pcbSha256'],
+            '旧记录或导出与当前工程、PCB 不符，请用 export_preview.py 重新导出')
+    raw = base64.b64decode(record['gerber'], validate=True)
+    require(0 < len(raw) <= 8 * 1024**2 and sha256(raw).hexdigest() == record['gerberSha256'],
+            'Gerber 大小或摘要不匹配')
+    return artwork(raw, unrecognized_drills), record['gerberSha256']
+
+
+PROBE = 'FlyingProbeTesting.json'
+
+
 def artwork(raw, unrecognized_drills=None):
     art = {}
     with ZipFile(BytesIO(raw)) as archive:
@@ -61,6 +77,8 @@ def artwork(raw, unrecognized_drills=None):
         require(len(entries) <= 256 and sum(i.file_size for i in entries) <= 64*1024**2, "制造包超限")
         for item in entries:
             ext = Path(item.filename).suffix.upper()[1:]
+            if Path(item.filename).name.casefold() == PROBE.casefold():
+                ext = PROBE
             if ext == "DRL":
                 name = Path(item.filename).name.casefold()
                 ext = next((n for n in (PTH, NPTH, VIA) if n.casefold()==name), None)
@@ -68,8 +86,8 @@ def artwork(raw, unrecognized_drills=None):
                     if unrecognized_drills is not None:
                         unrecognized_drills.append(item.filename)
                     continue
-            if ext not in ("GTO", "GTS", "GBO", "GBS", "GKO", "GTL", "GBL", "GTP",
-                           PTH, NPTH, VIA) and not (
+            if ext not in ("GTO", "GTS", "GBO", "GBS", "GKO", "GTL", "GBL", "GTP", "GBP",
+                           PTH, NPTH, VIA, PROBE) and not (
                     ext.startswith("G") and any(c.isdigit() for c in ext)):
                 continue
             require(ext not in art and 0 < item.file_size <= 4*1024**2, "图层重复、为空或过大")

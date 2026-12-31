@@ -1,10 +1,54 @@
-# 板语 MCP · 只读公测 Beta 2
+# 板语 MCP M16 · 只读公测 Beta 3
+
+[安装与自检](#开始试用) · [同版布局与布线比较](#同版布局与布线比较) · [移除注册](#移除注册) · [其他 stdio 客户端](#其他-stdio-客户端)
+
+本版可绑定单板多页工程，对照多个布局布线方案，并用历史版本复查返修结果。新增按位号查选装说明、按实际端点比较分叉余段，以及结合同版原生导出检查参考铜、孔槽、钢网与丝印。
+
+使用原版 ZIP 和同一发布页的 SHA256SUMS.txt，不使用 GitHub 自动生成的 Source code 包。升级前保留旧 ZIP 和工作区路径。旧版 v1 预览记录缺少工程摘要，须重新导出；入 BOM 不代表已贴装，几何审查不代表可制造。
 
 ## 原理图排版与进板前复核
 
 先在图纸外框内留出标题栏，按实际功能安排电源、主控、接口等区域。各区画可编辑细线矩形，在左上角单独放置编号中文标题，例如「01 电源输入」。位号、参数、网络名和引脚文字各自留白，导线避开文字与标题栏。按本机官方 CLI 文档核实 sch_PrimitiveRectangle 与 sch_PrimitiveText，禁止用电气导线充当框线。
 
 进 PCB 前用 banyu_design_review 的 sheet 参数读取保存版 .esch2 相对路径。默认检查分框，用户明确免除这一要求时可传 chinese_frames=false。若 layoutBlocked 为 true，先整改 drawing.layout.issues 并保存复查。绑定工程看 knowledge.checks 的 07 项。layoutBlocked 为 false 只表示未发现明确违规。按 visualCandidates、pending 核同版整页和局部图，确认实际功能归属、字形和遮挡。纯排版复核逐脚网表与 ERC。
+
+## 单板多页与批量预演
+
+单板、单 PCB、同一原理图下 1 至 32 页。多页绑定核对每页目录、标题、归属、UUID 和摘要，返回 sheets；defaultSheetUnresolved 为真时不采信默认页。整板 design_review 只给 partial、sheetReviews 与保存几何，按 sheet 相对路径查详情。跨页电气、整板知识库及单页交付校验不推断通过。任一页变化需重新绑定。
+
+comparison 每案最多 512 条折线（每条 2 至 64 点）、128 个普通通孔，合计线段加孔不超过 2048，仍受几何运算预算限制。整案检查异网净距，不能把跨批未比较的对象当成无冲突。旧顶层 routes 仍各限 16 项。新增铜按叠加计算，不代表撤销原铜；多网整批替换不支持。
+
+普通 PCB 查询的 viaSizeScreen 检查保存的普通过孔。候选在 routing.viaSizeScreen，旧预演在 routePreview.viaSizeScreen。只筛已核对格式的双层 4.1.128 单一默认 RADIUS/viaSize，保存值为 mil 半径，按直径比较；内径 hole_diameter 未给计入 unchecked。无规则、覆盖或编码不明返回 unknown；flaggedCount 以过孔计，最多列 16 例。未判环宽、钻孔能力、有效规则优先级、覆铜导通或原生 DRC。用 tools/test_trial_repair.py 回归。
+
+`banyu_pcb_context` 的 `npthTrackScreen` 独立计算全板非金属圆孔到各铜层直线的标称边缘净距，普通筛选不裁剪该统计。普通查询、单案预演按需在顶层传 `npth_track_mil`；有 routes 时读 routePreview，否则移位读 placementPreview。多案仅在 comparison 内传，对照 savedNpthTrackScreen 和每案 npthTrackScreen。只在已核对对应原生孔距后给筛线，非异网 screen_mil。未给时 belowScreenCount 为 null。详见[审查指南](tools/m9-review.md)。
+
+## 同版布局与布线比较
+
+在已绑定保存版上单传 `banyu_pcb_context(comparison=...)`。示例针对包内 `examples/synthetic/copies/baseline`；把 open_project 返回的 projectSha256 和 pcbSha256 填入对应位置。各方案独立，顺序不代表优劣；可全部否决。不要同时传顶层预演、筛选、路径、图或审查参数。
+
+```json
+{
+  "comparison": {
+    "project_sha256": "<projectSha256>",
+    "pcb_sha256": "<pcbSha256>",
+    "path_pairs": [{"start": "J1.1", "end": "R1.1"}],
+    "screen_mil": 6,
+    "candidates": [
+      {"label":"move", "moves":[{"ref":"R1", "dx":3, "dy":0}]},
+      {"label":"joint", "moves":[{"ref":"R1", "dx":3, "dy":0}],
+       "routes":{"replace_trace_ids":["trace-5v-feed"], "lines":[
+         {"net":"5V_IN", "layer":1, "width":6, "points":[[80,80],[100,100],[160,100],[180,80]]}
+       ]}}
+    ]
+  }
+}
+```
+
+- 每批 1 至 6 案，label 去首尾空格后唯一。每案可传 moves（同 placement.moves）和/或 routes（只含 lines、through、replace_trace_ids）。相对移动、线宽、孔径和坐标用 mil。仅支持替换一条同网开放直线链，原端点与层必须恢复。新增普通过孔可传 hole_diameter，未给时只计外径和候选换层意图，不据此建立线链。screen_mil 是共用的布线筛距，不是 DRC 规则。
+- 整组返回 partial；逐案看 geometry_only 或 unavailable。版本、批结构、重复标签错误拒绝整批；保护、错网、端点不符等语义错误仅拒本案。savedPositions 按位号对照 positions，savedPaths 按输入顺序对照每案 paths（至多 8 对）。deltaCenterMil 为直距变化；两边均为中心线链才给端到端 deltaPlanarMil、换层及瓶颈差。偏心、取整或未找到线链不可推断电气通断。
+- routing.deltaPlanarMil 是新增线段总长减撤下长度；replacement.planarDeltaMil 只计替换网。比较 oldNearest、newNearest 和 deltaGapMil 时看具体对象及包围盒标志。outsideBoard 核走线圆端和过孔外径。warningCount 只统计各提案图元的最近异网障碍和提案之间异网对，列前 6 例。replacement.contactChanges 独立于 otherContactChanges（移位焊盘与保留对象、新增非替换网与保留对象的名义关系），各列前 8 个非保留例子，不按数量推算飞线。复查未覆盖的铺铜、区域、孔槽、丝印及真实回流。此接口不写板、不决定方案、不批准制造。
+
+在解压目录用已安装依赖的 Python 执行 `python -I -B -X utf8 tools/test_comparison.py`，测试仅使用合成数据和临时副本。
 
 ## PCB 视觉预览
 
@@ -27,10 +71,12 @@ $py = "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"
 
 ## 开始试用
 
-把原始 ZIP 放在新建的空目录。在该目录打开 PowerShell，执行以下命令。若 Python 安装在其他位置，请修改第一行。
+把原始 ZIP 和同版 SHA256SUMS.txt 放在新建的空目录。在该目录打开 PowerShell，执行以下命令。若 Python 安装在其他位置，请修改第一行。
 ~~~powershell
 $py = "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"
-$zip = (Resolve-Path '.\Banyu-MCP-M14-public-beta2.zip').Path
+$zip = (Resolve-Path '.\Banyu-MCP-M16-public-beta3.zip').Path
+$expected = ((Get-Content -LiteralPath '.\SHA256SUMS.txt' -ErrorAction Stop -Raw).Trim() -split '\s+')[0]
+if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $expected) { throw '校验失败，请重新下载' }
 Expand-Archive -LiteralPath $zip -DestinationPath '.\trial'
 $ws = (Resolve-Path '.\trial\examples\synthetic').Path
 & $py -I -B -X utf8 $zip --install --profile desktop --workspace $ws
@@ -63,7 +109,23 @@ if ($LASTEXITCODE -ne 0) { throw '安装失败，请保留错误信息' }
 
 精确核对 TLV75533PDRVR 的 DRV 封装与 TLV75533PDBVR 的 DBV 封装，参考 TI SBVS320D 第 3–6 页。直通或串联保护的受电路径都需给出工况。热阻仅供估算，500 mA 压差不代替其他负载的保证值。
 
-项目级精简安装须连同 src/ 解出 tools/M8-CLI直接操作流程.md 并按 SHA256SUMS.txt 校验。启动后实际调用 plan、schematic、layout、routing、delivery、uncertain、cli 七阶段，核对 cli 的 guide 正文。
+精简运行目录：在开发树 mcp 目录使用已安装 requirements-dsh.txt 的 Python 3.12 执行 `python -I -B -X utf8 tools/runtime_snapshot.py 新目录`。仅创建不存在的目录，带 src、CLI 与审查指南、独立导出脚本及依赖清单，不装环境或改配置。加 `--verify` 对照当前开发树和摘要清单复核，实调 15 工具只读声明、七阶段指南、CLI 资源和两项提示。核验失败的目录不可使用。
+
+双面审查返回 `partial`，按 `sheetReview`、`layoutBlocked` 与 `uncheckedRequests` 分项处理；不读未支持的资料、交付或工况路径。保存首份响应，使用 `nextArguments` 仅续查几何到 `nextOffset` 为空，核对工程、板和图页三个摘要，变化则整组重查。盘内/孔内汇接单列，近邻端点按 0.001 mm 网格单列，不合并为连通证据。用 `banyu_pcb_context(include_review=true)` 查同层共端分支、窄段与孔数；用 path_pairs 分别核对模型指定的去耦供电与回地脚，偏心估计不计算精确绕行比。
+
+绑定当前版后，调用 `banyu_design_review(history=["rev1", "rev2"])` 可选传入一至两个同板历史目录（工作区相对路径，旧到新，仅首屏）。看 `progress.summary`、`nextAction` 和四类分项。`comparison` 只比较保存几何，不推断电气通过。无历史不统计轮次，不保存会话。换对象标识会影响匹配；字形计算截断、单版超过 20,000 个不同命中或历史不可信时保留当前审查，比较不可用。详见[续修说明](tools/m9-review.md)。
+
+在获准的隔离副本运行 `python -I -B -X utf8 tools/export_preview.py 工程.eprj3 新文件.json`，旧 v1 缺工程摘要须重导。预览和审查共用 v2。例：`banyu_design_review(native="cam.json", reference_net="GND", signal_nets=["SIG_A","SIG_B"])`。只使用实际网名，不猜参考网。manufacturingEvidence 核工程、PCB、ZIP、板框及两面走线块；仅支持指定格式的正极性双层 Gerber 和显式公制孔表。核对同面丝印净距、精确型号的顶面接口定位孔和固定槽、双面钢网压孔与信号对另一面参考铜的投影（最多 16 网）。可指定 decoupling_pairs 对照供地线链及扣孔铜拓扑，参数见[硬件审查](tools/m9-review.md)。未匹配、未指定或缺层不作为通过。摘要不能认证来源；不能证明走线阻抗、实际回流、额定负载或实物配合。
+
+核对选装时，给已绑定工程的 `banyu_design_review` 传 `assembly_refs`（1 至 16 个互异位号）。`assemblyEvidence` 并列图页独立标注、入 BOM 等属性、PCB 同网脚；不代替导出 BOM、贴装表或实装检查。整网参考铜按面同时列中心线及名义线宽投影缺口。
+
+传同版 `native`、`reference_net` 和从同一起点到不同选配入口的 `signal_paths`，可在 `referenceCopper.paths.branchPairs` 对照分叉后的平面长度和换层。断开后端器件不等于消除了前面的铜线。另查 `referenceCopper.postDrillGroups` 中仅含过孔的组，避免把孤岛当成接回目标地脚的参考面。
+
+检查信号回流时，向 `banyu_design_review` 提供同版 `native`、`reference_net` 和 `signal_paths`（1 至 16 个含 `start`、`end`、`net` 的同网贴片脚分段）。在 `manufacturingEvidence.referenceCopper.paths` 查指定链的分面缺口、线宽投影外面积和换层。串阻两侧、不同接入和支路分列。示例与限制见[硬件审查](tools/m9-review.md)。
+
+同版 `native` 可选 `silk_limits`，按工艺依据分别指定 `window_mm` 和 `exposed_pad_mm`（毫米，无默认筛线）。逐面查看丝印压开窗、相切、正净距、开窗内焊盘铜及板外丝印。多页接口须能唯一定位到一页；机械推荐图差异不等于实物干涉。详见[审查口径](tools/m9-review.md)。
+
+单独传 ldo_scenario 可做线性稳压条件试算。ref 为已绑定位号；vin_max_v、vout_min_v 是芯片脚输入上界与输出下界；external_ma、onboard_output_ma 和 ground_ma 分别是外载、板载输出和静态地电流，单位 mA；ambient_c、theta_ja_c_w、screen_c 必须分别明确给出环境温度、热阻假设和工程筛线。thermalScenario 只核位号并计算功耗和余量，不替代工况文件审查、型号适用性、供电许可或实测。
 
 无 PCB 板框可用 banyu_design_review 的 sheet 参数单读 .esch2。绑定后请检查 knowledge.powerInput 的缺项。
 交付审查优先读取 verification/final_verification_summary.json。索引存在但失效时请重新导出。没有索引时，在交付目录根部放 SHA256SUMS.txt 和唯一工程 ZIP，清单记录工程 ZIP 的 SHA-256 和文件名。包内 project/ 须与绑定工程文件集合和摘要一致，deliverables/ 内七项文件须与交付目录下同路径散件逐字节一致。缺包或摘要时只列发现的文件。PDF 仅核文件头与摘要。

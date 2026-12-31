@@ -111,7 +111,12 @@ def _svg_object(obj):
         width, height = xmax - xmin, ymax - ymin
         if math.isfinite(width) and math.isfinite(height):
             fill = "#c28d35" if kind == "pad" else "none"
-            return (f'<rect x="{xmin}" y="{ymin}" width="{width}" height="{height}" '
+            radius = ''
+            if kind == 'outline' and obj.get('paths'):
+                path = obj['paths'][0]
+                if len(path) == 7 and path[0] == 'R' and path[6]:
+                    radius = f'rx="{float(path[6])}" '
+            return (f'<rect x="{xmin}" y="{ymin}" width="{width}" height="{height}" {radius}'
                     f'fill="{fill}" stroke="#607682" stroke-dasharray="3 2" '
                     'vector-effect="non-scaling-stroke"/>')
     return ""

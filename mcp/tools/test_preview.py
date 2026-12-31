@@ -77,6 +77,9 @@ async def smoke(root):
         with pcb.open('ab') as out:
             out.write(b'\n')
         assert (await check(False))['status']=='stale'
+        stale = await client.call_tool('banyu_pcb_context',dict(placement=dict(
+            moves=[dict(ref='X',dx=0,dy=0,rotation_deg=37)])))
+        assert stale.structuredContent['status']=='stale' and 'placementPreview' not in stale.structuredContent
         print('PASS | 15 read-only tools, PNG, two sides, crop, pad, text, edge, silk, '
               'invalid arguments, mismatched digests, stale binding, unchanged source')
 
