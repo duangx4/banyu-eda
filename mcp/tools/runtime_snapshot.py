@@ -61,7 +61,10 @@ async def smoke(root):
         params = StdioServerParameters(command=sys.executable, args=[
             '-I', '-B', '-X', 'utf8', str(root / 'src/banyu/stdio.py'), '--workspace', work], cwd=work)
         async with stdio_client(params) as streams, ClientSession(*streams) as client:
-            await client.initialize()
+            init = await client.initialize()
+            start = await client.get_prompt('banyu_start')
+            for message in (init.instructions or '', start.messages[0].content.text):
+                require('lceda-pro' in message and 'doctor' in message and '离线' in message, '缺少原生环境引导')
             tools = (await client.list_tools()).tools
             require(len(tools) == 15 and all(t.annotations.readOnlyHint for t in tools), '工具数量或只读标记异常')
             for stage in ('plan', 'schematic', 'layout', 'routing', 'delivery', 'uncertain', 'cli'):
@@ -69,7 +72,11 @@ async def smoke(root):
                 data = res.structuredContent or {}
                 require(not res.isError and data.get('stage') == stage and data.get('checks')
                         and data['applied'] is False and data['fabricationApproved'] is False, f'阶段不可用：{stage}')
+                if stage == 'plan':
+                    require(any('lceda-pro' in step for step in data['checks']), '规划缺少本机检查提示')
             text = document(CLI, root)
+            require(all(key in text for key in ('lceda-pro', '--help', 'doctor', 'value.connected',
+                    'value.versionMatch', 'doc api', '未核实')) and 'easyeda-pro' not in text, 'CLI 检查步骤不完整')
             resource = await client.read_resource('banyu://design/cli')
             require(data.get('guide') == resource.contents[0].text == text, '指南与资源正文不一致')
             for prompt, name in [('banyu_cli_operator', CLI), ('banyu_hardware_review', REVIEW)]:

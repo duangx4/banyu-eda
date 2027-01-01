@@ -4,7 +4,9 @@
 
 本版可绑定单板多页工程，对照多个布局布线方案，并用历史版本复查返修结果。新增按位号查选装说明、按实际端点比较分叉余段，以及结合同版原生导出检查参考铜、孔槽、钢网与丝印。
 
-使用原版 ZIP 和同一发布页的 SHA256SUMS.txt，不使用 GitHub 自动生成的 Source code 包。升级前保留旧 ZIP 和工作区路径。旧版 v1 预览记录缺少工程摘要，须重新导出；入 BOM 不代表已贴装，几何审查不代表可制造。
+首次操作原生工程时，板语会提示有本机终端权限的助手核对嘉立创EDA专业版、官方 `lceda-pro` 和编辑器连接。可调用 `banyu_design_guide(stage="cli")` 查看步骤。离线审查可跳过。
+
+使用本次更新的 ZIP 和同一发布页的 SHA256SUMS-cli.txt，不使用 GitHub 自动生成的 Source code 包。升级前保留旧 ZIP 和工作区路径。旧版 v1 预览记录缺少工程摘要，须重新导出；入 BOM 不代表已贴装，几何审查不代表可制造。
 
 ## 原理图排版与进板前复核
 
@@ -71,11 +73,11 @@ $py = "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"
 
 ## 开始试用
 
-把原始 ZIP 和同版 SHA256SUMS.txt 放在新建的空目录。在该目录打开 PowerShell，执行以下命令。若 Python 安装在其他位置，请修改第一行。
+把原始 ZIP 和同版 SHA256SUMS-cli.txt 放在新建的空目录。在该目录打开 PowerShell，执行以下命令。若 Python 安装在其他位置，请修改第一行。
 ~~~powershell
 $py = "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"
-$zip = (Resolve-Path '.\Banyu-MCP-M16-public-beta3.zip').Path
-$expected = ((Get-Content -LiteralPath '.\SHA256SUMS.txt' -ErrorAction Stop -Raw).Trim() -split '\s+')[0]
+$zip = (Resolve-Path '.\Banyu-MCP-M16-public-beta3-cli.zip').Path
+$expected = ((Get-Content -LiteralPath '.\SHA256SUMS-cli.txt' -ErrorAction Stop -Raw).Trim() -split '\s+')[0]
 if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $expected) { throw '校验失败，请重新下载' }
 Expand-Archive -LiteralPath $zip -DestinationPath '.\trial'
 $ws = (Resolve-Path '.\trial\examples\synthetic').Path

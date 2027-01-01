@@ -159,7 +159,7 @@ def configure(mode, profile, workspace):
             raise ValueError('现有注册的版本或工作区与本次指定值不同。')
         print('板语工作目录', workspace)
         asyncio.run(asyncio.wait_for(probe(row), timeout=75))
-        print('嘉立创 CLI', shutil.which('lceda-pro') or shutil.which('easyeda-pro') or '未检测到，原生工程操作需安装 CLI')
+        print('嘉立创EDA专业版 CLI（仅查 PATH）', shutil.which('lceda-pro') or '未找到 lceda-pro，请核对安装目录。离线审查可继续。')
     new = render(rest, row)
     if mode != 'check' and row != old:
         encoding = 'utf-8-sig' if original.startswith(b'\xef\xbb\xbf') else 'utf-8'

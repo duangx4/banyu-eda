@@ -1,22 +1,25 @@
 # M8 · 通过嘉立创 CLI 直接操作
 
+## 首次使用嘉立创EDA专业版官方 CLI
+
+只做离线审查或试用示例可跳过。首次需要原生操作、换机或升级后，由 Agent 在用户电脑上用获准的本机终端检查。板语 MCP 只提供指引。若仅能访问远程主机或没有本机终端权限，标明用户电脑环境未核实，继续可离线完成的工作。检查期间不安装软件、不改 PATH、不开工程。
+
+1. 在 Windows 用 `Get-Command lceda-pro.exe -CommandType Application -All -ErrorAction SilentlyContinue` 查看 PATH 中的候选。找不到时核实系统安装记录、快捷方式目标或用户指定目录。PATH 未命中不能判定未安装。多版本时按目标桌面端的安装目录选择，排除工程目录里的同名文件。只运行已确认来源的官方程序。
+2. 从安装记录或可执行文件属性核对嘉立创EDA专业版版本。将确认的绝对路径赋给 `$lcedaCli`，执行 `& $lcedaCli --help` 读取 CLI 版本和支持的命令。命令或 API 不明时按本机帮助查 `& $lcedaCli doc api --help` 和 `& $lcedaCli doc api`，不要套用示例版本。
+3. 执行 `& $lcedaCli doctor`。分别检查命令结果、`value.connected`、`value.bridgeVersion` 和 `value.versionMatch`。即使 `ok=true`，若 `connected=false` 也只说明当前未连接，运行端版本匹配待核实。版本冲突时重新选择同版 CLI 并复查。命令失败、字段缺失或为空时，相应结论保留未核实。
+4. 简报安装版本、CLI 路径与版本、连接、匹配情况和待解决项。仅暂停依赖未确认条件的操作。连接检查不授予编辑权限。
+
 ## 原理图排版与进板前复核
 
 先在图纸外框内留出标题栏，按实际功能安排电源、主控、接口等区域。各区画可编辑细线矩形，在左上角单独放置编号中文标题，例如「01 电源输入」。位号、参数、网络名和引脚文字各自留白，导线避开文字与标题栏。按本机官方 CLI 文档核实 sch_PrimitiveRectangle 与 sch_PrimitiveText，禁止用电气导线充当框线。
 
 进 PCB 前用 banyu_design_review 的 sheet 参数读取保存版 .esch2 相对路径。默认检查分框，用户明确免除这一要求时可传 chinese_frames=false。若 layoutBlocked 为 true，先整改 drawing.layout.issues 并保存复查。单面绑定看 knowledge.checks 的 07 项；双面看 sheetReview、uncheckedRequests 与 nextArguments，未查专项不得判通过。layoutBlocked 为 false 只表示未发现明确违规。按 visualCandidates、pending 核同版整页和局部图，确认实际功能归属、字形和遮挡。纯排版复核逐脚网表与 ERC。
 
-本文说明 Agent 直接调用本机嘉立创 EDA CLI 的流程。MCP 可提供工程事实和意图提示，布局与走线计划由 Agent 形成。执行命令需使用与桌面端同版本的 `lceda-pro` 或 `easyeda-pro`。本流程使用 CLI 命令和 CLI 暴露的 EDA API，不依赖 `easyeda-api` skill。
+## 原生操作示例
 
-## 命令入口
-
-现有脚本证明 CLI 可按以下形式运行。命令输出为 JSON，路径作为独立参数传入。
+以下步骤仅用于获授权的工程副本。沿用前面已确认的 `$lcedaCli`，按实际路径和会话替换示例值。
 
 ```powershell
-$command = Get-Command lceda-pro -CommandType Application -ErrorAction SilentlyContinue
-$lcedaCli = if ($command) { $command.Source } else { 'C:\Program Files\lceda-pro\lceda-pro.exe' }
-if (-not (Test-Path -LiteralPath $lcedaCli)) { throw '嘉立创 CLI 不可用' }
-& $lcedaCli doctor
 & $lcedaCli mode query
 & $lcedaCli open --path "D:/workspace/boardkit-candidate/Project/Project.eprj3" --headless true
 & $lcedaCli invoke --session "<sessionId>" --code-file "D:/workspace/boardkit-candidate/batch.js" --timeout 115000

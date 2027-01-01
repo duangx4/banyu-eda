@@ -7,7 +7,7 @@
 
 **从一句需求开始，让 AI 助手陪你在嘉立创 EDA 里设计第一块板，也能帮你改板、审板和复核交付。**
 
-[下载 M16 Beta 3](https://github.com/duangx4/banyu-eda/releases/download/m16-beta.3/Banyu-MCP-M16-public-beta3.zip) · [快速开始](#快速开始) · [核心能力](#核心能力) · [使用示例](#使用示例) · [系统架构](#系统架构) · [版本说明](https://github.com/duangx4/banyu-eda/releases/tag/m16-beta.3) · [反馈问题](https://github.com/duangx4/banyu-eda/issues)
+[下载 M16 Beta 3](https://github.com/duangx4/banyu-eda/releases/download/m16-beta.3/Banyu-MCP-M16-public-beta3-cli.zip) · [快速开始](#快速开始) · [核心能力](#核心能力) · [使用示例](#使用示例) · [系统架构](#系统架构) · [版本说明](https://github.com/duangx4/banyu-eda/releases/tag/m16-beta.3) · [反馈问题](https://github.com/duangx4/banyu-eda/issues)
 
 **Beta 3** 支持单板多页工程、同版多方案比较和跨版本返修复核。可对照选装说明与 PCB 同网脚，使用同版原生导出检查分叉余段、参考地投影及扣孔后铜区。板语 MCP 只读，几何证据不代替原生电气检查、贴装核对或实物验证。见[试用说明](mcp/README.md)。
 
@@ -31,7 +31,7 @@ flowchart LR
 
 **当前公测版提供只读 MCP 服务。** 板语为 AI 助手提供设计指导、工程查询、几何预演与交付核验。创建或修改工程需要另装嘉立创 EDA 专业版，并授权助手通过官方 CLI 在隔离副本中执行。[指定案例已跑通设计与交付流程](DEVELOPMENT.md#早期原型与工程实验)，独立模型在陌生工程上自主完成全流程仍待验证。
 
-**首次试用**　[下载 ZIP](https://github.com/duangx4/banyu-eda/releases/download/m16-beta.3/Banyu-MCP-M16-public-beta3.zip) → [安装并自检](#快速开始) → [让助手找出改错的支路](#对比两份改版)。随包提供 7 个合成工程，无需安装嘉立创 EDA。
+**首次试用**　[下载 ZIP](https://github.com/duangx4/banyu-eda/releases/download/m16-beta.3/Banyu-MCP-M16-public-beta3-cli.zip) → [安装并自检](#快速开始) → [让助手找出改错的支路](#对比两份改版)。随包提供 7 个合成工程，无需安装嘉立创 EDA。
 
 ## 改版审查实例
 
@@ -76,12 +76,14 @@ flowchart LR
 
 ## 快速开始
 
+**Beta 3 更新**　首次操作原生工程时，板语会提示助手在用户电脑上核对嘉立创EDA专业版和官方 `lceda-pro` 的版本、路径与连接。助手需要本机终端权限，离线审查和示例可跳过。
+
 ### 复制一句话给 DSH 或 Codex
 
 在 Windows x64 上，打开能联网、运行本机命令并配置 MCP 的 DeepSeek Harness（DSH）或 Codex，复制下面整句发送。首次安装需要 64 位 Python 3.12 和联网下载依赖。
 
 ```text
-请从 https://github.com/duangx4/banyu-eda/releases/tag/m16-beta.3 下载板语公测 ZIP 和 SHA256SUMS.txt，校验通过后按包内 README 为当前客户端安装板语 MCP（DSH 用内置安装器，Codex 用独立 Python 3.12 环境配置 stdio），保留已有配置，只绑定随包 examples/synthetic 目录，完成自检并实际调用板语确认能否使用，如需重启请提醒我。
+请从 https://github.com/duangx4/banyu-eda/releases/tag/m16-beta.3 下载 Banyu-MCP-M16-public-beta3-cli.zip 和 SHA256SUMS-cli.txt，校验通过后按包内 README 为当前客户端安装板语 MCP（DSH 用内置安装器，Codex 用独立 Python 3.12 环境配置 stdio），保留已有配置，只绑定随包 examples/synthetic 目录，完成自检并实际调用板语确认能否使用，如需重启请提醒我。
 ```
 
 **如何确认装好了？** 直接问你的 Agent：
@@ -99,7 +101,7 @@ flowchart LR
 
 - Windows x64、64 位 Python 3.12。首次安装需联网下载 Python 依赖。
 - 启动一次 DeepSeek Harness 桌面版，随后退出。安装器会备份配置并注册板语。
-- 下载 [Banyu-MCP-M16-public-beta3.zip](https://github.com/duangx4/banyu-eda/releases/download/m16-beta.3/Banyu-MCP-M16-public-beta3.zip)，保留原文件名，放入新建的空目录。GitHub 自动生成的 Source code 压缩包不能直接安装。
+- 下载 [Banyu-MCP-M16-public-beta3-cli.zip](https://github.com/duangx4/banyu-eda/releases/download/m16-beta.3/Banyu-MCP-M16-public-beta3-cli.zip)，保留原文件名，放入新建的空目录。GitHub 自动生成的 Source code 压缩包不能直接安装。
 
 ### 2. 安装并自检
 
@@ -107,8 +109,8 @@ flowchart LR
 
 ```powershell
 $py = "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"
-$zip = (Resolve-Path '.\Banyu-MCP-M16-public-beta3.zip').Path
-$expected = '571d589c724c7c203d22967aa7023fb6ada56e7c6494013ab8288ab55aa0641c'
+$zip = (Resolve-Path '.\Banyu-MCP-M16-public-beta3-cli.zip').Path
+$expected = 'ca969e6f8ef4385f76048a88c78f9c5c97459464f9aefb54a6195da946e3ca29'
 if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $expected) { throw '校验失败，请重新下载' }
 
 Expand-Archive -LiteralPath $zip -DestinationPath '.\trial'
