@@ -11,6 +11,70 @@
 
 [下载 M16 Beta 3](https://github.com/duangx4/banyu-eda/releases/download/m16-beta.3/Banyu-MCP-M16-public-beta3.zip) · [SHA256SUMS.txt](https://github.com/duangx4/banyu-eda/releases/download/m16-beta.3/SHA256SUMS.txt) · [快速开始](#快速开始) · [核心能力](#核心能力) · [使用示例](#使用示例) · [系统架构](#系统架构) · [版本说明](https://github.com/duangx4/banyu-eda/releases/tag/m16-beta.3) · [反馈问题](https://github.com/duangx4/banyu-eda/issues)
 
+## 快速开始
+
+### 复制一句话给 DSH 或 Codex
+
+在 Windows x64 上，打开能联网、运行本机命令并配置 MCP 的 DeepSeek Harness（DSH）或 Codex，复制下面整句发送。首次安装需要 64 位 Python 3.12 和联网下载依赖。
+
+```text
+请从 https://github.com/duangx4/banyu-eda/releases/tag/m16-beta.3 下载附件 Banyu-MCP-M16-public-beta3.zip 和 SHA256SUMS.txt，校验通过后按包内 README 为当前客户端安装板语 MCP（DSH 用内置安装器，Codex 用独立 Python 3.12 环境配置 stdio），保留已有配置，只绑定随包 examples/synthetic 目录，完成自检并调用 banyu_list_projects 确认能列出 7 个示例工程，如需重启请提醒我。
+```
+
+**如何确认装好了？** 直接问你的 Agent：
+
+> 板语 MCP 加载成功了吗？请调用它列出示例工程，告诉我能不能用。
+
+应能列出 **7 个示例工程**。如果提示需要重启，重启客户端后再问一次。
+
+[查看 GitHub Release](https://github.com/duangx4/banyu-eda/releases/tag/m16-beta.3) · [其他 stdio 客户端](https://github.com/duangx4/banyu-eda/blob/m16-beta.3/mcp/README.md#其他-stdio-客户端) · [试用示例](#使用示例)
+
+<details>
+<summary>手动安装 · DeepSeek Harness 桌面版（PowerShell）</summary>
+
+### 1. 准备环境
+
+- Windows x64、64 位 Python 3.12。首次安装需联网下载 Python 依赖。
+- 启动一次 DeepSeek Harness 桌面版，随后退出。安装器会备份配置并注册板语。
+- 下载 [Banyu-MCP-M16-public-beta3.zip](https://github.com/duangx4/banyu-eda/releases/download/m16-beta.3/Banyu-MCP-M16-public-beta3.zip) 和 [SHA256SUMS.txt](https://github.com/duangx4/banyu-eda/releases/download/m16-beta.3/SHA256SUMS.txt)，保留原文件名，放入新建的空目录。GitHub 自动生成的 Source code 压缩包不能直接安装。
+
+### 2. 安装并自检
+
+在 ZIP 所在目录打开 PowerShell。下方命令会先校验 Beta 3 安装包的 SHA-256。若 Python 装在其他位置，请修改第一行。以下命令仅绑定随包示例目录。
+
+```powershell
+$py = "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"
+$zip = (Resolve-Path '.\Banyu-MCP-M16-public-beta3.zip').Path
+$expected = '571d589c724c7c203d22967aa7023fb6ada56e7c6494013ab8288ab55aa0641c'
+if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $expected) { throw '校验失败，请重新下载' }
+
+Expand-Archive -LiteralPath $zip -DestinationPath '.\trial' -ErrorAction Stop
+$ws = (Resolve-Path '.\trial\examples\synthetic').Path
+& $py -I -B -X utf8 $zip --install --profile desktop --workspace $ws
+if ($LASTEXITCODE -ne 0) { throw '安装失败，请检查上方输出' }
+& $py -I -B -X utf8 $zip --check --profile desktop --workspace $ws
+if ($LASTEXITCODE -ne 0) { throw '自检失败，请检查上方输出' }
+```
+
+自检应发现 **15 个只读工具、7 个示例工程**。重新打开 Harness，在新对话中试用下方示例。
+
+</details>
+
+<details>
+<summary>找不到工具、工程数为零，或者想卸载？</summary>
+
+- 找不到工具时，先确认安装和启动使用同一个 Harness profile，再重启客户端。
+- 工程数为零时，检查 `$ws` 是否指向 `trial\examples\synthetic`，然后重跑安装和自检两步。
+- 要移除注册，在同一 PowerShell 窗口执行下方命令并重启 Harness。安装文件、示例和配置备份会保留。
+
+```powershell
+& $py -I -B -X utf8 $zip --remove --profile desktop
+```
+
+从旧版升级时，请保留旧 ZIP 和原工作区路径，方便回退。旧版 v1 原生预览记录缺少工程摘要，需要重新导出。更多说明见[切换、升级与移除](https://github.com/duangx4/banyu-eda/blob/m16-beta.3/mcp/README.md#切换升级与移除)。
+
+</details>
+
 ## Beta 3 新增功能
 
 | 你想知道什么 | 板语怎么查 | 结果怎么看 |
@@ -85,70 +149,6 @@ flowchart LR
 </details>
 
 预演无法替代原生 DRC 或制造审核。参数与示例见[使用手册](https://github.com/duangx4/banyu-eda/blob/m16-beta.3/mcp/README.md)。
-
-## 快速开始
-
-### 复制一句话给 DSH 或 Codex
-
-在 Windows x64 上，打开能联网、运行本机命令并配置 MCP 的 DeepSeek Harness（DSH）或 Codex，复制下面整句发送。首次安装需要 64 位 Python 3.12 和联网下载依赖。
-
-```text
-请从 https://github.com/duangx4/banyu-eda/releases/tag/m16-beta.3 下载附件 Banyu-MCP-M16-public-beta3.zip 和 SHA256SUMS.txt，校验通过后按包内 README 为当前客户端安装板语 MCP（DSH 用内置安装器，Codex 用独立 Python 3.12 环境配置 stdio），保留已有配置，只绑定随包 examples/synthetic 目录，完成自检并调用 banyu_list_projects 确认能列出 7 个示例工程，如需重启请提醒我。
-```
-
-**如何确认装好了？** 直接问你的 Agent：
-
-> 板语 MCP 加载成功了吗？请调用它列出示例工程，告诉我能不能用。
-
-应能列出 **7 个示例工程**。如果提示需要重启，重启客户端后再问一次。
-
-[查看 GitHub Release](https://github.com/duangx4/banyu-eda/releases/tag/m16-beta.3) · [其他 stdio 客户端](https://github.com/duangx4/banyu-eda/blob/m16-beta.3/mcp/README.md#其他-stdio-客户端) · [试用示例](#使用示例)
-
-<details>
-<summary>手动安装 · DeepSeek Harness 桌面版（PowerShell）</summary>
-
-### 1. 准备环境
-
-- Windows x64、64 位 Python 3.12。首次安装需联网下载 Python 依赖。
-- 启动一次 DeepSeek Harness 桌面版，随后退出。安装器会备份配置并注册板语。
-- 下载 [Banyu-MCP-M16-public-beta3.zip](https://github.com/duangx4/banyu-eda/releases/download/m16-beta.3/Banyu-MCP-M16-public-beta3.zip) 和 [SHA256SUMS.txt](https://github.com/duangx4/banyu-eda/releases/download/m16-beta.3/SHA256SUMS.txt)，保留原文件名，放入新建的空目录。GitHub 自动生成的 Source code 压缩包不能直接安装。
-
-### 2. 安装并自检
-
-在 ZIP 所在目录打开 PowerShell。下方命令会先校验 Beta 3 安装包的 SHA-256。若 Python 装在其他位置，请修改第一行。以下命令仅绑定随包示例目录。
-
-```powershell
-$py = "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"
-$zip = (Resolve-Path '.\Banyu-MCP-M16-public-beta3.zip').Path
-$expected = '571d589c724c7c203d22967aa7023fb6ada56e7c6494013ab8288ab55aa0641c'
-if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $expected) { throw '校验失败，请重新下载' }
-
-Expand-Archive -LiteralPath $zip -DestinationPath '.\trial' -ErrorAction Stop
-$ws = (Resolve-Path '.\trial\examples\synthetic').Path
-& $py -I -B -X utf8 $zip --install --profile desktop --workspace $ws
-if ($LASTEXITCODE -ne 0) { throw '安装失败，请检查上方输出' }
-& $py -I -B -X utf8 $zip --check --profile desktop --workspace $ws
-if ($LASTEXITCODE -ne 0) { throw '自检失败，请检查上方输出' }
-```
-
-自检应发现 **15 个只读工具、7 个示例工程**。重新打开 Harness，在新对话中试用下方示例。
-
-</details>
-
-<details>
-<summary>找不到工具、工程数为零，或者想卸载？</summary>
-
-- 找不到工具时，先确认安装和启动使用同一个 Harness profile，再重启客户端。
-- 工程数为零时，检查 `$ws` 是否指向 `trial\examples\synthetic`，然后重跑安装和自检两步。
-- 要移除注册，在同一 PowerShell 窗口执行下方命令并重启 Harness。安装文件、示例和配置备份会保留。
-
-```powershell
-& $py -I -B -X utf8 $zip --remove --profile desktop
-```
-
-从旧版升级时，请保留旧 ZIP 和原工作区路径，方便回退。旧版 v1 原生预览记录缺少工程摘要，需要重新导出。更多说明见[切换、升级与移除](https://github.com/duangx4/banyu-eda/blob/m16-beta.3/mcp/README.md#切换升级与移除)。
-
-</details>
 
 ## 使用示例
 
