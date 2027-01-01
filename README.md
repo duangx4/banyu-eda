@@ -9,7 +9,7 @@
 
 **B 站视频** · [板语 MCP：我给 AI 做了一套硬件设计工作流｜板语开发日志 #02](https://www.bilibili.com/video/BV1Y424zaEyu/)
 
-[下载 M16 Beta 3](https://github.com/duangx4/banyu-eda/releases/download/m16-beta.3/Banyu-MCP-M16-public-beta3.zip) · [SHA256SUMS.txt](https://github.com/duangx4/banyu-eda/releases/download/m16-beta.3/SHA256SUMS.txt) · [快速开始](#快速开始) · [核心能力](#核心能力) · [使用示例](#使用示例) · [系统架构](#系统架构) · [版本说明](https://github.com/duangx4/banyu-eda/releases/tag/m16-beta.3) · [反馈问题](https://github.com/duangx4/banyu-eda/issues)
+[下载 M16 Beta 3](https://github.com/duangx4/banyu-eda/releases/download/m16-beta.3/Banyu-MCP-M16-public-beta3-cli.zip) · [SHA256SUMS-cli.txt](https://github.com/duangx4/banyu-eda/releases/download/m16-beta.3/SHA256SUMS-cli.txt) · [快速开始](#快速开始) · [核心能力](#核心能力) · [使用示例](#使用示例) · [系统架构](#系统架构) · [版本说明](https://github.com/duangx4/banyu-eda/releases/tag/m16-beta.3) · [反馈问题](https://github.com/duangx4/banyu-eda/issues)
 
 ## 快速开始
 
@@ -18,7 +18,7 @@
 在 Windows x64 上，打开能联网、运行本机命令并配置 MCP 的 DeepSeek Harness（DSH）或 Codex，复制下面整句发送。首次安装需要 64 位 Python 3.12 和联网下载依赖。
 
 ```text
-请从 https://github.com/duangx4/banyu-eda/releases/tag/m16-beta.3 下载附件 Banyu-MCP-M16-public-beta3.zip 和 SHA256SUMS.txt，校验通过后按包内 README 为当前客户端安装板语 MCP（DSH 用内置安装器，Codex 用独立 Python 3.12 环境配置 stdio），保留已有配置，只绑定随包 examples/synthetic 目录，完成自检并调用 banyu_list_projects 确认能列出 7 个示例工程，如需重启请提醒我。
+请从 https://github.com/duangx4/banyu-eda/releases/tag/m16-beta.3 下载附件 Banyu-MCP-M16-public-beta3-cli.zip 和 SHA256SUMS-cli.txt，校验通过后按包内 README 为当前客户端安装板语 MCP（DSH 用内置安装器，Codex 用独立 Python 3.12 环境配置 stdio），保留已有配置，只绑定随包 examples/synthetic 目录，完成自检并调用 banyu_list_projects 确认能列出 7 个示例工程，如需重启请提醒我。
 ```
 
 **如何确认装好了？** 直接问你的 Agent：
@@ -27,7 +27,7 @@
 
 应能列出 **7 个示例工程**。如果提示需要重启，重启客户端后再问一次。
 
-[查看 GitHub Release](https://github.com/duangx4/banyu-eda/releases/tag/m16-beta.3) · [其他 stdio 客户端](https://github.com/duangx4/banyu-eda/blob/m16-beta.3/mcp/README.md#其他-stdio-客户端) · [试用示例](#使用示例)
+[查看 GitHub Release](https://github.com/duangx4/banyu-eda/releases/tag/m16-beta.3) · [其他 stdio 客户端](https://github.com/duangx4/banyu-eda/blob/df9d6b7db0346b5639a372bb8218f26c75f0b82a/mcp/README.md#其他-stdio-客户端) · [试用示例](#使用示例)
 
 <details>
 <summary>手动安装 · DeepSeek Harness 桌面版（PowerShell）</summary>
@@ -36,7 +36,7 @@
 
 - Windows x64、64 位 Python 3.12。首次安装需联网下载 Python 依赖。
 - 启动一次 DeepSeek Harness 桌面版，随后退出。安装器会备份配置并注册板语。
-- 下载 [Banyu-MCP-M16-public-beta3.zip](https://github.com/duangx4/banyu-eda/releases/download/m16-beta.3/Banyu-MCP-M16-public-beta3.zip) 和 [SHA256SUMS.txt](https://github.com/duangx4/banyu-eda/releases/download/m16-beta.3/SHA256SUMS.txt)，保留原文件名，放入新建的空目录。GitHub 自动生成的 Source code 压缩包不能直接安装。
+- 下载 [Banyu-MCP-M16-public-beta3-cli.zip](https://github.com/duangx4/banyu-eda/releases/download/m16-beta.3/Banyu-MCP-M16-public-beta3-cli.zip) 和 [SHA256SUMS-cli.txt](https://github.com/duangx4/banyu-eda/releases/download/m16-beta.3/SHA256SUMS-cli.txt)，保留原文件名，放入新建的空目录。GitHub 自动生成的 Source code 压缩包不能直接安装。
 
 ### 2. 安装并自检
 
@@ -44,8 +44,8 @@
 
 ```powershell
 $py = "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"
-$zip = (Resolve-Path '.\Banyu-MCP-M16-public-beta3.zip').Path
-$expected = '571d589c724c7c203d22967aa7023fb6ada56e7c6494013ab8288ab55aa0641c'
+$zip = (Resolve-Path '.\Banyu-MCP-M16-public-beta3-cli.zip').Path
+$expected = 'ca969e6f8ef4385f76048a88c78f9c5c97459464f9aefb54a6195da946e3ca29'
 if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $expected) { throw '校验失败，请重新下载' }
 
 Expand-Archive -LiteralPath $zip -DestinationPath '.\trial' -ErrorAction Stop
@@ -71,11 +71,13 @@ if ($LASTEXITCODE -ne 0) { throw '自检失败，请检查上方输出' }
 & $py -I -B -X utf8 $zip --remove --profile desktop
 ```
 
-从旧版升级时，请保留旧 ZIP 和原工作区路径，方便回退。旧版 v1 原生预览记录缺少工程摘要，需要重新导出。更多说明见[切换、升级与移除](https://github.com/duangx4/banyu-eda/blob/m16-beta.3/mcp/README.md#切换升级与移除)。
+从旧版升级时，请保留旧 ZIP 和原工作区路径，方便回退。旧版 v1 原生预览记录缺少工程摘要，需要重新导出。更多说明见[切换、升级与移除](https://github.com/duangx4/banyu-eda/blob/df9d6b7db0346b5639a372bb8218f26c75f0b82a/mcp/README.md#切换升级与移除)。
 
 </details>
 
 ## Beta 3 新增功能
+
+**Beta 3 更新**　首次操作原生工程时，板语会提示助手在用户电脑上核对嘉立创EDA专业版和官方 `lceda-pro` 的版本、路径与连接。助手需要本机终端权限，离线审查和示例可跳过。
 
 | 你想知道什么 | 板语怎么查 | 结果怎么看 |
 | --- | --- | --- |
@@ -85,7 +87,7 @@ if ($LASTEXITCODE -ne 0) { throw '自检失败，请检查上方输出' }
 | BOM 里的选装件都要贴吗？ | 按位号对照原理图标注和 PCB 同网引脚。 | 列入 BOM 不等于已经贴装，需核对对应版本的贴装表。 |
 | 走线分叉后还剩多长？下方的地铜连续吗？ | 结合同版 Gerber 和钻孔数据，分段查看支路长度、参考地缺口和扣除孔后的铜区。 | 地铜覆盖是几何证据，不能证明实际回流或阻抗。 |
 
-[试一试：比较两种改法](#比较两种改法) · [查看这版的完整源码](https://github.com/duangx4/banyu-eda/tree/m16-beta.3)
+[试一试：比较两种改法](#比较两种改法) · [查看这版的完整源码](https://github.com/duangx4/banyu-eda/tree/df9d6b7db0346b5639a372bb8218f26c75f0b82a)
 
 ## 从零建板到工程交付
 
@@ -107,18 +109,18 @@ flowchart LR
 
 **当前公测版提供只读 MCP 服务。** 板语为 AI 助手提供设计指导、工程查询、几何预演与交付核验。创建或修改工程需要另装嘉立创 EDA 专业版，并授权助手通过官方 CLI 在隔离副本中执行。[指定案例已跑通设计与交付流程](DEVELOPMENT.md#早期原型与工程实验)，独立模型在陌生工程上自主完成全流程仍待验证。
 
-**首次试用**　[下载 ZIP](https://github.com/duangx4/banyu-eda/releases/download/m16-beta.3/Banyu-MCP-M16-public-beta3.zip) → [安装并自检](#快速开始) → [让助手找出改错的支路](#对比两份改版)。随包提供 7 个合成工程，无需安装嘉立创 EDA。
+**首次试用**　[下载 ZIP](https://github.com/duangx4/banyu-eda/releases/download/m16-beta.3/Banyu-MCP-M16-public-beta3-cli.zip) → [安装并自检](#快速开始) → [让助手找出改错的支路](#对比两份改版)。随包提供 7 个合成工程，无需安装嘉立创 EDA。
 
 ## 改版审查实例
 
 > 只允许把顶层 5V 进线从 6 mil 加宽到 10 mil。请找出不符合要求的版本，告诉我具体改了哪里。
 
-下表来自[随包合成案例](https://github.com/duangx4/banyu-eda/tree/m16-beta.3/mcp/examples/synthetic)。前两列可通过工程差异查询复核，后两列来自对应交付清单的核验。
+下表来自[随包合成案例](https://github.com/duangx4/banyu-eda/tree/df9d6b7db0346b5639a372bb8218f26c75f0b82a/mcp/examples/synthetic)。前两列可通过工程差异查询复核，后两列来自对应交付清单的核验。
 
 | 候选工程 | 实际变化 | 合成 DRC 记录 | 板语交付核验 |
 | --- | --- | --- | --- |
-| [widen-5v](https://github.com/duangx4/banyu-eda/tree/m16-beta.3/mcp/examples/synthetic/copies/widen-5v) | `5V_IN` · `trace-5v-feed` 从 6 加宽到 10 mil | 0 错误 | `consistent` · 符合要求 |
-| [wrong-5v](https://github.com/duangx4/banyu-eda/tree/m16-beta.3/mcp/examples/synthetic/copies/wrong-5v) | `3V3_IN` · `trace-3v3-feed` 从 6 加宽到 10 mil | 0 错误 | `unverified` · 改错支路 |
+| [widen-5v](https://github.com/duangx4/banyu-eda/tree/df9d6b7db0346b5639a372bb8218f26c75f0b82a/mcp/examples/synthetic/copies/widen-5v) | `5V_IN` · `trace-5v-feed` 从 6 加宽到 10 mil | 0 错误 | `consistent` · 符合要求 |
+| [wrong-5v](https://github.com/duangx4/banyu-eda/tree/df9d6b7db0346b5639a372bb8218f26c75f0b82a/mcp/examples/synthetic/copies/wrong-5v) | `3V3_IN` · `trace-3v3-feed` 从 6 加宽到 10 mil | 0 错误 | `unverified` · 改错支路 |
 
 第二版的 5V 进线仍为 6 mil。工程师可以直接按 `trace-3v3-feed` 定位误改对象，再检查原本指定的 `trace-5v-feed`。两份结果的 `fabricationApproved` 均为 `false`。
 
@@ -126,7 +128,7 @@ flowchart LR
 
 ![板语只读公测支持查询引脚与网络、对比改版范围、预演布局布线、核对交付清单](docs/banyu-capabilities.svg)
 
-**15 个只读工具**可以组合使用。需要核对 PCB 实际制造笔画时，可用[独立导出脚本](https://github.com/duangx4/banyu-eda/blob/m16-beta.3/mcp/tools/export_preview.py)通过官方 CLI 在临时副本上导出同版 Gerber，再让助手读取导出结果。
+**15 个只读工具**可以组合使用。需要核对 PCB 实际制造笔画时，可用[独立导出脚本](https://github.com/duangx4/banyu-eda/blob/df9d6b7db0346b5639a372bb8218f26c75f0b82a/mcp/tools/export_preview.py)通过官方 CLI 在临时副本上导出同版 Gerber，再让助手读取导出结果。
 
 <details>
 <summary>展开专项检查清单 · 公测范围与限制</summary>
@@ -148,7 +150,7 @@ flowchart LR
 
 </details>
 
-预演无法替代原生 DRC 或制造审核。参数与示例见[使用手册](https://github.com/duangx4/banyu-eda/blob/m16-beta.3/mcp/README.md)。
+预演无法替代原生 DRC 或制造审核。参数与示例见[使用手册](https://github.com/duangx4/banyu-eda/blob/df9d6b7db0346b5639a372bb8218f26c75f0b82a/mcp/README.md)。
 
 ## 使用示例
 
@@ -158,7 +160,7 @@ flowchart LR
 
 > 打开 `copies/baseline`，按随包 README 的“同版布局与布线比较”示例，用当前工程和 PCB 的摘要调用 `banyu_pcb_context`。比较只把 R1 右移 3 mil 和同时改走 5 V 进线这两种方案。列出间距、路径和接触关系的变化，说明哪些还不能判断。不要改动文件。
 
-[示例参数](https://github.com/duangx4/banyu-eda/blob/m16-beta.3/mcp/README.md#同版布局与布线比较)里的 `move` 和 `joint` 应分别返回 `geometry_only`，表示完成几何预演，没有写板或执行原生 DRC。
+[示例参数](https://github.com/duangx4/banyu-eda/blob/df9d6b7db0346b5639a372bb8218f26c75f0b82a/mcp/README.md#同版布局与布线比较)里的 `move` 和 `joint` 应分别返回 `geometry_only`，表示完成几何预演，没有写板或执行原生 DRC。
 
 要复查**已保存**的改版，先打开新版，再用 `banyu_design_review` 的 `history` 参数传入一到两个旧版工程的工作区相对路径，按时间从早到晚排列，不包含当前版。
 
@@ -213,11 +215,11 @@ flowchart TD
 
 | 源码入口 | 职责 |
 | --- | --- |
-| [stdio.py](https://github.com/duangx4/banyu-eda/blob/m16-beta.3/mcp/src/banyu/stdio.py) · [reader.py](https://github.com/duangx4/banyu-eda/blob/m16-beta.3/mcp/src/banyu/reader.py) | 注册工具、接收请求，组织查询与审查结果。 |
-| [workspace](https://github.com/duangx4/banyu-eda/tree/m16-beta.3/mcp/src/banyu/workspace) · [easyeda](https://github.com/duangx4/banyu-eda/tree/m16-beta.3/mcp/src/banyu/easyeda) | 发现工程、绑定工作区中的副本，读取保存版对象。 |
-| [schematic](https://github.com/duangx4/banyu-eda/tree/m16-beta.3/mcp/src/banyu/schematic) · [pcb](https://github.com/duangx4/banyu-eda/tree/m16-beta.3/mcp/src/banyu/pcb) | 解析网表，追踪路径，复算间距、平移和接触变化。 |
-| [knowledge](https://github.com/duangx4/banyu-eda/tree/m16-beta.3/mcp/src/banyu/knowledge) · [review](https://github.com/duangx4/banyu-eda/tree/m16-beta.3/mcp/src/banyu/review) | 检查设计条件、资料冲突和工程差异。 |
-| [verification](https://github.com/duangx4/banyu-eda/tree/m16-beta.3/mcp/src/banyu/verification) | 将报告、交付文件和原版差异与当前工程对应起来。 |
+| [stdio.py](https://github.com/duangx4/banyu-eda/blob/df9d6b7db0346b5639a372bb8218f26c75f0b82a/mcp/src/banyu/stdio.py) · [reader.py](https://github.com/duangx4/banyu-eda/blob/df9d6b7db0346b5639a372bb8218f26c75f0b82a/mcp/src/banyu/reader.py) | 注册工具、接收请求，组织查询与审查结果。 |
+| [workspace](https://github.com/duangx4/banyu-eda/tree/df9d6b7db0346b5639a372bb8218f26c75f0b82a/mcp/src/banyu/workspace) · [easyeda](https://github.com/duangx4/banyu-eda/tree/df9d6b7db0346b5639a372bb8218f26c75f0b82a/mcp/src/banyu/easyeda) | 发现工程、绑定工作区中的副本，读取保存版对象。 |
+| [schematic](https://github.com/duangx4/banyu-eda/tree/df9d6b7db0346b5639a372bb8218f26c75f0b82a/mcp/src/banyu/schematic) · [pcb](https://github.com/duangx4/banyu-eda/tree/df9d6b7db0346b5639a372bb8218f26c75f0b82a/mcp/src/banyu/pcb) | 解析网表，追踪路径，复算间距、平移和接触变化。 |
+| [knowledge](https://github.com/duangx4/banyu-eda/tree/df9d6b7db0346b5639a372bb8218f26c75f0b82a/mcp/src/banyu/knowledge) · [review](https://github.com/duangx4/banyu-eda/tree/df9d6b7db0346b5639a372bb8218f26c75f0b82a/mcp/src/banyu/review) | 检查设计条件、资料冲突和工程差异。 |
+| [verification](https://github.com/duangx4/banyu-eda/tree/df9d6b7db0346b5639a372bb8218f26c75f0b82a/mcp/src/banyu/verification) | 将报告、交付文件和原版差异与当前工程对应起来。 |
 
 ## 数据与反馈
 
@@ -233,9 +235,9 @@ flowchart TD
 
 ## 项目资料
 
-- [公测使用手册](https://github.com/duangx4/banyu-eda/blob/m16-beta.3/mcp/README.md) · [示例工程](https://github.com/duangx4/banyu-eda/tree/m16-beta.3/mcp/examples/synthetic) · [交付核验格式](https://github.com/duangx4/banyu-eda/blob/m16-beta.3/mcp/docs/verification-format.md)
+- [公测使用手册](https://github.com/duangx4/banyu-eda/blob/df9d6b7db0346b5639a372bb8218f26c75f0b82a/mcp/README.md) · [示例工程](https://github.com/duangx4/banyu-eda/tree/df9d6b7db0346b5639a372bb8218f26c75f0b82a/mcp/examples/synthetic) · [交付核验格式](https://github.com/duangx4/banyu-eda/blob/df9d6b7db0346b5639a372bb8218f26c75f0b82a/mcp/docs/verification-format.md)
 - [开发记录与早期实验](DEVELOPMENT.md) · [目标验收表](立项文案与目标验收表.md) · [赛事案例](cases/README.md)
-- [第三方依赖与示例来源](https://github.com/duangx4/banyu-eda/blob/m16-beta.3/mcp/THIRD-PARTY.md) · [PCB 参考资料](references/pcb/README.md)
+- [第三方依赖与示例来源](https://github.com/duangx4/banyu-eda/blob/df9d6b7db0346b5639a372bb8218f26c75f0b82a/mcp/THIRD-PARTY.md) · [PCB 参考资料](references/pcb/README.md)
 
 本仓库尚未声明覆盖全部代码、工程和资料的统一许可证。复用前请核对相应文件及上游项目的授权条款。
 
